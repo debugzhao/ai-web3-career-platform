@@ -10,7 +10,8 @@ export async function GET() {
     const [row] = await sql<{ open_jobs: number; last_success_at: Date | null }[]>`
       select
         (select count(*)::int from jobs where status = 'open') as open_jobs,
-        (select max(finished_at) from crawl_runs where status = 'succeeded') as last_success_at
+        -- company runs only: community sources (company_id null) must not mask a failing ATS sync
+        (select max(finished_at) from crawl_runs where status = 'succeeded' and company_id is not null) as last_success_at
     `;
     const ageHours = row.last_success_at
       ? (Date.now() - new Date(row.last_success_at).getTime()) / 3_600_000

@@ -236,7 +236,8 @@ export async function getOverview(): Promise<Overview> {
       WHERE j.status = 'open' AND ${annualPayMid(sql)} IS NOT NULL
       GROUP BY c.industry, c.sub_industry
     `,
-    sql<{ last_sync: Date | null }[]>`SELECT max(finished_at) AS last_sync FROM crawl_runs WHERE status = 'succeeded'`,
+    // Official (per-company) runs only, so a community sync does not make stale ATS data look fresh.
+    sql<{ last_sync: Date | null }[]>`SELECT max(finished_at) AS last_sync FROM crawl_runs WHERE status = 'succeeded' AND company_id IS NOT NULL`,
     // Latest run per company, so a company that failed earlier but recovered is not reported.
     sql<{ source: string; jobs: number; failed: number; failed_companies: string[] | null }[]>`
       WITH latest AS (
