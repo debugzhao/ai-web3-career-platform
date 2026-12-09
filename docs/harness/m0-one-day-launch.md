@@ -161,9 +161,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 状态 | 数量 |
 |---|---|
 | 未开始 `todo` | 2 |
-| 进行中 `doing` | 1 |
+| 进行中 `doing` | 0 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 0 |
+| 待验证 `verifying` | 1 |
 | 已完成 `done` | 7 |
 | 已取消 `dropped` | 0 |
 
@@ -181,13 +181,13 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 进行中
 
-| 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
-|---|---|---|---|---|
-| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | agent-a | 2026-12-09 16:08 | 2 / 3 |
+无
 
 ### 待验证
 
-无
+| 任务 | 标题 | 负责人 | 提交 |
+|---|---|---|---|
+| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | agent-a | 206c57f |
 
 ### 阻塞
 
@@ -524,13 +524,13 @@ id: M0-OPS-01
 priority: P0
 milestone: G3
 deps: [M0-ETL-01]
-status: doing
+status: verifying
 owner: agent-a
 lease_until: 2026-12-09T08:08:54Z
 attempts: 2
 max_attempts: 3
 timebox: 2h
-commit: -
+commit: [206c57f]
 verified_by: -
 blocked_reason: 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证
 blocker_owner: owner-human
@@ -691,6 +691,7 @@ verified_by: -
 - 2026-12-09 13:58 · agent-a · — · Neon 初始化完成（OPS-02 准备工作，任务未认领）：建表两次幂等、只读账号随机密码、首次全量同步 212/212 成功（11053 岗位，本机跨洋写入耗时 8.5 分钟），重复 0、不可追溯 0、库大小 75 MB；冒烟检查 4 项通过（申请链接 49/50）；本地网站用只读连接串连 Neon 搜索正常。连接串与密码只存于本机 .env.prod（600，已被 git 忽略）
 - 2026-12-09 14:08 · agent-a · M0-OPS-01 · blocked → todo · 解除阻塞：项目负责人已设置 GitHub Secret DATABASE_URL（Neon 读写连接串）
 - 2026-12-09 14:08 · agent-a · M0-OPS-01 · todo → doing · 认领，租约 2 小时
+- 2026-12-09 14:17 · agent-a · M0-OPS-01 · doing → verifying · 手动触发 run 48241448778 成功（2 分 38 秒，212/212，crawl_runs 新增 212 条成功记录，日志中连接串显示为 ***）；cron 为每 6 小时；失败演练 run 48242373753（临时分支 ci-failure-drill，1 真 1 假，成功率 50%）以 exit code 1 失败；演练写入线上的 73 岗位/2 运行记录/2 企业已删除，开放岗位数回到 11054，分支已删除 · commit=[206c57f]
 <!-- harness:log:end -->
 
 ---
