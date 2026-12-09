@@ -32,7 +32,8 @@ from collectors.ats.lever import LeverCollector
 from collectors.ats.recruitee import RecruiteeCollector
 from collectors.ats.workable import WorkableCollector
 from collectors.core.http_client import USER_AGENT, HttpClient
-from collectors.discovery.probe import ProbeResult, probe, to_entry
+from collectors.core.base import SourceConfig
+from collectors.discovery.probe import ProbeResult, assess, probe, to_entry
 from collectors.discovery.sources import (
     DEFILLAMA_URL,
     YC_HIRING_URL,
@@ -107,12 +108,14 @@ def _community_rows() -> list[tuple[str, str, str | None, str]]:
 
 async def gather(sources: set[str], max_team_size: int, defillama_top: int) -> list[Candidate]:
     out: list[Candidate] = []
+    # Community companies first: when the same company is also in a directory, its existing
+    # `hn-` row is reused instead of creating a second company that posts can never merge with.
+    if "hackernews" in sources:
+        out += community_candidates(_community_rows())
     if "yc" in sources:
         out += yc_candidates(await _fetch_json(YC_HIRING_URL), max_team_size)
     if "defillama" in sources:
         out += defillama_candidates(await _fetch_json(DEFILLAMA_URL), top=defillama_top)
-    if "hackernews" in sources:
-        out += community_candidates(_community_rows())
     return out
 
 
@@ -192,6 +195,54 @@ async def run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _entry_candidate(e: dict[str, Any]) -> Candidate:
+    return Candidate(name=e["name"], website=e.get("website"), industry=e["industry"],
+                     sub_industry=e.get("sub_industry") or "其他", discovered_via=e.get("discovered_via") or "",
+                     team_size=e.get("team_size"), stage=e.get("stage"))
+
+
+async def reassess(args: argparse.Namespace) -> int:
+    """Re-check every entry in the output file with the current identity rules (no new probing)."""
+    out_path = Path(args.out)
+    entries = _load_entries(out_path)
+    community = {normalize_company(name): slug for slug, name, _w, _i in _community_rows()}
+    async with HttpClient(max_retries=2, timeout=20.0) as client:
+        collectors = {
+            "ashby": AshbyCollector(client), "greenhouse": GreenhouseCollector(client), "lever": LeverCollector(client),
+            "workable": WorkableCollector(client), "recruitee": RecruiteeCollector(client),
+        }
+        gate = asyncio.Semaphore(args.concurrency)
+
+        async def one(e: dict[str, Any]) -> tuple[dict[str, Any], ProbeResult | None]:
+            async with gate:
+                result = await collectors[e["ats"]].fetch_jobs(SourceConfig(e["slug"], e["ats"], e["ats_slug"]))
+            if not result.succeeded or not result.jobs:
+                return e, None
+            confidence, evidence = assess(_entry_candidate(e), e["ats_slug"], result.jobs)
+            return e, ProbeResult(e["ats"], e["ats_slug"], len(result.jobs), confidence, evidence)
+
+        results = await asyncio.gather(*(one(e) for e in entries))
+
+    kept, changes = [], Counter()
+    for e, found in results:
+        c = _entry_candidate(e)
+        if found is None:
+            found = ProbeResult(e["ats"], e["ats_slug"], 0, "low", "board returned no jobs at re-check")
+        slug = community.get(normalize_company(e["name"]), e["slug"])
+        new = to_entry(c, found, slug)
+        changes[(e["enabled"], new["enabled"])] += 1
+        if slug != e["slug"]:
+            changes["slug -> community row"] += 1
+        kept.append(new)
+    kept.sort(key=lambda e: (e["industry"], e["name"].lower()))
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    out_path.write_text(HEADER + f"# Last run: {stamp} (re-assessed)\n\n" + yaml.safe_dump(
+        {"companies": kept}, allow_unicode=True, sort_keys=False, width=120))
+    print(f"re-assessed {len(kept)}: (was enabled, now enabled) -> {dict(changes)}")
+    print(f"enabled now: {sum(e['enabled'] for e in kept)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--sources", default="yc,defillama,hackernews")
@@ -200,7 +251,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=int, default=0, help="probe at most N new candidates (0 = all)")
     p.add_argument("--concurrency", type=int, default=6)
     p.add_argument("--out", default=str(DEFAULT_OUT))
-    return asyncio.run(run(p.parse_args(argv)))
+    p.add_argument("--reassess", action="store_true", help="re-check existing entries with the current rules")
+    args = p.parse_args(argv)
+    return asyncio.run(reassess(args) if args.reassess else run(args))
 
 
 if __name__ == "__main__":

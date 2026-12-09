@@ -90,7 +90,10 @@ class CommunityStats:
 
 
 def _company_index(conn: Connection) -> dict[str, tuple[Any, str]]:
-    rows = conn.execute("SELECT id, name, industry FROM companies").fetchall()
+    # Later rows win, so on a name clash an enabled official company beats a community/platform-only row.
+    rows = conn.execute(
+        "SELECT id, name, industry FROM companies ORDER BY (ats IS NOT NULL), enabled, created_at, id"
+    ).fetchall()
     return {normalize_company(name): (cid, industry) for cid, name, industry in rows}
 
 

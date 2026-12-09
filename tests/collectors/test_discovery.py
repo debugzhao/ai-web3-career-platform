@@ -59,11 +59,34 @@ def _job(desc="", url="https://jobs.ashbyhq.com/acme/1", raw=None):
 def test_assess_confidence_levels():
     c = Candidate("Acme", "https://acme.ai", "AI", "应用", "yc")
     assert assess(c, "acme", [_job("Apply at acme.ai/careers")])[0] == "high"
-    assert assess(c, "acme", [_job(raw={"company_name": "Acme, Inc."})])[0] == "high"
-    assert assess(c, "acme", [_job("Acme builds agents."), _job("At Acme we ship.")])[0] == "medium"
+    # Name + domain-derived slug + AI-flavoured jobs: medium.
+    assert assess(c, "acme", [_job("Acme builds AI agents."), _job("At Acme we ship LLM tools.")])[0] == "medium"
+    # A Greenhouse company name alone is not enough (same-name companies are common).
+    assert assess(c, "acme", [_job("We sell furniture.", raw={"company_name": "Acme, Inc."})])[0] == "low"
     # Same name but the slug did not come from the company's domain: a lookalike board.
-    assert assess(c, "acme-corp", [_job("Acme builds agents.")])[0] == "low"
+    assert assess(c, "acme-corp", [_job("Acme builds AI agents.")])[0] == "low"
     assert assess(c, "acme", [_job("We are a bakery.")])[0] == "low"
+
+
+def test_same_name_company_in_another_industry_is_rejected():
+    """Review counterexamples (2026-12-09): name and slug match, but the board is someone else's."""
+    tempo = Candidate("Tempo", "https://tempo.new", "AI", "应用", "yc")
+    storage = [_job("Tempo builds thermochemical energy storage for industrial heat in San Diego.",
+                    raw={"company_name": "Tempo"}) for _ in range(3)]
+    assert assess(tempo, "tempo", storage)[0] == "low"
+    axiom = Candidate("Axiom", "https://axiom.trade", "Web3", "其他", "yc")
+    law = [_job("Axiom is the global leader in high-caliber, on-demand legal talent.",
+                raw={"company_name": "Axiom"}) for _ in range(4)]
+    assert assess(axiom, "axiom", law)[0] == "low"
+    crypto = [_job("Axiom builds an on-chain trading terminal for Solana traders.") for _ in range(2)]
+    assert assess(axiom, "axiom", crypto)[0] == "medium"
+    # Industry words alone can mislead (bioinformatics mentions ML); a namesake's own domain settles it.
+    axle = Candidate("Axle", "https://axle.insure", "AI", "应用", "yc")
+    bio = [_job("Axle applies machine learning to genomics. Learn more at axleinfo.com.") for _ in range(2)]
+    assert assess(axle, "axle", bio) == ("low", "jobs point to axleinfo.com, not axle.insure: a namesake company")
+    # The company's own subdomains are not foreign.
+    ok = [_job("Axle builds AI for insurance. Docs at docs.axle.insure.") for _ in range(2)]
+    assert assess(axle, "axle", ok)[0] == "high"
 
 
 class FakeCollector:

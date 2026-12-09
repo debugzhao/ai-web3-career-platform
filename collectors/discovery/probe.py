@@ -66,21 +66,78 @@ def _mentions(job: NormalizedJob, needle: str) -> bool:
     return needle in hay
 
 
+# Words that show a job belongs to an AI or Web3 company; same-name companies in other
+# industries (a law firm, a photo-frame maker, an energy-storage startup) rarely use them.
+_INDUSTRY_RX = {
+    "AI": re.compile(r"\b(ai|artificial intelligence|machine learning|ml|llms?|large language models?|"
+                     r"generative|agents?|deep learning|computer vision|nlp|inference|foundation models?)\b", re.I),
+    "Web3": re.compile(r"\b(crypto|web3|blockchain|on-?chain|defi|ethereum|solana|bitcoin|stablecoins?|"
+                       r"smart contracts?|tokens?|protocol|wallets?|zk|rollups?|validators?|staking)\b", re.I),
+}
+INDUSTRY_SHARE = 0.25
+_DOMAIN_RX = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:com|org|io|ai|co|net|health|bio|xyz|finance|app|dev|tech|so|gg))\b")
+_ATS_HOSTS = ("greenhouse.io", "ashbyhq.com", "lever.co", "workable.com", "recruitee.com")
+
+
+def _foreign_namesake_domain(c: Candidate, jobs: list[NormalizedJob]) -> str | None:
+    """A domain in the jobs that carries the company's name but is not its website, e.g.
+    `axleinfo.com` on the `axle` board of axle.insure: the board belongs to a namesake."""
+    own = domain_of(c.website) or ""
+    name = normalize_company(c.name)
+    if len(name) < 3:
+        return None
+    for j in jobs:
+        for d in _DOMAIN_RX.findall(f"{j.apply_url} {(j.description or '').lower()}"):
+            if d.endswith(_ATS_HOSTS) or d == own or d.endswith("." + own) or own.endswith("." + d):
+                continue
+            if d.split(".")[-2].replace("-", "").startswith(name):
+                return d
+    return None
+
+
+def _domain_slugs(domain: str | None) -> set[str]:
+    """Board slugs that are clearly derived from the company's own website domain."""
+    if not domain:
+        return set()
+    label = domain.split(".")[0]
+    out = {label, label.replace("-", "")}
+    for p in _PREFIXES:
+        if label.startswith(p) and len(label) > len(p) + 2:
+            out.add(label[len(p):])
+    return out
+
+
 def assess(c: Candidate, slug: str, jobs: list[NormalizedJob]) -> tuple[str, str]:
-    """(confidence, evidence) that this board belongs to the candidate."""
+    """(confidence, evidence) that this board belongs to the candidate.
+
+    - high:   the website domain appears in a job's URL or description;
+    - medium: slug derived from the website domain, the company name in most jobs (or as the
+              Greenhouse company_name), AND the jobs read like the candidate's industry;
+    - low:    the jobs link to another domain carrying the same name (a namesake), or anything
+              else. A matching name alone proves nothing: same-name companies are common.
+    """
     domain = domain_of(c.website)
     if domain and any(_mentions(j, domain) for j in jobs):
         return "high", f"jobs mention {domain}"
+    foreign = _foreign_namesake_domain(c, jobs)
+    if foreign:
+        return "low", f"jobs point to {foreign}, not {domain}: a namesake company"
     target = normalize_company(c.name)
-    gh_names = {normalize_company(str(j.raw.get("company_name") or "")) for j in jobs if j.raw.get("company_name")}
-    if target and target in gh_names:
-        return "high", "Greenhouse company_name matches"
     name_rx = re.compile(rf"\b{re.escape(c.name.lower())}\b")
     share = sum(bool(name_rx.search((j.description or "").lower())) for j in jobs) / len(jobs)
-    label = (domain or "").split(".")[0]
-    if share >= 0.5 and len(target) >= 4 and slug.replace("-", "") in {label, label.replace("-", "")}:
-        return "medium", f"slug from domain; {share:.0%} of jobs mention the name"
-    return "low", f"{share:.0%} of jobs mention the name; no domain evidence"
+    gh_name = any(normalize_company(str(j.raw.get("company_name") or "")) == target for j in jobs)
+    industry_rx = _INDUSTRY_RX.get(c.industry)
+    industry_share = (
+        sum(bool(industry_rx.search(f"{j.title} {j.description or ''}")) for j in jobs) / len(jobs)
+        if industry_rx else 0.0
+    )
+    from_domain = slug.replace("-", "") in {s.replace("-", "") for s in _domain_slugs(domain)}
+    named = (share >= 0.5 or gh_name) and len(target) >= 4
+    evidence = (f"{share:.0%} of jobs mention the name{'; Greenhouse company_name matches' if gh_name else ''}; "
+                f"{industry_share:.0%} read like {c.industry}")
+    if from_domain and named and industry_share >= INDUSTRY_SHARE:
+        return "medium", f"slug from domain; {evidence}"
+    return "low", f"{evidence}; no domain evidence"
 
 
 async def probe(c: Candidate, collectors: dict[str, BaseCollector], ats_order: tuple[str, ...] = PROBE_ATS) -> ProbeResult | None:
