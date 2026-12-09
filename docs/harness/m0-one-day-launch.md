@@ -629,7 +629,7 @@ verified_by: -
   5. 报告列出 M0 已知问题，每条都标明是否转入 4 周 MVP 的某个任务
 - **验证方式**：
   ```bash
-  uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md
+  uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md --web-url "$WEB_URL" --known-issues docs/reports/m0-known-issues.md; echo "exit=$?"   # 应为 exit=0
   psql "$DATABASE_URL" -c "select count(*) from jobs where status='open' and (apply_url is null or source is null or company_id is null);"   # 应为 0
   ```
 - **完成证据**：-
@@ -682,6 +682,7 @@ verified_by: -
 - 2026-12-09 12:14 · agent-verify · M0-WEB-01 · verifying → done · all 9 criteria pass: seed-data round (14 e2e + 4 adversarial specs) and real data (13 passed/1 skipped no closed jobs, engineer 4217/4217 match, manual search-filter-paginate-apply walk, /api/health 503 on db down) · verified_by=agent-verify
 - 2026-12-09 12:15 · agent-a · M0-OPS-01 · todo → doing · 认领，租约 4 小时
 - 2026-12-09 12:15 · agent-a · M0-OPS-01 · doing → blocked · 工作流已提交 206c57f（每 6 小时 + 手动触发，同一时间只跑一个）；等待 Neon 账号 · blocked_reason=需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 blocker_owner=owner-human unblock_by=2026-12-09T18:00
+- 2026-12-09 12:26 · agent-a · M0-QA-01 · 状态不变（todo） · 提前备好冒烟脚本（依赖未完成，未认领）：本地真实数据抽样 50 条，申请链接 49/50 可访问（1 条为对方站点 429 限流），重复 0、不可追溯 0、行业不一致 0；加 --web-url 时同时检查 /api/health 与首页；已知问题清单见 docs/reports/m0-known-issues.md
 <!-- harness:log:end -->
 
 ---
