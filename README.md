@@ -25,6 +25,8 @@ make test                   # run Python tests
 | `make test` | Run all Python tests |
 | `make sql FILE=<file>` | Run a SQL file against `DATABASE_URL` |
 | `make collect` | Sync jobs for every enabled company |
+| `make collect-community` | Sync Hacker News "Who is hiring?" posts (unverified jobs and extra sources) |
+| `make enrich` | Derive category, seniority, visa, remote scope and skills for new rows (`ALL=1` re-runs every row) |
 | `make web-dev` | Start the website on http://localhost:3000 |
 
 The Makefile defaults to the local Docker database. To target another database, pass `DATABASE_URL=... make migrate` or load a file with `set -a; source .env; set +a`; `.env` is never auto-loaded.

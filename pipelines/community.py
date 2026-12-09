@@ -1,0 +1,170 @@
+"""Load community posts (Hacker News) and merge them with official jobs (technical-design.md §8, §9).
+
+For each post:
+1. Find the company by normalised name; unknown companies are created as community-only
+   (no ATS, disabled, so the ATS sync never touches them).
+2. If the company has an open official job whose title matches, the post becomes an extra
+   source of that job (`job_sources`), and any earlier unverified copy of the post is removed.
+3. Otherwise the post is stored as its own job with status 'unverified'.
+Unverified posts not seen for UNVERIFIED_TTL are closed ("社区长期未更新").
+
+Functions never commit; the caller owns the transaction.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any
+
+from psycopg import Connection
+from psycopg.types.json import Jsonb
+
+from collectors.community.hackernews import SOURCE, CommunityPost
+from pipelines.enrich import enrich
+
+UNVERIFIED_TTL = timedelta(days=60)
+TITLE_MATCH_THRESHOLD = 0.6
+OFFICIAL_SOURCES = ("greenhouse", "lever", "ashby")
+
+_COMPANY_SUFFIX = re.compile(r"\b(inc|llc|ltd|corp|corporation|co|gmbh|labs?|technologies|technology|hq|the)\b")
+_STOPWORDS = {"senior", "sr", "staff", "principal", "lead", "junior", "the", "and", "of", "for", "a", "an", "to", "in", "at", "remote", "i", "ii", "iii"}
+
+
+def normalize_company(name: str) -> str:
+    n = _COMPANY_SUFFIX.sub(" ", name.lower())
+    return re.sub(r"[^a-z0-9]+", "", n)
+
+
+def title_tokens(title: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z0-9+#]+", title.lower()) if t not in _STOPWORDS}
+
+
+def title_similarity(a: str, b: str) -> float:
+    ta, tb = title_tokens(a), title_tokens(b)
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / len(ta | tb)
+
+
+def slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60] or "company"
+
+
+@dataclass
+class CommunityStats:
+    linked: int = 0
+    unverified: int = 0
+    new_companies: int = 0
+    expired: int = 0
+
+
+def _company_index(conn: Connection) -> dict[str, tuple[Any, str]]:
+    rows = conn.execute("SELECT id, name, industry FROM companies").fetchall()
+    return {normalize_company(name): (cid, industry) for cid, name, industry in rows}
+
+
+def _ensure_company(conn: Connection, post: CommunityPost, index: dict[str, tuple[Any, str]], stats: CommunityStats) -> Any:
+    key = normalize_company(post.company)
+    if key in index:
+        return index[key][0]
+    row = conn.execute(
+        """
+        INSERT INTO companies (slug, name, industry, sub_industry, website, ats, ats_slug, enabled)
+        VALUES (%s, %s, %s, %s, %s, NULL, NULL, false)
+        ON CONFLICT (slug) DO UPDATE SET website = COALESCE(companies.website, EXCLUDED.website), updated_at = now()
+        RETURNING id
+        """,
+        (f"hn-{slugify(post.company)}", post.company, post.industry, "社区来源", post.website),
+    ).fetchone()
+    stats.new_companies += 1
+    index[key] = (row[0], post.industry)
+    return row[0]
+
+
+def _best_official_match(conn: Connection, company_id: Any, title: str) -> Any | None:
+    rows = conn.execute(
+        "SELECT job_id, title FROM jobs WHERE company_id = %s AND status = 'open' AND source = ANY(%s)",
+        (company_id, list(OFFICIAL_SOURCES)),
+    ).fetchall()
+    best = max(rows, key=lambda r: title_similarity(title, r[1]), default=None)
+    if best and title_similarity(title, best[1]) >= TITLE_MATCH_THRESHOLD:
+        return best[0]
+    return None
+
+
+def _label(post: CommunityPost) -> str:
+    month = re.search(r"\(([^)]+)\)", post.thread_title)
+    return f"Hacker News · Who is hiring{f' ({month.group(1)})' if month else ''}"
+
+
+UPSERT_UNVERIFIED = """
+INSERT INTO jobs (
+    company_id, source, external_job_id, title, location_raw, work_mode, employment_type,
+    salary_min, salary_max, currency, salary_period, description, apply_url, published_at, raw,
+    first_seen_at, last_seen_at, status, missing_count, updated_at,
+    description_text, job_category, seniority, visa_sponsorship, remote_scope, skills, enriched_at
+) VALUES (
+    %(company_id)s, %(source)s, %(external_id)s, %(title)s, %(location_raw)s, %(work_mode)s, %(employment_type)s,
+    %(salary_min)s, %(salary_max)s, %(currency)s, %(salary_period)s, %(description)s, %(apply_url)s,
+    %(published_at)s, %(raw)s, %(now)s, %(now)s, 'unverified', 0, %(now)s,
+    %(description_text)s, %(job_category)s, %(seniority)s, %(visa_sponsorship)s, %(remote_scope)s, %(skills)s, %(now)s
+)
+ON CONFLICT (source, external_job_id) DO UPDATE SET
+    company_id = EXCLUDED.company_id, title = EXCLUDED.title, location_raw = EXCLUDED.location_raw,
+    work_mode = EXCLUDED.work_mode, employment_type = EXCLUDED.employment_type,
+    salary_min = EXCLUDED.salary_min, salary_max = EXCLUDED.salary_max, currency = EXCLUDED.currency,
+    salary_period = EXCLUDED.salary_period, description = EXCLUDED.description, apply_url = EXCLUDED.apply_url,
+    published_at = COALESCE(EXCLUDED.published_at, jobs.published_at), raw = EXCLUDED.raw,
+    last_seen_at = EXCLUDED.last_seen_at, status = 'unverified', updated_at = EXCLUDED.updated_at,
+    description_text = EXCLUDED.description_text, job_category = EXCLUDED.job_category,
+    seniority = EXCLUDED.seniority, visa_sponsorship = EXCLUDED.visa_sponsorship,
+    remote_scope = EXCLUDED.remote_scope, skills = EXCLUDED.skills, enriched_at = EXCLUDED.enriched_at
+"""
+
+
+def load_posts(conn: Connection, posts: list[CommunityPost], now: datetime) -> CommunityStats:
+    stats = CommunityStats()
+    index = _company_index(conn)
+    for post in {p.external_id: p for p in posts}.values():
+        company_id = _ensure_company(conn, post, index, stats)
+        official = _best_official_match(conn, company_id, post.title)
+        if official is not None:
+            conn.execute(
+                """
+                INSERT INTO job_sources (job_id, kind, source, external_id, label, url, first_seen_at, last_seen_at)
+                VALUES (%s, 'community', %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (source, external_id) DO UPDATE SET
+                    job_id = EXCLUDED.job_id, label = EXCLUDED.label, url = EXCLUDED.url, last_seen_at = EXCLUDED.last_seen_at
+                """,
+                (official, SOURCE, post.external_id, _label(post), post.post_url, post.posted_at or now, now),
+            )
+            # The post was stored as unverified before the official posting appeared: merge it away.
+            conn.execute("DELETE FROM jobs WHERE source = %s AND external_job_id = %s", (SOURCE, post.external_id))
+            stats.linked += 1
+            continue
+
+        e = enrich(post.title, post.description, None, post.location_raw, post.work_mode)
+        conn.execute(
+            UPSERT_UNVERIFIED,
+            {
+                "company_id": company_id, "source": SOURCE, "external_id": post.external_id, "title": post.title,
+                "location_raw": post.location_raw, "work_mode": post.work_mode, "employment_type": post.employment_type,
+                "salary_min": post.salary_min, "salary_max": post.salary_max, "currency": post.currency,
+                "salary_period": post.salary_period, "description": post.description, "apply_url": post.apply_url,
+                "published_at": post.posted_at, "raw": Jsonb({"post_url": post.post_url, "thread": post.thread_title}),
+                "now": now, "description_text": e.description_text, "job_category": e.job_category,
+                "seniority": e.seniority, "visa_sponsorship": e.visa_sponsorship, "remote_scope": e.remote_scope,
+                "skills": e.skills,
+            },
+        )
+        # The post no longer matches the official job it was linked to: drop that stale link.
+        conn.execute("DELETE FROM job_sources WHERE source = %s AND external_id = %s", (SOURCE, post.external_id))
+        stats.unverified += 1
+
+    stats.expired = conn.execute(
+        "UPDATE jobs SET status = 'closed', updated_at = %s WHERE source = %s AND status = 'unverified' AND last_seen_at < %s",
+        (now, SOURCE, now - UNVERIFIED_TTL),
+    ).rowcount
+    return stats

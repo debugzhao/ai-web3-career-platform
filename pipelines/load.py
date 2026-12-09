@@ -19,6 +19,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 
 from collectors.core.base import FetchResult, NormalizedJob
+from pipelines.enrich import enrich
 
 CLOSE_AFTER_MISSES = 2
 
@@ -86,7 +87,14 @@ def finish_run(conn: Connection, run_id: int, result: FetchResult) -> None:
 
 
 def _job_params(company_id: Any, job: NormalizedJob, now: datetime) -> dict[str, Any]:
+    e = enrich(job.title, job.description, job.department, job.location_raw, job.work_mode)
     return {
+        "description_text": e.description_text,
+        "job_category": e.job_category,
+        "seniority": e.seniority,
+        "visa_sponsorship": e.visa_sponsorship,
+        "remote_scope": e.remote_scope,
+        "skills": e.skills,
         "company_id": company_id,
         "source": job.source,
         "external_job_id": job.external_job_id,
@@ -113,12 +121,14 @@ UPSERT_JOB = """
 INSERT INTO jobs (
     company_id, source, external_job_id, title, department, country, city, location_raw, work_mode,
     employment_type, salary_min, salary_max, currency, salary_period, description, apply_url,
-    published_at, raw, first_seen_at, last_seen_at, status, missing_count, updated_at
+    published_at, raw, first_seen_at, last_seen_at, status, missing_count, updated_at,
+    description_text, job_category, seniority, visa_sponsorship, remote_scope, skills, enriched_at
 ) VALUES (
     %(company_id)s, %(source)s, %(external_job_id)s, %(title)s, %(department)s, %(country)s, %(city)s,
     %(location_raw)s, %(work_mode)s, %(employment_type)s, %(salary_min)s, %(salary_max)s, %(currency)s,
     %(salary_period)s, %(description)s, %(apply_url)s, %(published_at)s, %(raw)s,
-    %(now)s, %(now)s, 'open', 0, %(now)s
+    %(now)s, %(now)s, 'open', 0, %(now)s,
+    %(description_text)s, %(job_category)s, %(seniority)s, %(visa_sponsorship)s, %(remote_scope)s, %(skills)s, %(now)s
 )
 ON CONFLICT (source, external_job_id) DO UPDATE SET
     company_id = EXCLUDED.company_id, title = EXCLUDED.title, department = EXCLUDED.department,
@@ -129,7 +139,10 @@ ON CONFLICT (source, external_job_id) DO UPDATE SET
     apply_url = EXCLUDED.apply_url,
     published_at = COALESCE(EXCLUDED.published_at, jobs.published_at),
     raw = EXCLUDED.raw, last_seen_at = EXCLUDED.last_seen_at,
-    status = 'open', missing_count = 0, updated_at = EXCLUDED.updated_at
+    status = 'open', missing_count = 0, updated_at = EXCLUDED.updated_at,
+    description_text = EXCLUDED.description_text, job_category = EXCLUDED.job_category,
+    seniority = EXCLUDED.seniority, visa_sponsorship = EXCLUDED.visa_sponsorship,
+    remote_scope = EXCLUDED.remote_scope, skills = EXCLUDED.skills, enriched_at = EXCLUDED.enriched_at
 """
 
 

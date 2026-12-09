@@ -6,7 +6,7 @@ DATABASE_URL ?= postgresql://career:career@localhost:5432/career
 DATABASE_URL_READONLY ?= postgresql://career_readonly:career_readonly@localhost:5432/career
 export DATABASE_URL DATABASE_URL_READONLY
 
-.PHONY: db-up db-down migrate test collect sql seed-dev web-install web-dev web-build web-e2e
+.PHONY: db-up db-down migrate test collect collect-community enrich sql seed-dev web-install web-dev web-build web-e2e
 
 db-up:  ## Start local PostgreSQL and wait until healthy
 	docker compose up -d --wait db
@@ -25,6 +25,12 @@ sql:  ## Run a SQL file: make sql FILE=path/to/file.sql
 
 collect:  ## Full sync of all enabled companies in configs/companies.yaml
 	uv run python -m workers.sync --all
+
+collect-community:  ## Sync Hacker News "Who is hiring?" posts (unverified / extra sources)
+	uv run python -m workers.community
+
+enrich:  ## Derive category, seniority, visa, remote scope, skills for rows not yet enriched (ALL=1 for every row)
+	uv run python -m pipelines.enrich $(if $(ALL),--all,)
 
 seed-dev:  ## Load fake dev companies/jobs (idempotent, only touches `dev-` slugs)
 	uv run python -m database.run_sql database/seed_dev.sql

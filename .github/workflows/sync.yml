@@ -30,3 +30,10 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         # Exits 1 when fewer than 90% of companies sync successfully.
         run: uv run python -m workers.sync --all
+
+      # Community posts run after the ATS sync so they can be merged into fresh official jobs.
+      - name: Sync community posts (Hacker News)
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run python -m workers.community

@@ -63,6 +63,50 @@ CREATE TABLE IF NOT EXISTS crawl_runs (
 
 CREATE INDEX IF NOT EXISTS crawl_runs_started_idx ON crawl_runs (started_at DESC);
 
+-- ---------------------------------------------------------------------------
+-- Enrichment and community sources (§7.1, §7.2, §8, §9). All changes are additive.
+-- ---------------------------------------------------------------------------
+
+-- Community-only companies (seen on Hacker News etc., not in configs/companies.yaml) have no ATS.
+ALTER TABLE companies ALTER COLUMN ats DROP NOT NULL;
+ALTER TABLE companies ALTER COLUMN ats_slug DROP NOT NULL;
+
+-- Rule-based fields derived by pipelines/enrich.py from title, location and JD.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS description_text text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS job_category text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS seniority text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_sponsorship text NOT NULL DEFAULT 'unknown';
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS remote_scope text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS skills text[] NOT NULL DEFAULT '{}';
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS enriched_at timestamptz;
+
+ALTER TABLE jobs DROP CONSTRAINT IF EXISTS jobs_visa_sponsorship_check;
+ALTER TABLE jobs ADD CONSTRAINT jobs_visa_sponsorship_check CHECK (visa_sponsorship IN ('yes', 'no', 'unknown'));
+
+-- 'unverified': only seen on a third-party source, no official posting found yet (§9).
+ALTER TABLE jobs DROP CONSTRAINT IF EXISTS jobs_status_check;
+ALTER TABLE jobs ADD CONSTRAINT jobs_status_check CHECK (status IN ('open', 'closed', 'unverified'));
+
+CREATE INDEX IF NOT EXISTS jobs_category_idx ON jobs (job_category);
+CREATE INDEX IF NOT EXISTS jobs_seniority_idx ON jobs (seniority);
+
+-- Extra sightings of a job beyond its own source (dedupe keeps every source, §8).
+-- A community post that matches an official job is linked here instead of creating a duplicate.
+CREATE TABLE IF NOT EXISTS job_sources (
+    id             bigserial PRIMARY KEY,
+    job_id         uuid NOT NULL REFERENCES jobs (job_id) ON DELETE CASCADE,
+    kind           text NOT NULL CHECK (kind IN ('official', 'platform', 'community')),
+    source         text NOT NULL,
+    external_id    text NOT NULL,
+    label          text NOT NULL,
+    url            text,
+    first_seen_at  timestamptz NOT NULL DEFAULT now(),
+    last_seen_at   timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (source, external_id)
+);
+
+CREATE INDEX IF NOT EXISTS job_sources_job_idx ON job_sources (job_id);
+
 -- Read-only role for the website. The password is set by database/migrate.py.
 DO $$
 BEGIN
@@ -74,4 +118,4 @@ END
 $$;
 
 GRANT USAGE ON SCHEMA public TO career_readonly;
-GRANT SELECT ON companies, jobs, crawl_runs TO career_readonly;
+GRANT SELECT ON companies, jobs, crawl_runs, job_sources TO career_readonly;
