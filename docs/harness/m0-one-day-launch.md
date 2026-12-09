@@ -160,14 +160,14 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 状态 | 数量 |
 |---|---|
-| 未开始 `todo` | 2 |
-| 进行中 `doing` | 0 |
+| 未开始 `todo` | 1 |
+| 进行中 `doing` | 1 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 1 |
-| 已完成 `done` | 7 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 8 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：7 / 10（70%，不含已取消任务）
+**任务完成率**：8 / 10（80%，不含已取消任务）
 
 ### 里程碑
 
@@ -175,19 +175,19 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 |---|---|---|---|---|
 | G1 | 40 | 6 | 6 | ✅ |
 | G2 | 20 | 1 | 1 | ✅ |
-| G3 | 40 | 3 | 0 | — |
+| G3 | 40 | 3 | 1 | — |
 
 **里程碑完成度**：60 / 100（里程碑下任务全部完成才计入权重，不计部分分）
 
 ### 进行中
 
-无
+| 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
+|---|---|---|---|---|
+| M0-OPS-02 | 部署网站与线上数据库 | agent-a | 2026-12-09 17:17 | 1 / 3 |
 
 ### 待验证
 
-| 任务 | 标题 | 负责人 | 提交 |
-|---|---|---|---|
-| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | agent-a | 206c57f |
+无
 
 ### 阻塞
 
@@ -524,14 +524,14 @@ id: M0-OPS-01
 priority: P0
 milestone: G3
 deps: [M0-ETL-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T08:08:54Z
 attempts: 2
 max_attempts: 3
 timebox: 2h
 commit: [206c57f]
-verified_by: -
+verified_by: agent-verify
 blocked_reason: 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证
 blocker_owner: owner-human
 unblock_by: 2026-12-09T18:00
@@ -555,7 +555,7 @@ unblock_by: 2026-12-09T18:00
   psql "$DATABASE_URL" -c "select max(finished_at), count(*) from crawl_runs where started_at > now() - interval '1 hour';"
   grep -n "cron" .github/workflows/sync.yml
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 于 HEAD cd587bf 验收；未新触发运行，未写 Neon。（1）手动运行 48241448778（workflow_dispatch，master@9fcebad）结论为 success，日志显示 212 家成功、0 家失败（成功率 100%），岗位 1 新增、11053 更新。Neon 只读查询：06:09:19–06:11:36 UTC 新增 212 条 crawl_runs，全部 succeeded，jobs_count 合计 11054。（2）两次运行的日志中，连接串全文、密码、主机名都出现 0 次，`DATABASE_URL` 只显示为 `***`，也没有出现 postgres:// 或 neon.tech。（3）`cron: "17 */6 * * *"` 每 6 小时一次，另有 workflow_dispatch；concurrency 设为 `sync-jobs` 且不取消进行中的运行；权限为 contents: read；只在同步这一步注入 secrets.DATABASE_URL；没有 migrate 步骤，也不打印 secret。（4）失败演练运行 48242373753 在临时分支 ci-failure-drill 上：工作流只把 `--config` 改为临时名录，名录含 1 个真实看板和 1 个故意填错的标识。结果为 FAIL HTTP 404、成功率 50%，「Process completed with exit code 1」，结论 failure。演练后已恢复：远端分支已删除，drill-failure.yaml 不在 master 上。Neon 复核：`zz-%` 企业 0 家；ashby 看板岗位 0 条（该看板不在名录中）；open 岗位 11054 条，(source, external_job_id) 重复 0 行，无孤儿记录；212 家企业逐家核对，当前 open 数都等于各自最近一次成功同步的 jobs_count，没有误删真实岗位。
 
 #### M0-OPS-02 部署网站与线上数据库
 
@@ -564,10 +564,10 @@ id: M0-OPS-02
 priority: P0
 milestone: G3
 deps: [M0-WEB-01, M0-ETL-01]
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: doing
+owner: agent-a
+lease_until: 2026-12-09T09:17:53Z
+attempts: 1
 max_attempts: 3
 timebox: 3h
 commit: -
@@ -692,6 +692,8 @@ verified_by: -
 - 2026-12-09 14:08 · agent-a · M0-OPS-01 · blocked → todo · 解除阻塞：项目负责人已设置 GitHub Secret DATABASE_URL（Neon 读写连接串）
 - 2026-12-09 14:08 · agent-a · M0-OPS-01 · todo → doing · 认领，租约 2 小时
 - 2026-12-09 14:17 · agent-a · M0-OPS-01 · doing → verifying · 手动触发 run 48241448778 成功（2 分 38 秒，212/212，crawl_runs 新增 212 条成功记录，日志中连接串显示为 ***）；cron 为每 6 小时；失败演练 run 48242373753（临时分支 ci-failure-drill，1 真 1 假，成功率 50%）以 exit code 1 失败；演练写入线上的 73 岗位/2 运行记录/2 企业已删除，开放岗位数回到 11054，分支已删除 · commit=[206c57f]
+- 2026-12-09 14:17 · agent-a · M0-OPS-02 · todo → doing · 认领，租约 3 小时
+- 2026-12-09 14:19 · agent-verify · M0-OPS-01 · verifying → done · all 4 criteria pass: run 48241448778 success 212/212 with 212 new crawl_runs on Neon; secret only as ***; cron 17 */6; drill 48242373753 50% -> exit 1, reverted, no zz rows left, per-company open counts intact · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
