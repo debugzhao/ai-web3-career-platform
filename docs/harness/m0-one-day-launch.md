@@ -190,7 +190,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
-| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | ac11cb9, b7144ab |
+| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | ac11cb9, b7144ab, 83f2709 |
 
 ### 阻塞
 
@@ -236,7 +236,7 @@ lease_until: 2026-12-09T06:21:24Z
 attempts: 1
 max_attempts: 2
 timebox: 2h
-commit: [ac11cb9, b7144ab]
+commit: [ac11cb9, b7144ab, 83f2709]
 verified_by: -
 ```
 
@@ -659,6 +659,8 @@ verified_by: -
 - 2026-12-09 11:24 · agent-a · M0-BASE-01 · doing → verifying · 自测：migrate 两次成功；唯一约束与只读检查通过（授予 INSERT 后检查脚本按预期失败）；make test 2 passed；新增 scripts/dev/psql 与 make sql 以应对本机无 psql · commit=ac11cb9
 - 2026-12-09 11:24 · agent-a · M0-BASE-01 · 状态不变（verifying） · 补充：数据库端口可用 DB_PORT 覆盖，便于在全新克隆中并行验收 · commit=[ac11cb9, b7144ab]
 - 2026-12-09 11:25 · agent-web · M0-WEB-01 · todo → doing · 认领，租约 6 小时
+- 2026-12-09 11:27 · agent-verify · M0-BASE-01 · verifying → doing · verify failed: tests/sql/unique_and_readonly_check.sql never tries INSERT INTO jobs as career_readonly (only companies); with INSERT on jobs granted it still exits 0, so it does not cover criterion 4 as claimed. Criteria 1-6 otherwise pass in fresh clone
+- 2026-12-09 11:28 · agent-a · M0-BASE-01 · doing → verifying · 返工：检查脚本改为逐表校验 SELECT/INSERT/UPDATE/DELETE/TRUNCATE 与 schema CREATE，并以只读角色实际 INSERT jobs；分别对三张表授予 INSERT 时脚本均失败；Makefile 不再自动加载 .env · commit=[ac11cb9, b7144ab, 83f2709]
 <!-- harness:log:end -->
 
 ---
