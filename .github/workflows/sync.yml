@@ -1,0 +1,32 @@
+name: sync-jobs
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours (technical-design.md §6: company sync every 4–12h)
+  workflow_dispatch: {}
+
+concurrency:
+  group: sync-jobs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --no-dev --frozen
+
+      # Schema changes are applied once at deploy time (docs/deploy-m0.md), not on every run.
+      - name: Sync all companies
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        # Exits 1 when fewer than 90% of companies sync successfully.
+        run: uv run python -m workers.sync --all
