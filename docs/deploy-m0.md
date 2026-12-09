@@ -1,60 +1,64 @@
 # M0 部署手册（Vercel + Neon + GitHub Actions）
 
-> 平台已由项目负责人确认（harness D-01）：网站放 Vercel，数据库用 Neon 免费版 Postgres，定时同步用 GitHub Actions。jdy-server 上另有一个备用的自建数据库容器（`deploy/jdy-server/docker-compose.yml`），M0 不使用，留给 4 周 MVP 评估。
+> 平台由项目负责人确认（harness D-01）：网站放 Vercel，数据库用 Neon 免费版 Postgres，定时同步用 GitHub Actions。jdy-server 上另有一个备用的自建数据库容器（`deploy/jdy-server/docker-compose.yml`），M0 不使用，留给 4 周 MVP 评估。
 
-## 谁来做什么
+## 线上环境
 
-| 步骤 | 操作者 | 说明 |
+| 组件 | 位置 | 说明 |
 |---|---|---|
-| 0. 创建 GitHub 仓库并推送代码 | ✅ 已完成 | `debugzhao/ai-web3-career-platform`（私有），Actions 与 Vercel 都从这里拉代码 |
-| 1. 创建 Neon 项目与数据库 | 👤 人工 | 在 https://console.neon.tech 注册并新建项目；拿到连接串（含 `sslmode=require`） |
-| 2. 生成只读账号密码并建表 | 🤖 Agent 或人工 | 本机执行，见下文 |
-| 3. 首次全量同步 | 🤖 Agent 或人工 | 本机执行，约 2～3 分钟 |
-| 4. 配置 GitHub Secret 与 Vercel 项目 | 👤 人工 | 填写密钥属于人工操作 |
-| 5. 部署与验证 | 🤖 Agent | 按 harness M0-OPS-01、M0-OPS-02 的验证方式执行 |
-| 6. 回滚演练 | 🤖 Agent + 👤 人工 | Vercel 控制台「Promote to Production」切回上一版本 |
+| 网站 | https://ai-web3-career-platform.vercel.app/ | Vercel 项目，Root Directory 为 `apps/web`，推送 `master` 自动部署 |
+| 健康检查 | `/api/health` | 数据库不可用时返回 503；监控还要检查 `last_success_age_hours ≤ 6` |
+| 数据库 | Neon 项目，区域 us-east-2 | 读写账号 `neondb_owner`；只读账号 `career_readonly`（仅 `SELECT`） |
+| 定时同步 | GitHub Actions 工作流 `sync-jobs` | 每 6 小时一次，可手动触发；成功率低于 90% 时运行失败 |
 
-## 2. 建表与只读账号
+## 密钥放在哪里
 
-在本机终端执行（连接串不要写进任何文件或命令历史以外的地方）：
+| 位置 | 名称 | 值 | 谁能看到 |
+|---|---|---|---|
+| 本机 `.env.prod`（权限 600，被 git 忽略） | `DATABASE_URL`、`CAREER_READONLY_PASSWORD`、`DATABASE_URL_READONLY` | 读写连接串、只读密码、只读连接串 | 仅本机 |
+| GitHub → Settings → Secrets and variables → Actions | `DATABASE_URL` | **读写**连接串 | 仅工作流运行时 |
+| Vercel → Project → Settings → Environment Variables | `DATABASE_URL_READONLY` | **只读**连接串 | 仅网站服务端 |
+
+`.env.prod` 的值里含有 `&`，不能用 `source` 加载，要按行读取：
 
 ```bash
-read -rs DATABASE_URL && export DATABASE_URL          # 粘贴 Neon 的读写连接串
-export CAREER_READONLY_PASSWORD="$(openssl rand -base64 24 | tr -d '/+=')"
-echo "$CAREER_READONLY_PASSWORD"                        # 记下来，第 4 步要用
-uv run python -m database.migrate                       # 远程库未设置密码时会拒绝执行
+export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)"
 ```
 
-只读连接串的格式：`postgresql://career_readonly:<密码>@<Neon 主机>/<库名>?sslmode=require`。
+## 从零搭建（灾备或换账号时）
 
-## 3. 首次全量同步
+1. 在 https://console.neon.tech 新建项目，把读写连接串写入 `.env.prod`：`umask 077 && printf 'DATABASE_URL=%s\n' "$DATABASE_URL" > .env.prod`
+2. 生成只读密码并建表：
+   ```bash
+   printf "CAREER_READONLY_PASSWORD=%s\n" "$(openssl rand -hex 24)" >> .env.prod
+   export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)" CAREER_READONLY_PASSWORD="$(sed -n 's/^CAREER_READONLY_PASSWORD=//p' .env.prod)"
+   uv run python -m database.migrate                  # 远程库未设置只读密码时会拒绝执行
+   make sql FILE=tests/sql/unique_and_readonly_check.sql
+   ```
+3. 只读连接串与读写连接串只差账号和密码：把 `neondb_owner:<密码>` 换成 `career_readonly:<只读密码>`，写入 `.env.prod` 的 `DATABASE_URL_READONLY`。
+4. 首次全量同步：`uv run python -m workers.sync --all`（本机跨洋写入约 8～9 分钟；也可以直接手动触发 GitHub Actions，约 3 分钟）。
+5. 设置 GitHub Secret：`gh secret set DATABASE_URL --body "$(sed -n 's/^DATABASE_URL=//p' .env.prod)"`
+6. 在 Vercel 导入仓库，Root Directory 选 `apps/web`，环境变量只加 `DATABASE_URL_READONLY`（复制：`sed -n 's/^DATABASE_URL_READONLY=//p' .env.prod | tr -d '\n' | pbcopy`）。
 
-```bash
-uv run python -m workers.sync --all                     # 成功率低于 90% 时退出码为 1
-```
-
-## 4. 配置密钥
-
-| 位置 | 名称 | 值 |
-|---|---|---|
-| GitHub 仓库 → Settings → Secrets and variables → Actions | `DATABASE_URL` | Neon **读写**连接串 |
-| Vercel 项目 → Settings → Environment Variables（Production） | `DATABASE_URL_READONLY` | **只读**连接串 |
-
-Vercel 项目设置：Root Directory 选 `apps/web`，框架自动识别为 Next.js。**不要**在 Vercel 中配置读写连接串。
-
-## 5. 验证
+## 验证
 
 ```bash
-export WEB_URL=https://<Vercel 分配的域名>
-curl -sI "$WEB_URL" | head -1                           # 期望 HTTP/2 200
-curl -s "$WEB_URL/api/health"                           # 期望 ok=true，open_jobs ≥ 1000，last_success_age_hours ≤ 6
+export WEB_URL=https://ai-web3-career-platform.vercel.app
+curl -sI "$WEB_URL" | head -1                           # HTTP/2 200
+curl -s "$WEB_URL/api/health"                           # ok=true，open_jobs ≥ 1000，last_success_age_hours ≤ 6
 WEB_URL="$WEB_URL" make web-e2e
 gh workflow run sync.yml && gh run watch "$(gh run list --workflow=sync.yml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
+uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md --web-url "$WEB_URL" --known-issues docs/reports/m0-known-issues.md
 ```
 
-监控与冒烟检查请探测 `/api/health`：数据库不可用时它返回 503，而首页仍返回 200 并显示错误提示。
+## 回滚
 
-## 6. 回滚
+| 场景 | 操作 | 操作者 |
+|---|---|---|
+| 新版本网站有问题 | Vercel → Deployments → 上一个正常版本 → ⋯ → **Instant Rollback**；修复后在新版本上 **Promote** | 项目负责人（控制台）或已连接 Vercel MCP 的 Agent |
+| 同步任务写坏了数据 | GitHub → Actions → `sync-jobs` → **Disable workflow**，修复后再启用。同步失败不会改动岗位状态（采集失败 ≠ 岗位关闭） | 项目负责人或 Agent（`gh workflow disable sync.yml`） |
+| 数据库需要恢复 | Neon 控制台 → Branches → 从历史时间点恢复（免费版保留时长以 Neon 官网为准） | 项目负责人 |
 
-- **网站**：Vercel → Deployments → 选上一个正常版本 → Promote to Production。
-- **数据**：M0 的表结构变更只有新增，同步任务失败不会改动岗位状态；如需停止同步，在 GitHub Actions 中 Disable workflow `sync-jobs`。
+## 密码轮换
+
+上线过程中 `neondb_owner` 的密码在终端里显示过一次，建议重置：Neon 控制台 → Roles → `neondb_owner` → Reset password，然后更新 `.env.prod` 的 `DATABASE_URL` 并重新执行第 5 步。只读账号的密码不受影响。
