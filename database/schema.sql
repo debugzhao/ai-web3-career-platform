@@ -113,7 +113,7 @@ CREATE INDEX IF NOT EXISTS job_sources_job_idx ON job_sources (job_id);
 
 ALTER TABLE companies DROP CONSTRAINT IF EXISTS companies_ats_check;
 ALTER TABLE companies ADD CONSTRAINT companies_ats_check
-    CHECK (ats IN ('greenhouse', 'lever', 'ashby', 'recruitee', 'workable'));
+    CHECK (ats IN ('greenhouse', 'lever', 'ashby', 'recruitee', 'workable', 'personio', 'teamtailor', 'bamboohr', 'workday'));
 
 -- ISO 3166-1 alpha-2 codes of every place a posting names (pipelines/geo.py); empty when unknown.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS countries text[] NOT NULL DEFAULT '{}';

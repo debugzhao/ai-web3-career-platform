@@ -21,10 +21,14 @@ import psycopg
 import yaml
 
 from collectors.ats.ashby import AshbyCollector
+from collectors.ats.bamboohr import BambooHRCollector
 from collectors.ats.greenhouse import GreenhouseCollector
 from collectors.ats.lever import LeverCollector
+from collectors.ats.personio import PersonioCollector
 from collectors.ats.recruitee import RecruiteeCollector
+from collectors.ats.teamtailor import TeamtailorCollector
 from collectors.ats.workable import WorkableCollector
+from collectors.ats.workday import WorkdayCollector
 from collectors.core.base import BaseCollector, FetchResult, SourceConfig
 from collectors.core.http_client import HttpClient
 from pipelines.load import CompanyEntry, LoadStats, apply_result, finish_run, start_run, upsert_companies
@@ -37,6 +41,10 @@ COLLECTORS: dict[str, type[BaseCollector]] = {
     "ashby": AshbyCollector,
     "recruitee": RecruiteeCollector,
     "workable": WorkableCollector,
+    "personio": PersonioCollector,
+    "teamtailor": TeamtailorCollector,
+    "bamboohr": BambooHRCollector,
+    "workday": WorkdayCollector,
 }
 
 

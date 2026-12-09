@@ -56,11 +56,13 @@ SUB_INDUSTRIES = {
     "AI": ("基础模型", "Coding", "Agent", "应用", "基础设施", "其他"),
     "Web3": ("CEX", "公链", "DeFi", "钱包与托管", "支付与稳定币", "安全与数据", "其他"),
 }
-ATS_TYPES = ("greenhouse", "lever", "ashby", "recruitee", "workable")
+ATS_TYPES = ("greenhouse", "lever", "ashby", "recruitee", "workable", "personio", "teamtailor", "bamboohr", "workday")
 REQUIRED_FIELDS = ("slug", "name", "industry", "sub_industry", "website", "ats", "ats_slug", "enabled")
 OPTIONAL_FIELDS = ("note",)
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ATS_SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# Workday boards are addressed as tenant/wdN/site.
+WORKDAY_SLUG_RE = re.compile(r"^[a-z0-9_-]+/wd\d+/[A-Za-z0-9_-]+$")
 
 ENDPOINTS = {
     "greenhouse": ["https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"],
@@ -72,7 +74,22 @@ ENDPOINTS = {
     "ashby": ["https://api.ashbyhq.com/posting-api/job-board/{slug}"],
     "recruitee": ["https://{slug}.recruitee.com/api/offers/"],
     "workable": ["https://apply.workable.com/api/v1/widget/accounts/{slug}"],
+    "teamtailor": ["https://{slug}.teamtailor.com/jobs.rss"],
+    "bamboohr": ["https://{slug}.bamboohr.com/careers/list"],
 }
+# Feeds that are XML, checked by counting their job elements.
+XML_JOB_TAGS = {"personio": "<position>", "teamtailor": "<item>"}
+
+
+def probe_urls(ats: str, ats_slug: str) -> list[str]:
+    """Endpoints to try for one company, in order."""
+    if ats == "personio":  # a bare subdomain lives on .de; a full host is used as given
+        host = ats_slug if "." in ats_slug else f"{ats_slug}.jobs.personio.de"
+        return [f"https://{host}/xml?language=en"]
+    if ats == "workday":
+        tenant, cluster, site = ats_slug.split("/")
+        return [f"https://{tenant}.{cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"]
+    return [u.format(slug=ats_slug) for u in ENDPOINTS[ats]]
 
 MIN_INTERVAL_S = 1.0  # per host
 MAX_CONCURRENCY = 3  # overall
@@ -128,7 +145,7 @@ def validate(data: object) -> tuple[list[dict], list[str]]:
             errors.append(f"{where}: ats must be one of {list(ATS_TYPES)}, got {ats!r}")
         ats_slug = c.get("ats_slug")
         if isinstance(ats_slug, str):
-            if not ATS_SLUG_RE.match(ats_slug):
+            if not (WORKDAY_SLUG_RE if ats == "workday" else ATS_SLUG_RE).match(ats_slug):
                 errors.append(f"{where}: ats_slug contains unsupported characters")
             key = (str(ats), ats_slug.lower())
             if key in seen_ats:
@@ -186,7 +203,15 @@ def count_jobs(ats: str, payload: object) -> int:
         if not isinstance(payload, list):
             raise ValueError("expected a JSON array")
         return len(payload)
-    key = "offers" if ats == "recruitee" else "jobs"
+    if ats in XML_JOB_TAGS:
+        if not isinstance(payload, str):
+            raise ValueError("expected an XML feed")
+        return payload.count(XML_JOB_TAGS[ats])
+    if ats == "workday":
+        if not isinstance(payload, dict) or not isinstance(payload.get("total"), int):
+            raise ValueError("expected an object with a numeric `total`")
+        return payload["total"]  # capped at 2000 by Workday
+    key = {"recruitee": "offers", "bamboohr": "result"}.get(ats, "jobs")
     if not isinstance(payload, dict) or not isinstance(payload.get(key), list):
         raise ValueError(f"expected an object with a `{key}` array")
     return len(payload[key])
@@ -207,8 +232,10 @@ def parse_retry_after(value: str | None) -> float:
             return 30.0
 
 
-async def fetch(client: httpx.AsyncClient, url: str, gates: dict[str, HostGate], sem: asyncio.Semaphore) -> tuple[int | None, object, str]:
-    """GET url under the rate limits. Returns (status, json_or_None, error)."""
+async def fetch(
+    client: httpx.AsyncClient, url: str, gates: dict[str, HostGate], sem: asyncio.Semaphore, ats: str = ""
+) -> tuple[int | None, object, str]:
+    """Request url under the rate limits. Returns (status, json_or_text_or_None, error)."""
     host = urlsplit(url).netloc
     gate = gates[host]
     for _ in range(MAX_429_RETRIES + 1):
@@ -217,7 +244,10 @@ async def fetch(client: httpx.AsyncClient, url: str, gates: dict[str, HostGate],
         await gate.wait_turn()
         async with sem:
             try:
-                resp = await client.get(url)
+                if ats == "workday":  # search endpoint: one posting is enough to read the total
+                    resp = await client.post(url, json={"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""})
+                else:
+                    resp = await client.get(url)
             except httpx.HTTPError as exc:
                 return None, None, f"{type(exc).__name__}: {exc}".strip()
         if resp.status_code == 429:
@@ -229,6 +259,8 @@ async def fetch(client: httpx.AsyncClient, url: str, gates: dict[str, HostGate],
             return 403, None, f"403 from {host}; host stopped for the rest of this run"
         if resp.status_code != 200:
             return resp.status_code, None, f"HTTP {resp.status_code}"
+        if ats in XML_JOB_TAGS:
+            return 200, resp.text, ""
         try:
             return 200, resp.json(), ""
         except ValueError:
@@ -238,9 +270,9 @@ async def fetch(client: httpx.AsyncClient, url: str, gates: dict[str, HostGate],
 
 async def check_company(client, company, gates, sem) -> Result:
     result = Result(company=company)
-    urls = [u.format(slug=company["ats_slug"]) for u in ENDPOINTS[company["ats"]]]
+    urls = probe_urls(company["ats"], company["ats_slug"])
     for idx, url in enumerate(urls):
-        status, payload, error = await fetch(client, url, gates, sem)
+        status, payload, error = await fetch(client, url, gates, sem, company["ats"])
         result.status, result.url, result.error = status, url, error
         if status == 404 and idx + 1 < len(urls):
             continue  # Lever US 404 -> try EU

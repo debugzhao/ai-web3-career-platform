@@ -2,7 +2,7 @@
 # 字段说明见 docs/harness/m0-one-day-launch.md M0-DATA-01；实测结果见 docs/data/company-verification-m0.md。
 # 校验与实测：uv run collectors/tools/verify_companies.py configs/companies.yaml --report /tmp/verify.md
 # ats_slug 均通过公开接口探测确认（Greenhouse boards-api / Lever postings / Ashby posting-api /
-# Recruitee offers / Workable widget）。
+# Recruitee offers / Workable widget / Personio XML / Teamtailor RSS / BambooHR careers / Workday 搜索）。
 
 companies:
   # ---------------- AI ----------------
@@ -53,6 +53,14 @@ companies:
     website: https://www.anyscale.com
     ats: ashby
     ats_slug: anyscale
+    enabled: true
+  - slug: appliedai
+    name: appliedAI
+    industry: AI
+    sub_industry: 其他
+    website: https://www.appliedai.de
+    ats: personio
+    ats_slug: appliedai
     enabled: true
   - slug: arize-ai
     name: Arize AI
@@ -520,6 +528,14 @@ companies:
     ats: ashby
     ats_slug: lumaai
     enabled: true
+  - slug: merantix
+    name: Merantix
+    industry: AI
+    sub_industry: 其他
+    website: https://www.merantix.com
+    ats: personio
+    ats_slug: merantix
+    enabled: true
   - slug: mercor
     name: Mercor
     industry: AI
@@ -560,6 +576,14 @@ companies:
     ats: ashby
     ats_slug: modal
     enabled: true
+  - slug: modulai
+    name: Modulai
+    industry: AI
+    sub_industry: 其他
+    website: https://modulai.io
+    ats: teamtailor
+    ats_slug: modulai
+    enabled: true
   - slug: nebius
     name: Nebius
     industry: AI
@@ -567,6 +591,14 @@ companies:
     website: https://nebius.com
     ats: greenhouse
     ats_slug: nebius
+    enabled: true
+  - slug: nvidia
+    name: NVIDIA
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.nvidia.com
+    ats: workday
+    ats_slug: nvidia/wd5/NVIDIAExternalCareerSite
     enabled: true
   - slug: observe-ai
     name: Observe.AI
@@ -1133,6 +1165,22 @@ companies:
     ats: greenhouse
     ats_slug: bitpanda
     enabled: true
+  - slug: bitrefill
+    name: Bitrefill
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.bitrefill.com
+    ats: teamtailor
+    ats_slug: bitrefill
+    enabled: true
+  - slug: bitso
+    name: Bitso
+    industry: Web3
+    sub_industry: CEX
+    website: https://bitso.com
+    ats: bamboohr
+    ats_slug: bitso
+    enabled: true
   - slug: bitvavo
     name: Bitvavo
     industry: Web3
@@ -1327,6 +1375,14 @@ companies:
     ats_slug: ethereum-foundation
     enabled: false
     note: ashby 看板 `ethereum-foundation` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: everstake
+    name: Everstake
+    industry: Web3
+    sub_industry: 其他
+    website: https://everstake.one
+    ats: bamboohr
+    ats_slug: everstake
+    enabled: true
   - slug: falconx
     name: FalconX
     industry: Web3
@@ -1408,6 +1464,14 @@ companies:
     website: https://www.gemini.com
     ats: greenhouse
     ats_slug: gemini
+    enabled: true
+  - slug: gnosis
+    name: Gnosis
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.gnosis.io
+    ats: personio
+    ats_slug: gnosis
     enabled: true
   - slug: gsr
     name: GSR
@@ -1904,6 +1968,14 @@ companies:
     website: https://wormhole.com
     ats: ashby
     ats_slug: wormholelabs
+    enabled: true
+  - slug: yellow-card
+    name: Yellow Card
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://yellowcard.io
+    ats: bamboohr
+    ats_slug: yellowcard
     enabled: true
   - slug: zerion
     name: Zerion

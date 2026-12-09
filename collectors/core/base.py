@@ -11,7 +11,7 @@ from collectors.core.http_client import FetchError, HttpClient
 
 WORK_MODES = ("remote", "hybrid", "onsite", "unknown")
 # Official company ATS sources, as opposed to community or platform sources.
-OFFICIAL_SOURCES = ("greenhouse", "lever", "ashby", "recruitee", "workable")
+OFFICIAL_SOURCES = ("greenhouse", "lever", "ashby", "recruitee", "workable", "personio", "teamtailor", "bamboohr", "workday")
 
 
 @dataclass(frozen=True)

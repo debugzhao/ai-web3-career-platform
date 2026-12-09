@@ -1,6 +1,6 @@
 # AI & Web3 Career Platform
 
-Aggregates AI and Web3 job postings from official company ATS job boards (Greenhouse, Lever, Ashby, Recruitee, Workable) into one searchable site.
+Aggregates AI and Web3 job postings from official company ATS job boards (Greenhouse, Lever, Ashby, Recruitee, Workable, Personio, Teamtailor, BambooHR, Workday) into one searchable site.
 
 - **Live site**: https://ai-web3-career-platform.vercel.app/ (health: `/api/health`)
 - **Hosting**: website on Vercel, database on Neon Postgres, job sync every 6 hours on GitHub Actions — see [docs/deploy-m0.md](docs/deploy-m0.md)

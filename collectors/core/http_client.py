@@ -88,7 +88,38 @@ class HttpClient:
             self._host_last[host] = time.monotonic()
 
     async def get_json(self, url: str, params: dict[str, Any] | None = None) -> Any:
+        response = await self._request("GET", url, params=params)
+        return self._json(response, url)
+
+    async def post_json(self, url: str, json: Any) -> Any:
+        """POST a JSON body and parse the JSON reply (search-style endpoints such as Workday)."""
+        response = await self._request("POST", url, json=json)
+        return self._json(response, url)
+
+    async def get_text(self, url: str, params: dict[str, Any] | None = None) -> str:
+        """GET a text body such as an XML or RSS feed."""
+        response = await self._request("GET", url, params=params, accept="application/xml, text/xml, */*")
+        return response.text
+
+    @staticmethod
+    def _json(response: httpx.Response, url: str) -> Any:
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise FetchError(f"invalid JSON from {url}: {exc}", response.status_code) from exc
+
+    async def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        json: Any = None,
+        accept: str | None = None,
+    ) -> httpx.Response:
+        """Rate-limited request with retries; returns the response for any status below 400."""
         host = urlsplit(url).netloc
+        headers = {"Accept": accept} if accept else None
         last_error = "no attempt made"
         for attempt in range(self._max_retries + 1):
             wait: float | None = None
@@ -96,7 +127,7 @@ class HttpClient:
                 # Pace inside the concurrency slot so queued requests cannot bunch up on one host.
                 async with self._semaphore:
                     await self._wait_for_slot(host)
-                    response = await self._client.get(url, params=params)
+                    response = await self._client.request(method, url, params=params, json=json, headers=headers)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 status = None
@@ -105,10 +136,7 @@ class HttpClient:
             else:
                 status = response.status_code
                 if status < 400:
-                    try:
-                        return response.json()
-                    except ValueError as exc:
-                        raise FetchError(f"invalid JSON from {url}: {exc}", status) from exc
+                    return response
                 last_error = f"HTTP {status} from {url}"
                 if status == 429:
                     wait = _retry_after_seconds(response.headers.get("Retry-After"))

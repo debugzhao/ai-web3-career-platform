@@ -55,6 +55,10 @@ const SOURCE_LABELS: Record<string, string> = {
   ashby: "Ashby",
   recruitee: "Recruitee",
   workable: "Workable",
+  personio: "Personio",
+  teamtailor: "Teamtailor",
+  bamboohr: "BambooHR",
+  workday: "Workday",
   hackernews: "Hacker News",
 };
 
