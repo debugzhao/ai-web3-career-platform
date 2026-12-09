@@ -163,21 +163,21 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 未开始 `todo` | 3 |
 | 进行中 `doing` | 0 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 3 |
-| 已完成 `done` | 4 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 7 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：4 / 10（40%，不含已取消任务）
+**任务完成率**：7 / 10（70%，不含已取消任务）
 
 ### 里程碑
 
 | 里程碑 | 权重 | 任务数 | 已完成 | 达成 |
 |---|---|---|---|---|
-| G1 | 40 | 6 | 4 | — |
-| G2 | 20 | 1 | 0 | — |
+| G1 | 40 | 6 | 6 | ✅ |
+| G2 | 20 | 1 | 1 | ✅ |
 | G3 | 40 | 3 | 0 | — |
 
-**里程碑完成度**：0 / 100（里程碑下任务全部完成才计入权重，不计部分分）
+**里程碑完成度**：60 / 100（里程碑下任务全部完成才计入权重，不计部分分）
 
 ### 进行中
 
@@ -185,11 +185,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-| 任务 | 标题 | 负责人 | 提交 |
-|---|---|---|---|
-| M0-DATA-01 | 整理并实测 100 家种子企业名录 | agent-data | 31d1004 |
-| M0-ETL-01 | 实现岗位入库、状态更新和一键全量同步 | agent-a | bb4b977 |
-| M0-WEB-01 | 实现岗位列表、关键词搜索与筛选页面 | agent-web | 1c3d619, af5aab4, 91191c5 |
+无
 
 ### 阻塞
 
@@ -278,14 +274,14 @@ id: M0-DATA-01
 priority: P0
 milestone: G1
 deps: []
-status: verifying
+status: done
 owner: agent-data
 lease_until: 2026-12-09T07:21:24Z
 attempts: 1
 max_attempts: 4
 timebox: 4.5h
 commit: 31d1004
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：得到一份经过实测、能直接用来采集的企业名录：每家企业都确认了用哪家 ATS、在 ATS 里的标识是什么，而且接口确实能返回岗位。
@@ -307,7 +303,7 @@ verified_by: -
   uv run python collectors/tools/verify_companies.py configs/companies.yaml --report /tmp/verify.md
   grep -E '^\| (合计|AI|Web3) ' /tmp/verify.md docs/data/company-verification-m0.md   # 企业数逐项相同，岗位数偏差 ≤ 20%
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 于 HEAD 987ad27 验收。重跑 `verify_companies.py` 退出 0、耗时 2 分 12 秒，实测时间 2026-12-09 04:08:54 UTC。重跑结果为合计 212/212、AI 116/116、Web3 96/96、失败 0、禁用 19；企业数与报告逐项相同。岗位数重跑 11052、报告 11053，偏差 0.01%。名录共 231 条，启用 212 家（AI 116、Web3 96，ATS 分布为 ashby 132、greenhouse 61、lever 19）；slug 与 (ats, ats_slug) 均无重复；19 家禁用企业都写了原因（看板存在但岗位数为 0）。校验对抗：非法 industry、非法 ats、重复 slug、仅大小写不同的重复 (ats, ats_slug)、缺字段、禁用企业缺 note、enabled 写成字符串、YAML 语法错误、companies 不是列表，共 9 种坏文件均退出 2，且不发请求。身份抽查 15 家：anthropic、openai、coinbase、kraken、uniswap-labs、wormhole-labs、turnkey、assemblyai、perplexity、elevenlabs、consensys、fireblocks、scale-ai，以及存疑的 artisan、codex；用已同步的 JD 与 greenhouse 返回的 company_name 核对，都属于所列企业。Artisan 的 JD 写明是「AI employee company」，Codex 的 JD 写明是「stablecoin cross-border payments」，Consensys 看板的公司名为 MetaMask，与名称「Consensys (MetaMask)」相符。
 
 #### M0-COL-01 定义采集器接口并实现 Greenhouse 采集器
 
@@ -428,14 +424,14 @@ id: M0-ETL-01
 priority: P0
 milestone: G1
 deps: [M0-BASE-01, M0-COL-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T06:32:46Z
 attempts: 1
 max_attempts: 3
 timebox: 4.5h
 commit: bb4b977
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：`make collect` 一条命令把名录里所有企业的岗位同步进数据库，重复运行不产生重复数据，下架岗位被正确关闭。
@@ -464,7 +460,7 @@ verified_by: -
   psql "$DATABASE_URL" -c "select status, count(*) from crawl_runs group by status;"
   psql "$DATABASE_URL" -c "select source, external_job_id, count(*) from jobs group by 1,2 having count(*) > 1;"   # 应返回 0 行
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 分两轮验收。第 1～6 条（HEAD f0d230f，本地 5432 库）：`uv run pytest tests/pipelines/test_load.py -v` 9 passed，退出 0，无残留数据。真实接口冒烟用 3 家 zz-verify 企业（anthropic、ashby、leverdemo）：首次入库 764 条；重跑 0 新增、764 更新，`first_seen_at` 不变；把一家改为不存在的看板标识后，该企业岗位状态和 missing_count 完全不变，crawl_runs 记为 failed 并带「HTTP 404」错误，其余企业照常入库，成功率 66.7% 时退出码为 1；人为插入的缺失岗位经两次同步后从 open/1 变为 closed/2；industry 正确写入并可关联统计。冒烟数据已清理。第 7 条（HEAD 987ad27，对真实名录做第二次全量同步）：`make collect` 退出 0，耗时 2 分 14 秒；212 家成功、0 家失败，成功率 100%；0 新增、11052 更新、0 缺失、0 关闭、0 重新开放。`jobs` 表 open 11052 条（AI 8503、Web3 2549），`crawl_runs` 共 424 条且全部 succeeded，(source, external_job_id) 重复查询返回 0 行。
 
 ### 5.4 检索页面
 
@@ -476,14 +472,14 @@ priority: P0
 milestone: G2
 deps: [M0-BASE-01]
 start_with_mock: true # 表结构合入后即可用假数据开发；验收需连真实采集数据
-status: verifying
+status: done
 owner: agent-web
 lease_until: 2026-12-09T09:25:05Z
 attempts: 1
 max_attempts: 3
 timebox: 6h
 commit: [1c3d619, af5aab4, 91191c5]
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：求职者打开首页就能搜到岗位、按行业和远程筛选，并一键跳到企业官方申请页。
@@ -515,7 +511,7 @@ verified_by: -
   make web-dev &   # 另开终端亦可
   WEB_URL=http://localhost:3000 pnpm --dir apps/web exec playwright test
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 分两轮验收。第一轮用种子数据（HEAD 770f80d，全新克隆，5433 端口库加 `make seed-dev`，`next start`，网站以 career_readonly 连接）：install 与 build 退出 0；`grep -rq postgres .next/static` 无结果，静态产物中也搜不到 career_readonly、DATABASE_URL、端口号；Playwright 14 passed。另写 4 组对抗测试全部通过：`?page=-1/0/99999/501`、`industry=<script>`、XSS 标题、10000 字符关键词、中文加 emoji 加阿拉伯文、`' OR 1=1 --`，都返回 200、无 db-error、无弹窗；`%`、`_` 按字面匹配；6 种筛选组合下页面总数和前两页顺序与数据库查询逐条一致；closed 岗位搜不到；给岗位写入的 JD 正文标记在页面中不出现（D-03）；`javascript:` 形式的申请链接不渲染为链接；数据库停掉后页面显示 db-error 提示，不泄露连接信息。第二轮用真实数据（HEAD 987ad27，主检出，5432 库 11052 条 open）：`make web-build` 退出 0，静态产物 grep 无结果；`make web-e2e` 13 passed，1 skipped（真实库暂无 closed 岗位，该测试中首页总数等于 open 数的断言已通过）。逐页遍历 `engineer` 的全部 211 页共 4217 条结果，每条标题或企业名都包含 engineer，无重复，总数与数据库查询一致（第 2 条）。在浏览器中手动走通主流程：首页显示 11052 条；搜索 engineer，再选 Web3 并勾选仅远程，得到 257 条且全部为 Web3、remote、含 engineer；翻到第 2 页，与第 1 页无重叠，筛选条件保留；点击岗位卡片会以 target=_blank、rel=noopener noreferrer 打开 jobs.ashbyhq.com/morpho/…，该官方页标题为「Senior Protocol Engineer @ Morpho」，页面上有申请入口（第 9 条）。`/api/health` 在库正常时返回 200 和 open_jobs=11052，库不可达时返回 503 和 `{"ok":false}`。
 
 ### 5.5 上线
 
@@ -676,6 +672,9 @@ verified_by: -
 - 2026-12-09 12:08 · agent-a · M0-DATA-01 · doing → verifying · 代 agent-data 提交（合并后）：启用 212 家（AI 116、Web3 96），实测岗位 11053，禁用 19 家均有原因；验收第 5 条口径调整：岗位数随时间变化，改为企业数一致、岗位数偏差 ≤20% · commit=31d1004
 - 2026-12-09 12:08 · agent-a · M0-ETL-01 · 状态不变（verifying） · 补充第 7 条自测：真实名录 make collect 退出 0，212/212 企业成功（100%），新增 11052 个岗位，耗时 2 分 14 秒
 - 2026-12-09 12:10 · agent-a · — · 决策 D-01：项目负责人确认托管平台采用 Vercel + Neon + GitHub Actions
+- 2026-12-09 12:14 · agent-verify · M0-DATA-01 · verifying → done · all 5 criteria pass: rerun 212/212 (AI 116, Web3 96) identical, jobs 11052 vs 11053 (0.01%); 9 bad-YAML variants exit 2; 15 boards identity-checked incl. artisan and codex · verified_by=agent-verify
+- 2026-12-09 12:14 · agent-verify · M0-ETL-01 · verifying → done · criterion 7 on real list: make collect 212/212 (100%), 0 new/11052 updated/0 closed, 11052 open, 0 duplicates; criteria 1-6 passed earlier · verified_by=agent-verify
+- 2026-12-09 12:14 · agent-verify · M0-WEB-01 · verifying → done · all 9 criteria pass: seed-data round (14 e2e + 4 adversarial specs) and real data (13 passed/1 skipped no closed jobs, engineer 4217/4217 match, manual search-filter-paginate-apply walk, /api/health 503 on db down) · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
