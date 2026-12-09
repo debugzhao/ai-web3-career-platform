@@ -791,6 +791,7 @@ verified_by: agent-verify
 - 2026-12-09 17:29 · agent-a · M0-DATA-02 · doing → verifying · 返工：Greenhouse 同名不再单独判高可信；中可信需 slug 来自官网域名 + 多数岗位提到公司名（或 Greenhouse 同名）+ ≥25% 岗位像该行业；岗位指向同名但非官网的域名一律判低（axleinfo.com、osmosis.org、tempoenergy.com、axiomlaw.com 等）；HN 社区公司先处理，同名复用 hn- 记录（reducto、spade、thunder-compute 已改回 hn- slug）；同名冲突时社区/平台合并优先官方公司；新增 --reassess 按新规则复核全部条目：启用 137→113，禁用 100；验收方列出的 9 家错配与 5 家存疑全部禁用；本地库清理旧错配后重同步 339/339 成功；全量测试 205 passed · commit=[07aa426, 6bb7edc, 8b72732, b8e6ff7]
 - 2026-12-09 17:31 · agent-verify · M0-DATA-02 · verifying → done · all 6 criteria pass on rework: verifier 113/113 enabled live; seed-20261210 sample 20/20 boards correct; 9 wrong + 5 doubtful boards now disabled; namesake rule ~15/18 correct rejections (limrun, hightouch, hazel likely false negatives, acceptable); HN rows deduped; no YC content stored · verified_by=agent-verify
 - 2026-12-09 17:36 · agent-a · — · 决策 D-07：项目负责人批准生产库迁移；已在 Neon 新增 companies.team_size/stage/discovered_via 与索引，企业 380、开放岗位 14296、未确认 164 迁移前后一致；随后合并 feat/startup-sources
+- 2026-12-09 17:48 · agent-a · — · 初创公司覆盖上线：线上同步 run 48272636511 成功（ATS 338/339，NVIDIA Workday 429 失败；新增 1639 岗位）；Web3.career 1289 帖、202 合并、1087 未确认；线上 ≤50 人初创公司 94 家、开放岗位 1041；全站开放 15934、未确认 1250
 <!-- harness:log:end -->
 
 ---
