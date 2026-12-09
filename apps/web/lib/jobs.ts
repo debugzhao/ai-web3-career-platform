@@ -2,7 +2,7 @@ import "server-only";
 
 import { getSql } from "./db";
 import { PAGE_SIZE, type Industry, type SearchFilters } from "./search-params";
-import { CATEGORIES, SENIORITIES } from "./taxonomy";
+import { CATEGORIES, SENIORITIES, THIRD_PARTY_SOURCES } from "./taxonomy";
 
 /** One posting inside a merged row: same company, title and status, but its own location and apply page. */
 export interface JobVariant {
@@ -324,12 +324,13 @@ export async function getOverview(): Promise<Overview> {
       UNION ALL
       SELECT 'seniority', seniority, count(*)::int FROM jobs WHERE status IN ('open', 'unverified') GROUP BY seniority
     `,
-    // Community sources have no company; report their latest run and how many posts they contribute.
+    // Third-party sources have no company; report their latest run and how many posts they contribute.
     sql<{ source: string; status: string | null; jobs: number }[]>`
-      SELECT 'hackernews' AS source,
-             (SELECT status FROM crawl_runs WHERE source = 'hackernews' ORDER BY started_at DESC LIMIT 1) AS status,
-             ((SELECT count(*) FROM jobs WHERE source = 'hackernews' AND status = 'unverified')
-              + (SELECT count(*) FROM job_sources WHERE source = 'hackernews'))::int AS jobs
+      SELECT s.source,
+             (SELECT status FROM crawl_runs WHERE source = s.source ORDER BY started_at DESC LIMIT 1) AS status,
+             ((SELECT count(*) FROM jobs WHERE source = s.source AND status = 'unverified')
+              + (SELECT count(*) FROM job_sources WHERE source = s.source))::int AS jobs
+      FROM unnest(${[...THIRD_PARTY_SOURCES]}::text[]) AS s(source)
     `,
     sql<{ code: string; count: number }[]>`
       SELECT code, count(*)::int AS count

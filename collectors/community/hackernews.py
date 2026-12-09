@@ -11,7 +11,7 @@ stores them with status 'unverified'.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -69,6 +69,8 @@ class CommunityPost:
     salary_period: str | None
     description: str
     thread_title: str
+    # Source-specific fields kept in jobs.raw (e.g. platform ids and tags).
+    extra: dict[str, Any] = field(default_factory=dict)
 
 
 def classify_industry(header: str, text: str) -> str | None:

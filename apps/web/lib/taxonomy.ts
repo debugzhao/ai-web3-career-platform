@@ -60,7 +60,11 @@ const SOURCE_LABELS: Record<string, string> = {
   bamboohr: "BambooHR",
   workday: "Workday",
   hackernews: "Hacker News",
+  web3career: "Web3.career",
 };
+
+/** Third-party sources (community posts and job platforms): never shown as official. */
+export const THIRD_PARTY_SOURCES = ["hackernews", "web3career"] as const;
 
 /** Display name of a job source. */
 export function sourceLabel(source: string): string {
@@ -69,5 +73,5 @@ export function sourceLabel(source: string): string {
 
 /** True for the official company ATS sources. */
 export function isOfficialSource(source: string): boolean {
-  return source in SOURCE_LABELS && source !== "hackernews";
+  return source in SOURCE_LABELS && !(THIRD_PARTY_SOURCES as readonly string[]).includes(source);
 }

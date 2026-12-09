@@ -14,6 +14,7 @@ Functions never commit; the caller owns the transaction.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -26,6 +27,26 @@ from collectors.core.base import OFFICIAL_SOURCES
 from pipelines.enrich import enrich
 
 UNVERIFIED_TTL = timedelta(days=60)
+
+
+@dataclass(frozen=True)
+class Channel:
+    """Where third-party posts come from and how they are stored (technical-design.md §2.1, §2.3)."""
+
+    source: str                 # jobs.source / job_sources.source
+    kind: str                   # job_sources.kind: 'community' or 'platform'
+    slug_prefix: str            # prefix for companies created from these posts
+    sub_industry: str           # sub_industry for companies created from these posts
+    ttl: timedelta              # unverified posts not seen for this long are closed
+    label: Callable[[CommunityPost], str]
+
+
+def _hn_label(post: CommunityPost) -> str:
+    month = re.search(r"\(([^)]+)\)", post.thread_title)
+    return f"Hacker News · Who is hiring{f' ({month.group(1)})' if month else ''}"
+
+
+HACKER_NEWS = Channel(SOURCE, "community", "hn-", "社区来源", UNVERIFIED_TTL, _hn_label)
 TITLE_MATCH_THRESHOLD = 0.6
 
 _COMPANY_SUFFIX = re.compile(r"\b(inc|llc|ltd|corp|corporation|co|gmbh|labs?|technologies|technology|hq|the)\b")
@@ -65,7 +86,9 @@ def _company_index(conn: Connection) -> dict[str, tuple[Any, str]]:
     return {normalize_company(name): (cid, industry) for cid, name, industry in rows}
 
 
-def _ensure_company(conn: Connection, post: CommunityPost, index: dict[str, tuple[Any, str]], stats: CommunityStats) -> Any:
+def _ensure_company(
+    conn: Connection, post: CommunityPost, index: dict[str, tuple[Any, str]], stats: CommunityStats, channel: Channel
+) -> Any:
     key = normalize_company(post.company)
     if key in index:
         return index[key][0]
@@ -76,7 +99,7 @@ def _ensure_company(conn: Connection, post: CommunityPost, index: dict[str, tupl
         ON CONFLICT (slug) DO UPDATE SET website = COALESCE(companies.website, EXCLUDED.website), updated_at = now()
         RETURNING id
         """,
-        (f"hn-{slugify(post.company)}", post.company, post.industry, "社区来源", post.website),
+        (f"{channel.slug_prefix}{slugify(post.company)}", post.company, post.industry, channel.sub_industry, post.website),
     ).fetchone()
     stats.new_companies += 1
     index[key] = (row[0], post.industry)
@@ -92,11 +115,6 @@ def _best_official_match(conn: Connection, company_id: Any, title: str) -> Any |
     if best and title_similarity(title, best[1]) >= TITLE_MATCH_THRESHOLD:
         return best[0]
     return None
-
-
-def _label(post: CommunityPost) -> str:
-    month = re.search(r"\(([^)]+)\)", post.thread_title)
-    return f"Hacker News · Who is hiring{f' ({month.group(1)})' if month else ''}"
 
 
 UPSERT_UNVERIFIED = """
@@ -126,24 +144,26 @@ ON CONFLICT (source, external_job_id) DO UPDATE SET
 """
 
 
-def load_posts(conn: Connection, posts: list[CommunityPost], now: datetime) -> CommunityStats:
+def load_posts(
+    conn: Connection, posts: list[CommunityPost], now: datetime, channel: Channel = HACKER_NEWS
+) -> CommunityStats:
     stats = CommunityStats()
     index = _company_index(conn)
     for post in {p.external_id: p for p in posts}.values():
-        company_id = _ensure_company(conn, post, index, stats)
+        company_id = _ensure_company(conn, post, index, stats, channel)
         official = _best_official_match(conn, company_id, post.title)
         if official is not None:
             conn.execute(
                 """
                 INSERT INTO job_sources (job_id, kind, source, external_id, label, url, first_seen_at, last_seen_at)
-                VALUES (%s, 'community', %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (source, external_id) DO UPDATE SET
                     job_id = EXCLUDED.job_id, label = EXCLUDED.label, url = EXCLUDED.url, last_seen_at = EXCLUDED.last_seen_at
                 """,
-                (official, SOURCE, post.external_id, _label(post), post.post_url, post.posted_at or now, now),
+                (official, channel.kind, channel.source, post.external_id, channel.label(post), post.post_url, post.posted_at or now, now),
             )
             # The post was stored as unverified before the official posting appeared: merge it away.
-            conn.execute("DELETE FROM jobs WHERE source = %s AND external_job_id = %s", (SOURCE, post.external_id))
+            conn.execute("DELETE FROM jobs WHERE source = %s AND external_job_id = %s", (channel.source, post.external_id))
             stats.linked += 1
             continue
 
@@ -151,22 +171,22 @@ def load_posts(conn: Connection, posts: list[CommunityPost], now: datetime) -> C
         conn.execute(
             UPSERT_UNVERIFIED,
             {
-                "company_id": company_id, "source": SOURCE, "external_id": post.external_id, "title": post.title,
+                "company_id": company_id, "source": channel.source, "external_id": post.external_id, "title": post.title,
                 "location_raw": post.location_raw, "work_mode": e.work_mode, "employment_type": post.employment_type,
                 "salary_min": post.salary_min, "salary_max": post.salary_max, "currency": post.currency,
                 "salary_period": post.salary_period, "description": post.description, "apply_url": post.apply_url,
-                "published_at": post.posted_at, "raw": Jsonb({"post_url": post.post_url, "thread": post.thread_title}),
+                "published_at": post.posted_at, "raw": Jsonb({"post_url": post.post_url, "thread": post.thread_title, **post.extra}),
                 "now": now, "description_text": e.description_text, "job_category": e.job_category,
                 "seniority": e.seniority, "visa_sponsorship": e.visa_sponsorship, "remote_scope": e.remote_scope,
                 "skills": e.skills, "countries": e.countries,
             },
         )
         # The post no longer matches the official job it was linked to: drop that stale link.
-        conn.execute("DELETE FROM job_sources WHERE source = %s AND external_id = %s", (SOURCE, post.external_id))
+        conn.execute("DELETE FROM job_sources WHERE source = %s AND external_id = %s", (channel.source, post.external_id))
         stats.unverified += 1
 
     stats.expired = conn.execute(
         "UPDATE jobs SET status = 'closed', updated_at = %s WHERE source = %s AND status = 'unverified' AND last_seen_at < %s",
-        (now, SOURCE, now - UNVERIFIED_TTL),
+        (now, channel.source, now - channel.ttl),
     ).rowcount
     return stats

@@ -37,3 +37,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: uv run python -m workers.community
+
+      # Web3.career official API (authorised platform). The worker skips itself without the WEB3_CAREER_TOKEN secret.
+      - name: Sync Web3.career
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          WEB3_CAREER_TOKEN: ${{ secrets.WEB3_CAREER_TOKEN }}
+        run: uv run python -m workers.web3career

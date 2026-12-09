@@ -1,0 +1,87 @@
+[
+ "Web3 Jobs API https://web3.career",
+ "\nURL params:\nremote=true (show only remote jobs),\nlimit=100 (change ammount of jobs per call. default=50, max=100),\ncountry=united-states (filter by country).\ntag=react (filter by tag)\nshow_description=false (do not show job description, default is true)\nYou can combine these params like ?country=france&tag=react \n\nAPI Terms of Service: Please link back using apply_url (with follow, and without nofollow!) and mention web3.career as a source, so we get traffic back from your site. If you do not we'll have to suspend API access.",
+ [
+  {
+   "id": 156728,
+   "date": "Tue, 8 Dec 2026 05:19:03 +0000",
+   "date_epoch": 1796707143,
+   "is_remote": false,
+   "country": "united-states",
+   "city": "new-york",
+   "title": "High-Frequency Quantitative Trader – Crypto",
+   "company": "Alexander Chapman",
+   "location": " United States New York US",
+   "apply_url": "https://web3.career/r/4IzN2UTM__UeMW4M",
+   "tags": [
+    "quantitative",
+    "quantitative-trader",
+    "trader",
+    "crypto"
+   ],
+   "salary_min_value": null,
+   "salary_max_value": null,
+   "salary_currency": null,
+   "salary_unit": null,
+   "estimated_min_salary": 150000,
+   "estimated_max_salary": 200000,
+   "estimated_avg_salary": 175000,
+   "description": "<p><strong>High-Frequency Quantitative Trader – Crypto (HFT)</strong></p><br><p>We are partnering with an established, under-the-radar proprietary trading firm specializing in high-frequency and systematic trading across digital asset markets.</p><br><p>The firm is looking to hire an experienced <st"
+  },
+  {
+   "id": 156726,
+   "date": "Tue, 8 Dec 2026 05:14:07 +0000",
+   "date_epoch": 1796706847,
+   "is_remote": false,
+   "country": "united-states",
+   "city": "jersey-city",
+   "title": "Software Engineer, Smart Contracts – Digital Assets",
+   "company": "The Depository Trust &amp; Clearing Corporation (DTCC)",
+   "location": " NJ Jersey City US",
+   "apply_url": "https://web3.career/r/2IzN2UTM__UeMW4M",
+   "tags": [
+    "finance",
+    "non-tech",
+    "engineer",
+    "dev",
+    "ethereum",
+    "blockchain",
+    "rust",
+    "solana"
+   ],
+   "salary_min_value": null,
+   "salary_max_value": null,
+   "salary_currency": null,
+   "salary_unit": null,
+   "estimated_min_salary": 120000,
+   "estimated_max_salary": 250000,
+   "estimated_avg_salary": 167000,
+   "description": "<p>Are you ready to make an impact at DTCC?<br><br>Do you want to work on innovative projects, collaborate with a dynamic and supportive team, and receive investment in your professional development? At DTCC, we are at the forefront of innovation in the financial markets. We are committed to helping"
+  },
+  {
+   "id": 156724,
+   "date": "Tue, 8 Dec 2026 00:32:27 +0000",
+   "date_epoch": 1796689947,
+   "is_remote": false,
+   "country": "united-states",
+   "city": "chicago",
+   "title": "Senior Accountant",
+   "company": "Ripple",
+   "location": "Chicago, Illinois, United States",
+   "apply_url": "https://web3.career/r/0IzN2UTM__UeMW4M",
+   "tags": [
+    "accounting",
+    "senior",
+    "crypto"
+   ],
+   "salary_min_value": "116000.0",
+   "salary_max_value": "140000.0",
+   "salary_currency": "USD",
+   "salary_unit": "YEAR",
+   "estimated_min_salary": 98000,
+   "estimated_max_salary": 180000,
+   "estimated_avg_salary": 129000,
+   "description": "<div class=\"single-job-content body3 block\" id=\"tabpanel-0\" aria-labelledby=\"tab-0\" role=\"tabpanel\">\n<div class=\"content-intro\">\n<p><span>At Ripple, we’re building a world where value moves like information does today. It’s big, it’s bold, and we’re already doing it. Through our crypto solutions for"
+  }
+ ]
+]
