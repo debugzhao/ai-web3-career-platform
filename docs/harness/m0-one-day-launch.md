@@ -136,6 +136,8 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | `DATABASE_URL_READONLY` | 网站使用的只读连接串 |
 | `WEB_URL` | 网站地址，本地 `http://localhost:3000`，线上为部署地址 |
 | `make db-up` / `make migrate` / `make test` / `make collect` / `make web-dev` | 启动本地库 / 建表 / 跑测试 / 全量同步 / 启动前端 |
+| `scripts/dev/psql` | 本机没有 `psql` 时，把「验证方式」里的 `psql "$DATABASE_URL" ...` 换成 `scripts/dev/psql "$DATABASE_URL" ...`，它会改用数据库容器里的客户端（仅限本地库） |
+| `make sql FILE=<文件>` | 不依赖 `psql` 执行 SQL 文件，等同于 `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f <文件>` |
 
 ### 2.4 本阶段不做
 
@@ -159,9 +161,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 状态 | 数量 |
 |---|---|
 | 未开始 `todo` | 8 |
-| 进行中 `doing` | 2 |
+| 进行中 `doing` | 1 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 0 |
+| 待验证 `verifying` | 1 |
 | 已完成 `done` | 0 |
 | 已取消 `dropped` | 0 |
 
@@ -181,12 +183,13 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
 |---|---|---|---|---|
-| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | 2026-12-09 14:21 | 1 / 2 |
 | M0-DATA-01 | 整理并实测 100 家种子企业名录 | agent-data | 2026-12-09 15:21 | 1 / 4 |
 
 ### 待验证
 
-无
+| 任务 | 标题 | 负责人 | 提交 |
+|---|---|---|---|
+| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | ac11cb9 |
 
 ### 阻塞
 
@@ -226,13 +229,13 @@ id: M0-BASE-01
 priority: P0
 milestone: G1
 deps: []
-status: doing
+status: verifying
 owner: agent-a
 lease_until: 2026-12-09T06:21:24Z
 attempts: 1
 max_attempts: 2
 timebox: 2h
-commit: -
+commit: ac11cb9
 verified_by: -
 ```
 
@@ -652,6 +655,7 @@ verified_by: -
 - 2026-12-09 11:30 · claude · — · 创建本文档，10 个任务均为 todo
 - 2026-12-09 11:21 · agent-a · M0-BASE-01 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 11:21 · agent-data · M0-DATA-01 · todo → doing · 认领，租约 4 小时
+- 2026-12-09 11:24 · agent-a · M0-BASE-01 · doing → verifying · 自测：migrate 两次成功；唯一约束与只读检查通过（授予 INSERT 后检查脚本按预期失败）；make test 2 passed；新增 scripts/dev/psql 与 make sql 以应对本机无 psql · commit=ac11cb9
 <!-- harness:log:end -->
 
 ---
