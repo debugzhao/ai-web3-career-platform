@@ -1,0 +1,2469 @@
+# Startups found automatically by `python -m workers.discover` (technical-design.md §2.4).
+# Same fields as configs/companies.yaml, plus team_size / stage / discovered_via.
+# Jobs always come from each company's own ATS board; directories are used only to find them.
+# enabled: false entries could not be verified automatically — review the note before enabling.
+# Last run: 2026-12-09 08:59 UTC
+
+companies:
+- slug: 9-mothers
+  name: 9 Mothers
+  industry: AI
+  sub_industry: 应用
+  website: https://9mothers.com
+  ats: ashby
+  ats_slug: 9-mothers
+  enabled: true
+  discovered_via: yc
+  team_size: 35
+  stage: YC Spring 2026 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+- slug: abundant
+  name: Abundant
+  industry: AI
+  sub_industry: 应用
+  website: https://www.abundant.ai/
+  ats: ashby
+  ats_slug: abundant
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Fall 2024 · Early
+  note: 'auto-discovered (high): jobs mention abundant.ai; 6 jobs at probe time'
+- slug: adam
+  name: Adam
+  industry: AI
+  sub_industry: 应用
+  website: https://adam.new/
+  ats: recruitee
+  ats_slug: adam
+  enabled: false
+  discovered_via: yc
+  team_size: 4
+  stage: YC Winter 2025 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 54 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: adaptyv
+  name: Adaptyv
+  industry: AI
+  sub_industry: 应用
+  website: https://www.adaptyvbio.com/
+  ats: ashby
+  ats_slug: adaptyv
+  enabled: false
+  discovered_via: yc
+  team_size: 25
+  stage: YC Summer 2021 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 44 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: afterquery
+  name: AfterQuery
+  industry: AI
+  sub_industry: 基础设施
+  website: https://afterquery.com
+  ats: ashby
+  ats_slug: afterquery
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2025 · Growth
+  note: 'auto-discovered (high): jobs mention afterquery.com; 43 jobs at probe time'
+- slug: agave
+  name: Agave
+  industry: AI
+  sub_industry: 应用
+  website: https://www.useagave.com
+  ats: ashby
+  ats_slug: agave
+  enabled: true
+  discovered_via: yc
+  team_size: 50
+  stage: YC Winter 2022 · Early
+  note: 'auto-discovered (high): jobs mention useagave.com; 7 jobs at probe time'
+- slug: hn-albs-labs
+  name: Albs Labs
+  industry: AI
+  sub_industry: 其他
+  website: https://albslabs.com
+  ats: ashby
+  ats_slug: albslabs
+  enabled: false
+  discovered_via: hackernews
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: alex
+  name: Alex
+  industry: AI
+  sub_industry: 应用
+  website: https://alex.com
+  ats: recruitee
+  ats_slug: alex
+  enabled: false
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: ambral
+  name: Ambral
+  industry: AI
+  sub_industry: Coding
+  website: https://www.ambral.com/
+  ats: ashby
+  ats_slug: ambral
+  enabled: true
+  discovered_via: yc
+  team_size: 5
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: andromeda-surgical
+  name: Andromeda Surgical
+  industry: AI
+  sub_industry: 应用
+  website: http://www.andromedasurgical.com
+  ats: ashby
+  ats_slug: andromedasurgical
+  enabled: false
+  discovered_via: yc
+  team_size: 12
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: anima
+  name: Anima
+  industry: AI
+  sub_industry: 应用
+  website: http://www.animahealth.com
+  ats: ashby
+  ats_slug: anima
+  enabled: false
+  discovered_via: yc
+  team_size: 20
+  stage: YC Winter 2021 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: anthrogen
+  name: Anthrogen
+  industry: AI
+  sub_industry: 应用
+  website: https://anthrogen.com
+  ats: ashby
+  ats_slug: anthrogen
+  enabled: true
+  discovered_via: yc
+  team_size: 15
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+- slug: arini
+  name: Arini
+  industry: AI
+  sub_industry: 应用
+  website: https://www.arini.ai
+  ats: ashby
+  ats_slug: arini
+  enabled: true
+  discovered_via: yc
+  team_size: 17
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: hn-artificial-analysis
+  name: Artificial Analysis
+  industry: AI
+  sub_industry: 其他
+  website: https://artificialanalysis.ai
+  ats: ashby
+  ats_slug: artificialanalysis
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention artificialanalysis.ai; 20 jobs at probe time'
+- slug: assembly
+  name: Assembly
+  industry: AI
+  sub_industry: Agent
+  website: https://www.assembly.com
+  ats: ashby
+  ats_slug: assembly
+  enabled: true
+  discovered_via: yc
+  team_size: 25
+  stage: YC Winter 2018 · Early
+  note: 'auto-discovered (high): jobs mention assembly.com; 4 jobs at probe time'
+- slug: auctor
+  name: Auctor
+  industry: AI
+  sub_industry: 应用
+  website: https://getauctor.com
+  ats: ashby
+  ats_slug: auctor
+  enabled: false
+  discovered_via: yc
+  team_size: 30
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 11 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: aurelian
+  name: Aurelian
+  industry: AI
+  sub_industry: 应用
+  website: https://www.aurelian.com/
+  ats: ashby
+  ats_slug: aurelian
+  enabled: true
+  discovered_via: yc
+  team_size: 45
+  stage: YC Summer 2022 · Growth
+  note: 'auto-discovered (high): jobs mention aurelian.com; 7 jobs at probe time'
+- slug: authzed
+  name: authzed
+  industry: AI
+  sub_industry: Coding
+  website: https://authzed.com
+  ats: ashby
+  ats_slug: authzed
+  enabled: true
+  discovered_via: yc
+  team_size: 31
+  stage: YC Winter 2021 · Growth
+  note: 'auto-discovered (high): jobs mention authzed.com; 5 jobs at probe time'
+- slug: aviaryai
+  name: AviaryAI
+  industry: AI
+  sub_industry: Agent
+  website: http://www.helloaviary.ai
+  ats: greenhouse
+  ats_slug: aviary
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 17 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-avoca
+  name: Avoca
+  industry: AI
+  sub_industry: 其他
+  website: https://www.avoca.ai
+  ats: ashby
+  ats_slug: avoca
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 11 jobs at probe time'
+- slug: axle
+  name: Axle
+  industry: AI
+  sub_industry: Coding
+  website: https://axle.insure
+  ats: greenhouse
+  ats_slug: axle
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 52 jobs at probe time'
+- slug: b12-labs
+  name: b12 Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://b12-labs.com/
+  ats: greenhouse
+  ats_slug: b12
+  enabled: true
+  discovered_via: yc
+  team_size: 3
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 4 jobs at probe time'
+- slug: hn-beacon-ai
+  name: Beacon AI
+  industry: AI
+  sub_industry: 其他
+  website: https://beaconai.co
+  ats: ashby
+  ats_slug: beaconai
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+- slug: beam
+  name: Beam
+  industry: AI
+  sub_industry: Coding
+  website: https://beam.cloud
+  ats: greenhouse
+  ats_slug: beam
+  enabled: true
+  discovered_via: yc
+  team_size: 5
+  stage: YC Winter 2022 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 24 jobs at probe time'
+- slug: blee
+  name: Blee
+  industry: AI
+  sub_industry: 应用
+  website: https://www.blee.com
+  ats: ashby
+  ats_slug: blee
+  enabled: true
+  discovered_via: yc
+  team_size: 15
+  stage: YC Summer 2022 · Growth
+  note: 'auto-discovered (high): jobs mention blee.com; 7 jobs at probe time'
+- slug: blissway
+  name: Blissway
+  industry: AI
+  sub_industry: 应用
+  website: https://www.blissway.com/
+  ats: ashby
+  ats_slug: blissway
+  enabled: true
+  discovered_via: yc
+  team_size: 22
+  stage: YC Summer 2020 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 10 jobs at probe time'
+- slug: blue
+  name: Blue
+  industry: AI
+  sub_industry: 应用
+  website: https://heyblue.com/
+  ats: lever
+  ats_slug: blue
+  enabled: false
+  discovered_via: yc
+  team_size: 7
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 12 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: bolna-ai
+  name: Bolna AI
+  industry: AI
+  sub_industry: 基础设施
+  website: https://bolna.ai
+  ats: ashby
+  ats_slug: bolna
+  enabled: false
+  discovered_via: yc
+  team_size: 21
+  stage: YC Fall 2025 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 10 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: brainbase-labs
+  name: Brainbase Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://brainbaselabs.com
+  ats: ashby
+  ats_slug: brainbaselabs
+  enabled: true
+  discovered_via: yc
+  team_size: 6
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (high): jobs mention brainbaselabs.com; 4 jobs at probe time'
+- slug: bretton-ai
+  name: Bretton AI
+  industry: AI
+  sub_industry: 应用
+  website: https://www.bretton.com/
+  ats: ashby
+  ats_slug: brettonai
+  enabled: false
+  discovered_via: yc
+  team_size: 34
+  stage: YC Summer 2023 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: brighterway
+  name: Brighterway
+  industry: AI
+  sub_industry: 应用
+  website: https://www.brighterway.ai/
+  ats: ashby
+  ats_slug: brighterway
+  enabled: true
+  discovered_via: yc
+  team_size: 14
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 10 jobs at probe time'
+- slug: brumby
+  name: Brumby
+  industry: AI
+  sub_industry: 应用
+  website: https://brumby.com
+  ats: ashby
+  ats_slug: brumby
+  enabled: true
+  discovered_via: yc
+  team_size: 3
+  stage: YC Winter 2026 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: bunkerhill-health
+  name: Bunkerhill Health
+  industry: AI
+  sub_industry: 应用
+  website: http://bunkerhillhealth.com
+  ats: ashby
+  ats_slug: bunkerhillhealth
+  enabled: false
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2019 · Growth
+  note: 'auto-discovered (low): 29% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: burnt
+  name: burnt
+  industry: AI
+  sub_industry: 应用
+  website: https://getburnt.ai/
+  ats: greenhouse
+  ats_slug: burnt
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (low): 12% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: capy
+  name: Capy
+  industry: AI
+  sub_industry: Agent
+  website: https://capy.ai
+  ats: ashby
+  ats_slug: capy
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Fall 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: casca
+  name: Casca
+  industry: AI
+  sub_industry: 应用
+  website: https://www.cascading.ai/
+  ats: ashby
+  ats_slug: casca
+  enabled: false
+  discovered_via: yc
+  team_size: 40
+  stage: YC Summer 2023 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: chestnut
+  name: Chestnut
+  industry: AI
+  sub_industry: 应用
+  website: https://chestnutmortgage.com/
+  ats: ashby
+  ats_slug: chestnut
+  enabled: false
+  discovered_via: yc
+  team_size: 2
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: cinder
+  name: Cinder
+  industry: AI
+  sub_industry: 应用
+  website: https://cinder.ai
+  ats: ashby
+  ats_slug: cinder
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2022 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+- slug: clarion
+  name: Clarion
+  industry: AI
+  sub_industry: 应用
+  website: https://clarionhealth.com
+  ats: ashby
+  ats_slug: clarion
+  enabled: false
+  discovered_via: yc
+  team_size: 16
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-coder
+  name: Coder
+  industry: AI
+  sub_industry: 其他
+  website: https://coder.com
+  ats: ashby
+  ats_slug: coder
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention coder.com; 29 jobs at probe time'
+- slug: codes-health
+  name: Codes Health
+  industry: AI
+  sub_industry: 应用
+  website: https://www.codeshealth.com/
+  ats: ashby
+  ats_slug: codes-health
+  enabled: true
+  discovered_via: yc
+  team_size: 45
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 19 jobs at probe time'
+- slug: commodityai
+  name: CommodityAI
+  industry: AI
+  sub_industry: 应用
+  website: https://commodityai.io/
+  ats: ashby
+  ats_slug: commodityai
+  enabled: true
+  discovered_via: yc
+  team_size: 6
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+- slug: concourse
+  name: Concourse
+  industry: AI
+  sub_industry: 应用
+  website: https://concourse.ai/
+  ats: ashby
+  ats_slug: concourse
+  enabled: true
+  discovered_via: yc
+  team_size: 15
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 7 jobs at probe time'
+- slug: conduit
+  name: Conduit
+  industry: AI
+  sub_industry: 应用
+  website: http://helloconduit.com
+  ats: ashby
+  ats_slug: conduit
+  enabled: false
+  discovered_via: yc
+  team_size: 15
+  stage: YC Winter 2023 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-confidential
+  name: Confidential
+  industry: AI
+  sub_industry: 其他
+  website: https://zalvi.app
+  ats: ashby
+  ats_slug: confidential
+  enabled: false
+  discovered_via: hackernews
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: context-dev
+  name: Context.dev
+  industry: AI
+  sub_industry: 基础设施
+  website: https://context.dev
+  ats: ashby
+  ats_slug: context
+  enabled: false
+  discovered_via: yc
+  team_size: 6
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-cortex
+  name: CORTEX
+  industry: AI
+  sub_industry: 其他
+  website: https://www.cortex-labs.ai
+  ats: greenhouse
+  ats_slug: cortex
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): Greenhouse company_name matches; 5 jobs at probe time'
+- slug: cosine
+  name: Cosine
+  industry: AI
+  sub_industry: Coding
+  website: http://www.cosine.sh
+  ats: ashby
+  ats_slug: cosine
+  enabled: true
+  discovered_via: yc
+  team_size: 12
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: hn-covar
+  name: CoVar
+  industry: AI
+  sub_industry: 其他
+  website: https://covar.com
+  ats: greenhouse
+  ats_slug: covar
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention covar.com; 5 jobs at probe time'
+- slug: credal-ai
+  name: Credal.ai
+  industry: AI
+  sub_industry: 应用
+  website: https://credal.ai
+  ats: ashby
+  ats_slug: credal
+  enabled: true
+  discovered_via: yc
+  team_size: 14
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (high): jobs mention credal.ai; 6 jobs at probe time'
+- slug: hn-cribl
+  name: Cribl
+  industry: AI
+  sub_industry: 其他
+  website: https://cribl.io
+  ats: ashby
+  ats_slug: cribl
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 73 jobs at probe time'
+- slug: ctgt
+  name: CTGT
+  industry: AI
+  sub_industry: 基础设施
+  website: https://www.ctgt.ai/
+  ats: ashby
+  ats_slug: ctgt
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Fall 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: hn-curai
+  name: Curai
+  industry: AI
+  sub_industry: 其他
+  website: https://curaihealth.com
+  ats: lever
+  ats_slug: curai
+  enabled: false
+  discovered_via: hackernews
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: datafold
+  name: Datafold
+  industry: AI
+  sub_industry: 基础设施
+  website: https://datafold.com
+  ats: ashby
+  ats_slug: datafold
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Summer 2020 · Growth
+  note: 'auto-discovered (high): jobs mention datafold.com; 2 jobs at probe time'
+- slug: dataleap
+  name: Dataleap
+  industry: AI
+  sub_industry: 应用
+  website: https://dataleap.ai/
+  ats: ashby
+  ats_slug: dataleap
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 86% of jobs mention the name; 7 jobs at probe time'
+- slug: decoda-health
+  name: Decoda Health
+  industry: AI
+  sub_industry: 应用
+  website: https://decodahealth.com/
+  ats: ashby
+  ats_slug: decodahealth
+  enabled: false
+  discovered_via: yc
+  team_size: 19
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (low): 20% of jobs mention the name; no domain evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: dedalus-labs
+  name: Dedalus Labs
+  industry: AI
+  sub_industry: Coding
+  website: https://www.dedaluslabs.ai/
+  ats: ashby
+  ats_slug: dedalus-labs
+  enabled: true
+  discovered_via: yc
+  team_size: 8
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+- slug: deepnote
+  name: Deepnote
+  industry: AI
+  sub_industry: Coding
+  website: https://www.deepnote.com/
+  ats: ashby
+  ats_slug: deepnote
+  enabled: true
+  discovered_via: yc
+  team_size: 0
+  stage: YC Summer 2019 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: diligencesquared
+  name: DiligenceSquared
+  industry: AI
+  sub_industry: 应用
+  website: https://diligencesquared.com/
+  ats: ashby
+  ats_slug: diligencesquared
+  enabled: true
+  discovered_via: yc
+  team_size: 5
+  stage: YC Fall 2025 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+- slug: diligent
+  name: Diligent
+  industry: AI
+  sub_industry: 应用
+  website: https://godiligent.ai
+  ats: greenhouse
+  ats_slug: diligent
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-distru
+  name: Distru
+  industry: AI
+  sub_industry: 其他
+  website: https://www.distru.com
+  ats: lever
+  ats_slug: distru
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention distru.com; 6 jobs at probe time'
+- slug: dodo
+  name: Dodo
+  industry: AI
+  sub_industry: 应用
+  website: https://www.dodo.ai/
+  ats: ashby
+  ats_slug: dodo
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+- slug: ello
+  name: Ello
+  industry: AI
+  sub_industry: 应用
+  website: https://www.ello.com
+  ats: ashby
+  ats_slug: ello
+  enabled: true
+  discovered_via: yc
+  team_size: 45
+  stage: YC Winter 2020 · Early
+  note: 'auto-discovered (high): jobs mention ello.com; 8 jobs at probe time'
+- slug: eloquent-ai
+  name: Eloquent AI
+  industry: AI
+  sub_industry: Agent
+  website: https://eloquentai.co
+  ats: ashby
+  ats_slug: eloquentai
+  enabled: true
+  discovered_via: yc
+  team_size: 12
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 13 jobs at probe time'
+- slug: elyos-ai
+  name: Elyos AI
+  industry: AI
+  sub_industry: Agent
+  website: https://www.elyos.ai/
+  ats: ashby
+  ats_slug: elyos
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2023 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+- slug: event-horizon-labs
+  name: Event Horizon Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://www.ehl.markets/
+  ats: ashby
+  ats_slug: event-horizon-labs
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: eventual
+  name: Eventual
+  industry: AI
+  sub_industry: 基础设施
+  website: https://www.daft.ai/
+  ats: ashby
+  ats_slug: eventual
+  enabled: false
+  discovered_via: yc
+  team_size: 18
+  stage: YC Winter 2022 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: finny-ai
+  name: FINNY AI
+  industry: AI
+  sub_industry: 应用
+  website: https://www.finny.com/
+  ats: ashby
+  ats_slug: finny
+  enabled: false
+  discovered_via: yc
+  team_size: 35
+  stage: YC Summer 2024 · Growth
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: finto
+  name: Finto
+  industry: AI
+  sub_industry: 应用
+  website: https://www.gofinto.com/
+  ats: ashby
+  ats_slug: finto
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: firecrawl
+  name: Firecrawl
+  industry: AI
+  sub_industry: Coding
+  website: https://www.firecrawl.dev
+  ats: ashby
+  ats_slug: firecrawl
+  enabled: true
+  discovered_via: yc
+  team_size: 3
+  stage: YC Summer 2022 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 11 jobs at probe time'
+- slug: firstwork
+  name: FirstWork
+  industry: AI
+  sub_industry: 应用
+  website: https://firstwork.com
+  ats: ashby
+  ats_slug: firstwork
+  enabled: true
+  discovered_via: yc
+  team_size: 9
+  stage: YC Summer 2024 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+- slug: fleetworks
+  name: FleetWorks
+  industry: AI
+  sub_industry: 应用
+  website: https://fleetworks.ai
+  ats: ashby
+  ats_slug: fleetworks
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+- slug: flint
+  name: Flint
+  industry: AI
+  sub_industry: 应用
+  website: http://flintk12.com/
+  ats: ashby
+  ats_slug: flint
+  enabled: false
+  discovered_via: yc
+  team_size: 18
+  stage: YC Summer 2023 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-flow-traders
+  name: Flow Traders
+  industry: AI
+  sub_industry: 其他
+  website: https://www.flowtraders.com
+  ats: greenhouse
+  ats_slug: flowtraders
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention flowtraders.com; 46 jobs at probe time'
+- slug: frontier-computing
+  name: Frontier Computing
+  industry: AI
+  sub_industry: 应用
+  website: https://frontier.site
+  ats: ashby
+  ats_slug: frontier
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 10 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: garage
+  name: Garage
+  industry: AI
+  sub_industry: 应用
+  website: https://www.shopgarage.com/
+  ats: ashby
+  ats_slug: garage
+  enabled: false
+  discovered_via: yc
+  team_size: 45
+  stage: YC Winter 2024 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 15 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: getcrux
+  name: GetCrux
+  industry: AI
+  sub_industry: 应用
+  website: http://getcrux.ai/
+  ats: ashby
+  ats_slug: crux
+  enabled: false
+  discovered_via: yc
+  team_size: 9
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 31 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: greenboard
+  name: Greenboard
+  industry: AI
+  sub_industry: 应用
+  website: https://www.greenboard.com
+  ats: ashby
+  ats_slug: greenboard
+  enabled: true
+  discovered_via: yc
+  team_size: 35
+  stage: YC Winter 2024 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+- slug: guild
+  name: GUILD
+  industry: AI
+  sub_industry: 应用
+  website: https://www.guildai.co
+  ats: greenhouse
+  ats_slug: guild
+  enabled: true
+  discovered_via: yc
+  team_size: 2
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 3 jobs at probe time'
+- slug: handoff
+  name: Handoff
+  industry: AI
+  sub_industry: 应用
+  website: https://www.handoff.ai/
+  ats: lever
+  ats_slug: handoff
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Winter 2020 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 14 jobs at probe time'
+- slug: harper
+  name: Harper
+  industry: AI
+  sub_industry: 应用
+  website: https://www.harperinsure.com/
+  ats: ashby
+  ats_slug: harperinsure
+  enabled: true
+  discovered_via: yc
+  team_size: 25
+  stage: YC Winter 2025 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 42 jobs at probe time'
+- slug: haven
+  name: Haven
+  industry: AI
+  sub_industry: 应用
+  website: https://www.usehaven.ai/
+  ats: greenhouse
+  ats_slug: haven
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hazel
+  name: Hazel
+  industry: AI
+  sub_industry: 应用
+  website: https://hazelai.com
+  ats: greenhouse
+  ats_slug: hazelai
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: hedge
+  name: Hedge
+  industry: AI
+  sub_industry: 应用
+  website: https://www.hedgespecialty.com/
+  ats: ashby
+  ats_slug: hedge
+  enabled: false
+  discovered_via: yc
+  team_size: 2
+  stage: YC Spring 2026 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 16 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hellometer
+  name: Hellometer
+  industry: AI
+  sub_industry: 应用
+  website: https://hellometer.io/
+  ats: ashby
+  ats_slug: meter
+  enabled: false
+  discovered_via: yc
+  team_size: 2
+  stage: YC Summer 2020 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 66 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-hightouch
+  name: Hightouch
+  industry: AI
+  sub_industry: 其他
+  website: https://hightouch.com
+  ats: ashby
+  ats_slug: hightouch
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+- slug: hud
+  name: HUD
+  industry: AI
+  sub_industry: 应用
+  website: https://www.hud.ai
+  ats: ashby
+  ats_slug: hud
+  enabled: true
+  discovered_via: yc
+  team_size: 24
+  stage: YC Winter 2025 · Early
+  note: 'auto-discovered (high): jobs mention hud.ai; 41 jobs at probe time'
+- slug: humaans
+  name: Humaans
+  industry: AI
+  sub_industry: 应用
+  website: https://humaans.io
+  ats: ashby
+  ats_slug: humaans
+  enabled: true
+  discovered_via: yc
+  team_size: 48
+  stage: YC Winter 2021 · Growth
+  note: 'auto-discovered (high): jobs mention humaans.io; 11 jobs at probe time'
+- slug: hyperbound
+  name: Hyperbound
+  industry: AI
+  sub_industry: 应用
+  website: https://hyperbound.ai
+  ats: ashby
+  ats_slug: hyperbound
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Summer 2023 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+- slug: hn-imc-trading
+  name: IMC Trading
+  industry: AI
+  sub_industry: 其他
+  website: https://www.imc.com
+  ats: greenhouse
+  ats_slug: imc
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention imc.com; 141 jobs at probe time'
+- slug: inkeep
+  name: Inkeep
+  industry: AI
+  sub_industry: Coding
+  website: https://inkeep.com
+  ats: ashby
+  ats_slug: inkeep
+  enabled: true
+  discovered_via: yc
+  team_size: 18
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: innate
+  name: Innate
+  industry: AI
+  sub_industry: Coding
+  website: https://innate.bot
+  ats: ashby
+  ats_slug: innate
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Fall 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 67% of jobs mention the name; 3 jobs at probe time'
+- slug: interfere
+  name: Interfere
+  industry: AI
+  sub_industry: Coding
+  website: https://interfere.com
+  ats: ashby
+  ats_slug: interfere
+  enabled: true
+  discovered_via: yc
+  team_size: 8
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 7 jobs at probe time'
+- slug: invert
+  name: Invert
+  industry: AI
+  sub_industry: 应用
+  website: http://www.invertbio.com/
+  ats: ashby
+  ats_slug: invert
+  enabled: false
+  discovered_via: yc
+  team_size: 25
+  stage: YC Winter 2022 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: julius
+  name: Julius
+  industry: AI
+  sub_industry: 应用
+  website: https://julius.ai
+  ats: ashby
+  ats_slug: julius
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (high): jobs mention julius.ai; 6 jobs at probe time'
+- slug: knowtex
+  name: Knowtex
+  industry: AI
+  sub_industry: 应用
+  website: http://www.knowtex.ai/
+  ats: ashby
+  ats_slug: knowtex
+  enabled: true
+  discovered_via: yc
+  team_size: 35
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: lapel
+  name: Lapel
+  industry: AI
+  sub_industry: 应用
+  website: https://lapel.com/
+  ats: ashby
+  ats_slug: lapel
+  enabled: true
+  discovered_via: yc
+  team_size: 14
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (high): jobs mention lapel.com; 8 jobs at probe time'
+- slug: legion-health
+  name: Legion Health
+  industry: AI
+  sub_industry: 应用
+  website: https://legionhealth.com
+  ats: ashby
+  ats_slug: legionhealth
+  enabled: true
+  discovered_via: yc
+  team_size: 11
+  stage: YC Summer 2021 · Growth
+  note: 'auto-discovered (high): jobs mention legionhealth.com; 157 jobs at probe time'
+- slug: limrun
+  name: Limrun
+  industry: AI
+  sub_industry: 基础设施
+  website: https://lim.run
+  ats: greenhouse
+  ats_slug: limrun
+  enabled: true
+  discovered_via: yc
+  team_size: 8
+  stage: YC Spring 2026 · Growth
+  note: 'auto-discovered (high): Greenhouse company_name matches; 3 jobs at probe time'
+- slug: litellm
+  name: LiteLLM
+  industry: AI
+  sub_industry: Coding
+  website: https://www.litellm.ai/
+  ats: ashby
+  ats_slug: litellm
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (high): jobs mention litellm.ai; 20 jobs at probe time'
+- slug: litmus
+  name: Litmus
+  industry: AI
+  sub_industry: 基础设施
+  website: https://litmushiring.com/
+  ats: ashby
+  ats_slug: litmushiring
+  enabled: true
+  discovered_via: yc
+  team_size: 4
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: hn-livekit
+  name: LiveKit
+  industry: AI
+  sub_industry: 其他
+  website: https://livekit.io
+  ats: ashby
+  ats_slug: livekit
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention livekit.io; 31 jobs at probe time'
+- slug: lucis
+  name: Lucis
+  industry: AI
+  sub_industry: 应用
+  website: https://www.lucis.life
+  ats: ashby
+  ats_slug: lucis
+  enabled: true
+  discovered_via: yc
+  team_size: 17
+  stage: YC Spring 2025 · Growth
+  note: 'auto-discovered (high): jobs mention lucis.life; 13 jobs at probe time'
+- slug: luminal
+  name: Luminal
+  industry: AI
+  sub_industry: Coding
+  website: https://luminal.com
+  ats: ashby
+  ats_slug: luminal
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Summer 2025 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+- slug: mach9
+  name: Mach9
+  industry: AI
+  sub_industry: 基础设施
+  website: https://www.mach9.ai/
+  ats: ashby
+  ats_slug: mach9
+  enabled: true
+  discovered_via: yc
+  team_size: 25
+  stage: YC Summer 2021 · Early
+  note: 'auto-discovered (high): jobs mention mach9.ai; 20 jobs at probe time'
+- slug: mangodesk
+  name: MangoDesk
+  industry: AI
+  sub_industry: 应用
+  website: https://www.mangodesk.com/
+  ats: ashby
+  ats_slug: mangodesk
+  enabled: false
+  discovered_via: yc
+  team_size: 2
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: marble
+  name: Marble
+  industry: AI
+  sub_industry: 应用
+  website: https://joinmarble.ai/
+  ats: ashby
+  ats_slug: marble
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: metal
+  name: Metal
+  industry: AI
+  sub_industry: 应用
+  website: https://metal.ai/
+  ats: ashby
+  ats_slug: metal
+  enabled: true
+  discovered_via: yc
+  team_size: 17
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+- slug: metriport
+  name: Metriport
+  industry: AI
+  sub_industry: 应用
+  website: https://metriport.com/
+  ats: ashby
+  ats_slug: metriport
+  enabled: true
+  discovered_via: yc
+  team_size: 29
+  stage: YC Summer 2022 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 14 jobs at probe time'
+- slug: momentic
+  name: Momentic
+  industry: AI
+  sub_industry: Coding
+  website: https://momentic.ai
+  ats: ashby
+  ats_slug: momentic
+  enabled: true
+  discovered_via: yc
+  team_size: 18
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+- slug: mutiny
+  name: Mutiny
+  industry: AI
+  sub_industry: 应用
+  website: https://www.mutinyhq.com
+  ats: ashby
+  ats_slug: mutiny
+  enabled: false
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2018 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: netomi
+  name: Netomi
+  industry: AI
+  sub_industry: 应用
+  website: https://netomi.com
+  ats: lever
+  ats_slug: netomi
+  enabled: true
+  discovered_via: yc
+  team_size: 3
+  stage: YC Winter 2016 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+- slug: nimble
+  name: Nimble
+  industry: AI
+  sub_industry: 应用
+  website: http://www.hirenimble.com
+  ats: recruitee
+  ats_slug: nimble
+  enabled: false
+  discovered_via: yc
+  team_size: 25
+  stage: YC Summer 2017 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: nowadays
+  name: Nowadays
+  industry: AI
+  sub_industry: 应用
+  website: http://nowadays.ai/
+  ats: ashby
+  ats_slug: nowadays
+  enabled: true
+  discovered_via: yc
+  team_size: 12
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+- slug: offdeal
+  name: OffDeal
+  industry: AI
+  sub_industry: 应用
+  website: https://offdeal.io
+  ats: ashby
+  ats_slug: offdeal
+  enabled: true
+  discovered_via: yc
+  team_size: 25
+  stage: YC Winter 2024 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+- slug: oneschema
+  name: OneSchema
+  industry: AI
+  sub_industry: 应用
+  website: https://www.oneschema.co
+  ats: ashby
+  ats_slug: oneschema
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2021 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: osmosis
+  name: Osmosis
+  industry: AI
+  sub_industry: 基础设施
+  website: https://osmosis.ai/
+  ats: greenhouse
+  ats_slug: osmosis
+  enabled: true
+  discovered_via: yc
+  team_size: 6
+  stage: YC Winter 2025 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 5 jobs at probe time'
+- slug: output-labs
+  name: Output Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://www.outputlabs.ai/
+  ats: ashby
+  ats_slug: output
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2021 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: overview
+  name: Overview
+  industry: AI
+  sub_industry: 应用
+  website: https://overview.ai
+  ats: ashby
+  ats_slug: overview
+  enabled: true
+  discovered_via: yc
+  team_size: 40
+  stage: YC Winter 2019 · Growth
+  note: 'auto-discovered (high): jobs mention overview.ai; 72 jobs at probe time'
+- slug: parallel-bio
+  name: Parallel Bio
+  industry: AI
+  sub_industry: 应用
+  website: http://parallel.bio
+  ats: ashby
+  ats_slug: parallel
+  enabled: false
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2021 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 47 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: pasito
+  name: Pasito
+  industry: AI
+  sub_industry: 应用
+  website: https://pasito.ai
+  ats: ashby
+  ats_slug: pasito
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+- slug: pharos
+  name: Pharos
+  industry: AI
+  sub_industry: 应用
+  website: https://pharos.health/
+  ats: ashby
+  ats_slug: pharos
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: pivot-robotics
+  name: Pivot Robotics
+  industry: AI
+  sub_industry: 应用
+  website: https://pivotrobotics.com
+  ats: ashby
+  ats_slug: pivotrobotics
+  enabled: false
+  discovered_via: yc
+  team_size: 8
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 33% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: pointone
+  name: PointOne
+  industry: AI
+  sub_industry: 基础设施
+  website: https://pointone.com/
+  ats: ashby
+  ats_slug: pointone
+  enabled: true
+  discovered_via: yc
+  team_size: 35
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (high): jobs mention pointone.com; 16 jobs at probe time'
+- slug: poka-labs
+  name: Poka Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://www.pokalabs.com/
+  ats: greenhouse
+  ats_slug: poka
+  enabled: false
+  discovered_via: yc
+  team_size: 6
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-polymath
+  name: Polymath
+  industry: AI
+  sub_industry: 其他
+  website: https://polymathmade.com
+  ats: ashby
+  ats_slug: polymath
+  enabled: false
+  discovered_via: hackernews
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: postera
+  name: PostEra
+  industry: AI
+  sub_industry: 应用
+  website: https://postera.ai/
+  ats: lever
+  ats_slug: postera
+  enabled: true
+  discovered_via: yc
+  team_size: 40
+  stage: YC Winter 2020 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: hn-posthog
+  name: PostHog
+  industry: AI
+  sub_industry: 其他
+  website: https://posthog.com
+  ats: ashby
+  ats_slug: posthog
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention posthog.com; 11 jobs at probe time'
+- slug: preload
+  name: Preload
+  industry: AI
+  sub_industry: 应用
+  website: https://preload.ai
+  ats: greenhouse
+  ats_slug: preload
+  enabled: true
+  discovered_via: yc
+  team_size: 3
+  stage: YC Fall 2026 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 5 jobs at probe time'
+- slug: probably-genetic
+  name: Probably Genetic
+  industry: AI
+  sub_industry: 应用
+  website: https://www.probablygenetic.com/
+  ats: ashby
+  ats_slug: probablygenetic
+  enabled: true
+  discovered_via: yc
+  team_size: 17
+  stage: YC Winter 2019 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: provision
+  name: Provision
+  industry: AI
+  sub_industry: Agent
+  website: https://provision.com
+  ats: ashby
+  ats_slug: provision
+  enabled: true
+  discovered_via: yc
+  team_size: 19
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+- slug: hn-radar-labs
+  name: Radar Labs
+  industry: AI
+  sub_industry: 其他
+  website: https://radar.com
+  ats: ashby
+  ats_slug: radar
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention radar.com; 19 jobs at probe time'
+- slug: raindrop
+  name: Raindrop
+  industry: AI
+  sub_industry: 应用
+  website: https://www.raindrop.ai
+  ats: ashby
+  ats_slug: raindrop
+  enabled: true
+  discovered_via: yc
+  team_size: 9
+  stage: YC Winter 2024 · Growth
+  note: 'auto-discovered (high): jobs mention raindrop.ai; 9 jobs at probe time'
+- slug: reacher
+  name: Reacher
+  industry: AI
+  sub_industry: 应用
+  website: https://reacherapp.com/
+  ats: ashby
+  ats_slug: reacher
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 23 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: recall-ai
+  name: Recall.ai
+  industry: AI
+  sub_industry: 基础设施
+  website: https://www.recall.ai
+  ats: ashby
+  ats_slug: recall
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2020 · Growth
+  note: 'auto-discovered (high): jobs mention recall.ai; 8 jobs at probe time'
+- slug: reducto
+  name: Reducto
+  industry: AI
+  sub_industry: 基础设施
+  website: https://reducto.ai
+  ats: ashby
+  ats_slug: reducto
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2024 · Growth
+  note: 'auto-discovered (high): jobs mention reducto.ai; 40 jobs at probe time'
+- slug: reform
+  name: Reform
+  industry: AI
+  sub_industry: 应用
+  website: https://www.reformhq.com
+  ats: ashby
+  ats_slug: reform
+  enabled: false
+  discovered_via: yc
+  team_size: 13
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 50% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: render
+  name: Render
+  industry: AI
+  sub_industry: 应用
+  website: https://tryrender.ai/
+  ats: ashby
+  ats_slug: render
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Winter 2027 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 40 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: replo
+  name: Replo
+  industry: AI
+  sub_industry: Coding
+  website: https://replo.app/
+  ats: ashby
+  ats_slug: replo
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Summer 2021 · Early
+  note: 'auto-discovered (high): jobs mention replo.app; 2 jobs at probe time'
+- slug: revion
+  name: Revion
+  industry: AI
+  sub_industry: 应用
+  website: https://revion.inc
+  ats: ashby
+  ats_slug: revion
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Winter 2026 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+- slug: rivet
+  name: Rivet
+  industry: AI
+  sub_industry: 基础设施
+  website: https://rivet.dev
+  ats: ashby
+  ats_slug: rivet
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 36 jobs at probe time'
+- slug: rollstack
+  name: Rollstack
+  industry: AI
+  sub_industry: 应用
+  website: https://www.rollstack.com
+  ats: ashby
+  ats_slug: rollstack
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2023 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: salespatriot
+  name: SalesPatriot
+  industry: AI
+  sub_industry: 应用
+  website: https://www.salespatriot.com/
+  ats: ashby
+  ats_slug: salespatriot
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2025 · Growth
+  note: 'auto-discovered (medium): slug from domain; 50% of jobs mention the name; 6 jobs at probe time'
+- slug: salient
+  name: Salient
+  industry: AI
+  sub_industry: 应用
+  website: https://www.trysalient.com
+  ats: ashby
+  ats_slug: salient
+  enabled: true
+  discovered_via: yc
+  team_size: 40
+  stage: YC Winter 2023 · Growth
+  note: 'auto-discovered (high): jobs mention trysalient.com; 13 jobs at probe time'
+- slug: sapling-ai
+  name: Sapling.ai
+  industry: AI
+  sub_industry: 应用
+  website: https://sapling.ai
+  ats: lever
+  ats_slug: sapling
+  enabled: false
+  discovered_via: yc
+  team_size: 2
+  stage: YC Winter 2019 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-sentilink
+  name: SentiLink
+  industry: AI
+  sub_industry: 其他
+  website: https://www.sentilink.com
+  ats: ashby
+  ats_slug: sentilink
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention sentilink.com; 42 jobs at probe time'
+- slug: serif-health
+  name: Serif Health
+  industry: AI
+  sub_industry: 应用
+  website: https://www.serifhealth.com
+  ats: ashby
+  ats_slug: serifhealth
+  enabled: true
+  discovered_via: yc
+  team_size: 25
+  stage: YC Winter 2022 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+- slug: hn-shepherd
+  name: Shepherd
+  industry: AI
+  sub_industry: 其他
+  website: https://shepherdinsurance.com
+  ats: ashby
+  ats_slug: shepherd
+  enabled: false
+  discovered_via: hackernews
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 25 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-sidekick-labs
+  name: Sidekick Labs
+  industry: AI
+  sub_industry: 其他
+  website: https://jobs.sidekicklabs.com
+  ats: ashby
+  ats_slug: sidekick
+  enabled: false
+  discovered_via: hackernews
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: sieve
+  name: Sieve
+  industry: AI
+  sub_industry: Coding
+  website: https://sievedata.com/
+  ats: ashby
+  ats_slug: sieve
+  enabled: false
+  discovered_via: yc
+  team_size: 34
+  stage: YC Winter 2022 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 21 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: sim
+  name: Sim
+  industry: AI
+  sub_industry: 应用
+  website: https://sim.ai
+  ats: ashby
+  ats_slug: sim
+  enabled: false
+  discovered_via: yc
+  team_size: 10
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: simple-ai
+  name: Simple AI
+  industry: AI
+  sub_industry: 应用
+  website: https://www.usesimple.ai
+  ats: ashby
+  ats_slug: simple-ai
+  enabled: true
+  discovered_via: yc
+  team_size: 11
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (high): jobs mention usesimple.ai; 11 jobs at probe time'
+- slug: skyways
+  name: Skyways
+  industry: AI
+  sub_industry: 应用
+  website: http://skyways.com
+  ats: lever
+  ats_slug: skyways
+  enabled: true
+  discovered_via: yc
+  team_size: 33
+  stage: YC Summer 2017 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 18 jobs at probe time'
+- slug: slope
+  name: Slope
+  industry: AI
+  sub_industry: 应用
+  website: http://www.slopepay.com
+  ats: ashby
+  ats_slug: slope
+  enabled: false
+  discovered_via: yc
+  team_size: 16
+  stage: YC Summer 2021 · Growth
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: snapmagic
+  name: SnapMagic
+  industry: AI
+  sub_industry: Coding
+  website: https://www.snapmagic.com
+  ats: ashby
+  ats_slug: snapmagic
+  enabled: true
+  discovered_via: yc
+  team_size: 23
+  stage: YC Summer 2015 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+- slug: sola
+  name: Sola
+  industry: AI
+  sub_industry: 应用
+  website: https://www.sola-solutions.com/
+  ats: ashby
+  ats_slug: sola
+  enabled: false
+  discovered_via: yc
+  team_size: 5
+  stage: YC Summer 2023 · Growth
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: spade
+  name: Spade
+  industry: AI
+  sub_industry: 应用
+  website: https://www.spade.com
+  ats: ashby
+  ats_slug: spade
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2022 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 9 jobs at probe time'
+- slug: spellbrush
+  name: Spellbrush
+  industry: AI
+  sub_industry: 应用
+  website: https://spellbrush.com
+  ats: ashby
+  ats_slug: spellbrush
+  enabled: false
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2018 · Growth
+  note: 'auto-discovered (low): 45% of jobs mention the name; no domain evidence; 11 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: sphere
+  name: Sphere
+  industry: AI
+  sub_industry: 应用
+  website: https://www.getsphere.com/
+  ats: ashby
+  ats_slug: sphere
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Winter 2022 · Growth
+  note: 'auto-discovered (high): jobs mention getsphere.com; 17 jobs at probe time'
+- slug: spur
+  name: Spur
+  industry: AI
+  sub_industry: Coding
+  website: https://www.spurtest.com/
+  ats: ashby
+  ats_slug: spur
+  enabled: false
+  discovered_via: yc
+  team_size: 15
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-starbridge
+  name: Starbridge
+  industry: AI
+  sub_industry: 其他
+  website: https://starbridge.ai
+  ats: ashby
+  ats_slug: starbridge
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+- slug: surface-labs
+  name: Surface Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://withsurface.com
+  ats: greenhouse
+  ats_slug: surface
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 1 jobs at probe time'
+- slug: swayable
+  name: Swayable
+  industry: AI
+  sub_industry: 应用
+  website: http://swayable.com
+  ats: greenhouse
+  ats_slug: swayable
+  enabled: true
+  discovered_via: yc
+  team_size: 30
+  stage: YC Winter 2018 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 11 jobs at probe time'
+- slug: tamarind-bio
+  name: Tamarind Bio
+  industry: AI
+  sub_industry: 应用
+  website: https://www.tamarind.bio
+  ats: ashby
+  ats_slug: tamarindbio
+  enabled: false
+  discovered_via: yc
+  team_size: 20
+  stage: YC Winter 2024 · Growth
+  note: 'auto-discovered (low): 86% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-tandem-health
+  name: Tandem Health
+  industry: AI
+  sub_industry: 其他
+  website: https://tandemhealth.ai
+  ats: ashby
+  ats_slug: tandem-health
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 74 jobs at probe time'
+- slug: tekton-dynamics
+  name: Tekton Dynamics
+  industry: AI
+  sub_industry: 应用
+  website: https://www.tekton-dynamics.com
+  ats: ashby
+  ats_slug: tekton-dynamics
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: tempo
+  name: Tempo
+  industry: AI
+  sub_industry: Coding
+  website: https://www.tempo.new
+  ats: greenhouse
+  ats_slug: tempo
+  enabled: true
+  discovered_via: yc
+  team_size: 6
+  stage: YC Summer 2023 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 6 jobs at probe time'
+- slug: tenor
+  name: Tenor
+  industry: AI
+  sub_industry: 应用
+  website: https://heytenor.com/
+  ats: ashby
+  ats_slug: tenor
+  enabled: false
+  discovered_via: yc
+  team_size: 3
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: text-ai
+  name: Text.ai
+  industry: AI
+  sub_industry: 应用
+  website: https://www.text.ai/
+  ats: lever
+  ats_slug: text
+  enabled: false
+  discovered_via: yc
+  team_size: 4
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: thunder-compute
+  name: Thunder Compute
+  industry: AI
+  sub_industry: Coding
+  website: https://www.thundercompute.com
+  ats: ashby
+  ats_slug: thundercompute
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+- slug: tinfoil
+  name: Tinfoil
+  industry: AI
+  sub_industry: Coding
+  website: https://tinfoil.sh
+  ats: greenhouse
+  ats_slug: tinfoil
+  enabled: true
+  discovered_via: yc
+  team_size: 5
+  stage: YC Spring 2025 · Early
+  note: 'auto-discovered (high): jobs mention tinfoil.sh; 3 jobs at probe time'
+- slug: tuesday-labs
+  name: Tuesday Labs
+  industry: AI
+  sub_industry: 应用
+  website: https://www.tuesdaylabs.com
+  ats: ashby
+  ats_slug: tuesday-labs
+  enabled: true
+  discovered_via: yc
+  team_size: 7
+  stage: YC Winter 2024 · Early
+  note: 'auto-discovered (high): jobs mention tuesdaylabs.com; 1 jobs at probe time'
+- slug: ultra
+  name: Ultra
+  industry: AI
+  sub_industry: 应用
+  website: https://ultra.tech
+  ats: ashby
+  ats_slug: ultra
+  enabled: true
+  discovered_via: yc
+  team_size: 4
+  stage: YC Summer 2024 · Growth
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+- slug: unusual
+  name: Unusual
+  industry: AI
+  sub_industry: 应用
+  website: https://unusual.ai
+  ats: lever
+  ats_slug: unusual
+  enabled: false
+  discovered_via: yc
+  team_size: 4
+  stage: YC Fall 2024 · Early
+  note: 'auto-discovered (low): 12% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: uplane
+  name: Uplane
+  industry: AI
+  sub_industry: 应用
+  website: https://uplane.com
+  ats: ashby
+  ats_slug: uplane
+  enabled: true
+  discovered_via: yc
+  team_size: 26
+  stage: YC Fall 2025 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+- slug: usul
+  name: Usul
+  industry: AI
+  sub_industry: 应用
+  website: https://www.usul.com
+  ats: ashby
+  ats_slug: usul
+  enabled: true
+  discovered_via: yc
+  team_size: 15
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+- slug: variance
+  name: Variance
+  industry: AI
+  sub_industry: 应用
+  website: https://www.variance.com/
+  ats: ashby
+  ats_slug: variance
+  enabled: true
+  discovered_via: yc
+  team_size: 12
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 9 jobs at probe time'
+- slug: vector
+  name: Vector
+  industry: AI
+  sub_industry: 应用
+  website: https://vector.co
+  ats: ashby
+  ats_slug: vector
+  enabled: true
+  discovered_via: yc
+  team_size: 20
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+- slug: vera-health
+  name: Vera Health
+  industry: AI
+  sub_industry: 应用
+  website: https://www.vera-health.ai
+  ats: ashby
+  ats_slug: verahealth
+  enabled: false
+  discovered_via: yc
+  team_size: 12
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (low): 44% of jobs mention the name; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: veritus
+  name: Veritus
+  industry: AI
+  sub_industry: 应用
+  website: https://www.veritus.com
+  ats: ashby
+  ats_slug: veritus
+  enabled: true
+  discovered_via: yc
+  team_size: 10
+  stage: YC Summer 2025 · Early
+  note: 'auto-discovered (high): jobs mention veritus.com; 3 jobs at probe time'
+- slug: hn-watershed
+  name: Watershed
+  industry: AI
+  sub_industry: 其他
+  website: https://watershed.com
+  ats: ashby
+  ats_slug: watershed
+  enabled: true
+  discovered_via: hackernews
+  note: 'auto-discovered (high): jobs mention watershed.com; 44 jobs at probe time'
+- slug: weave
+  name: Weave
+  industry: AI
+  sub_industry: 应用
+  website: https://weaveos.com
+  ats: ashby
+  ats_slug: weave
+  enabled: false
+  discovered_via: yc
+  team_size: 20
+  stage: YC Winter 2025 · Early
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 23 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: whitespace
+  name: Whitespace
+  industry: AI
+  sub_industry: 应用
+  website: https://whitespacehq.ai/
+  ats: greenhouse
+  ats_slug: whitespace
+  enabled: true
+  discovered_via: yc
+  team_size: 2
+  stage: YC Summer 2026 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 1 jobs at probe time'
+- slug: yuma-ai
+  name: Yuma AI
+  industry: AI
+  sub_industry: Agent
+  website: https://yuma.ai
+  ats: greenhouse
+  ats_slug: yuma
+  enabled: false
+  discovered_via: yc
+  team_size: 26
+  stage: YC Winter 2023 · Early
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: zeit-ai
+  name: Zeit AI
+  industry: AI
+  sub_industry: 基础设施
+  website: https://zeit-ai.com/
+  ats: ashby
+  ats_slug: zeit-ai
+  enabled: true
+  discovered_via: yc
+  team_size: 17
+  stage: YC Summer 2024 · Early
+  note: 'auto-discovered (medium): slug from domain; 75% of jobs mention the name; 8 jobs at probe time'
+- slug: zensors
+  name: Zensors
+  industry: AI
+  sub_industry: 应用
+  website: https://www.zensors.com
+  ats: ashby
+  ats_slug: zensors
+  enabled: true
+  discovered_via: yc
+  team_size: 12
+  stage: YC Summer 2021 · Early
+  note: 'auto-discovered (high): jobs mention zensors.com; 6 jobs at probe time'
+- slug: apollo
+  name: Apollo
+  industry: Web3
+  sub_industry: DeFi
+  website: https://www.apollofirst.xyz/
+  ats: ashby
+  ats_slug: apollo
+  enabled: false
+  discovered_via: yc
+  team_size: 11
+  stage: YC Winter 2022 · Early
+  note: 'auto-discovered (low): 97% of jobs mention the name; no domain evidence; 29 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: aura
+  name: Aura
+  industry: Web3
+  sub_industry: DeFi
+  website: https://aura.finance
+  ats: greenhouse
+  ats_slug: aura
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (high): Greenhouse company_name matches; 4 jobs at probe time'
+- slug: axiom
+  name: Axiom
+  industry: Web3
+  sub_industry: 其他
+  website: https://axiom.trade
+  ats: greenhouse
+  ats_slug: axiom
+  enabled: true
+  discovered_via: yc
+  team_size: 2
+  stage: YC Winter 2025 · Early
+  note: 'auto-discovered (high): Greenhouse company_name matches; 16 jobs at probe time'
+- slug: circle-bitcoin
+  name: Circle Bitcoin
+  industry: Web3
+  sub_industry: 其他
+  website: https://www.circle.com/cirbtc
+  ats: ashby
+  ats_slug: circle
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: coinbase-bridge
+  name: Coinbase Bridge
+  industry: Web3
+  sub_industry: 其他
+  website: https://help.coinbase.com/en/exchange/crypto-transfers/wrapped-assets
+  ats: greenhouse
+  ats_slug: help
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 12 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: current
+  name: Current
+  industry: Web3
+  sub_industry: DeFi
+  website: https://www.current.finance/
+  ats: greenhouse
+  ats_slug: current
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (high): Greenhouse company_name matches; 4 jobs at probe time'
+- slug: doppler-finance
+  name: Doppler Finance
+  industry: Web3
+  sub_industry: DeFi
+  website: https://app.doppler.finance
+  ats: ashby
+  ats_slug: doppler
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: ember
+  name: Ember
+  industry: Web3
+  sub_industry: 支付与稳定币
+  website: https://ember.so/
+  ats: recruitee
+  ats_slug: ember
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 14 jobs at probe time'
+- slug: flex
+  name: Flex
+  industry: Web3
+  sub_industry: DeFi
+  website: https://flexmeow.com/
+  ats: greenhouse
+  ats_slug: flex
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (high): Greenhouse company_name matches; 43 jobs at probe time'
+- slug: grove-finance
+  name: Grove Finance
+  industry: Web3
+  sub_industry: 其他
+  website: https://data.grove.finance/
+  ats: recruitee
+  ats_slug: data
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: legion
+  name: Legion
+  industry: Web3
+  sub_industry: 其他
+  website: https://legion.cc
+  ats: greenhouse
+  ats_slug: legion
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (high): Greenhouse company_name matches; 26 jobs at probe time'
+- slug: lightning-network
+  name: Lightning Network
+  industry: Web3
+  sub_industry: 支付与稳定币
+  website: https://lightning.network/
+  ats: ashby
+  ats_slug: lightning
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (medium): slug from domain; 79% of jobs mention the name; 14 jobs at probe time'
+- slug: makina
+  name: Makina
+  industry: Web3
+  sub_industry: 其他
+  website: https://app.makina.finance/
+  ats: greenhouse
+  ats_slug: makina
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (high): Greenhouse company_name matches; 1 jobs at probe time'
+- slug: manifest-trade
+  name: Manifest Trade
+  industry: Web3
+  sub_industry: DeFi
+  website: https://manifest.trade/
+  ats: greenhouse
+  ats_slug: manifest
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: nemo-trading
+  name: NEMO Trading
+  industry: Web3
+  sub_industry: 其他
+  website: https://nemo.trading/
+  ats: recruitee
+  ats_slug: nemo
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: reserve-protocol
+  name: Reserve Protocol
+  industry: Web3
+  sub_industry: DeFi
+  website: https://reserve.org
+  ats: ashby
+  ats_slug: reserve
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+- slug: reservoir-protocol
+  name: Reservoir Protocol
+  industry: Web3
+  sub_industry: 其他
+  website: https://app.reservoir.xyz
+  ats: ashby
+  ats_slug: reservoir
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: risex
+  name: RISEx
+  industry: Web3
+  sub_industry: DeFi
+  website: https://www.rise.trade/en
+  ats: lever
+  ats_slug: rise
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 24 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: solstice
+  name: Solstice
+  industry: Web3
+  sub_industry: 其他
+  website: https://solstice.finance/
+  ats: ashby
+  ats_slug: solstice
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 16 jobs at probe time'
+- slug: spruceid
+  name: SpruceID
+  industry: Web3
+  sub_industry: 其他
+  website: https://www.spruceid.com
+  ats: ashby
+  ats_slug: spruceid
+  enabled: true
+  discovered_via: yc
+  team_size: 25
+  stage: YC Winter 2021 · Early
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+- slug: symbiotic
+  name: Symbiotic
+  industry: Web3
+  sub_industry: 其他
+  website: https://symbiotic.fi
+  ats: ashby
+  ats_slug: symbiotic
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: tau-labs
+  name: TAU Labs
+  industry: Web3
+  sub_industry: 其他
+  website: https://www.628labs.xyz/
+  ats: greenhouse
+  ats_slug: tau
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (high): Greenhouse company_name matches; 2 jobs at probe time'
+- slug: thera
+  name: Thera
+  industry: Web3
+  sub_industry: 其他
+  website: https://www.getthera.com
+  ats: ashby
+  ats_slug: thera
+  enabled: true
+  discovered_via: yc
+  team_size: 15
+  stage: YC Summer 2022 · Early
+  note: 'auto-discovered (high): jobs mention getthera.com; 6 jobs at probe time'
+- slug: unit
+  name: Unit
+  industry: Web3
+  sub_industry: 其他
+  website: https://hyperunit.xyz/deposit
+  ats: ashby
+  ats_slug: unit
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: veda
+  name: Veda
+  industry: Web3
+  sub_industry: 其他
+  website: https://veda.tech
+  ats: ashby
+  ats_slug: veda
+  enabled: true
+  discovered_via: defillama
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+- slug: wan-bridge
+  name: Wan Bridge
+  industry: Web3
+  sub_industry: 其他
+  website: https://bridge.wanchain.org
+  ats: ashby
+  ats_slug: wanbridge
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 67% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: wing-finance
+  name: Wing Finance
+  industry: Web3
+  sub_industry: DeFi
+  website: https://wing.finance
+  ats: greenhouse
+  ats_slug: wing
+  enabled: false
+  discovered_via: defillama
+  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 40 jobs at probe time；身份存疑，需人工复核后再启用'
