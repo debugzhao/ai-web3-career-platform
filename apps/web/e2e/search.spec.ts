@@ -110,6 +110,51 @@ test.describe("job search page", () => {
     expect((await request.get("/api/jobs/not-a-uuid")).status()).toBe(404);
   });
 
+  test("drawer translates the description lazily and can show the original", async ({ page }) => {
+    let calls = 0;
+    await page.route("**/api/jobs/*/translation", async (route) => {
+      calls += 1;
+      await route.fulfill({ json: { text: "这是中文译文。\n\n• 第一条职责", provider: "Google 翻译" } });
+    });
+    const items = await open(page, qs({ salary: "1" }));
+    expect(items.length).toBeGreaterThan(0);
+    expect(calls, "no translation before a drawer is opened").toBe(0);
+
+    await openDrawer(page);
+    const jd = page.getByTestId("job-description");
+    await expect(jd).toHaveText(/这是中文译文/);
+    await expect(page.getByTestId("jd-translation")).toHaveAttribute("data-state", "ready");
+    await expect(page.getByTestId("jd-translation")).toContainText("机器翻译");
+    expect(calls).toBe(1);
+
+    await page.getByRole("button", { name: "看原文" }).click();
+    await expect(jd).not.toHaveText(/这是中文译文/);
+    await page.getByRole("button", { name: "看中文" }).click();
+    await expect(jd).toHaveText(/这是中文译文/);
+  });
+
+  test("drawer keeps the original description when translation is unavailable", async ({ page }) => {
+    await page.route("**/api/jobs/*/translation", (route) => route.fulfill({ status: 503, json: { error: "unavailable" } }));
+    await open(page, qs({ salary: "1" }));
+    await openDrawer(page);
+    await expect(page.getByTestId("jd-translation")).toHaveAttribute("data-state", "failed");
+    await expect(page.getByTestId("jd-translation")).toContainText("显示的是原文");
+    await expect(page.getByTestId("job-description")).not.toBeEmpty();
+  });
+
+  test("translation API answers with a translation or a clean failure, never a server error", async ({ request, page }) => {
+    const [item] = await open(page, qs({ salary: "1" }));
+    const res = await request.get(`/api/jobs/${item.id}/translation`);
+    // 503 is the documented "provider unavailable" answer (the free endpoint rate-limits).
+    expect([200, 503]).toContain(res.status());
+    if (res.status() === 200) {
+      const body = await res.json();
+      expect(body.text === null || typeof body.text === "string").toBe(true);
+    }
+    expect((await request.get("/api/jobs/00000000-0000-0000-0000-000000000000/translation")).status()).toBe(404);
+    expect((await request.get("/api/jobs/not-a-uuid/translation")).status()).toBe(404);
+  });
+
   test("category, seniority and visa filters narrow results", async ({ page }) => {
     for (const [param, value, field, expected] of [
       ["cat", "eng", "category", "软件工程"],

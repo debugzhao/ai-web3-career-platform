@@ -21,6 +21,8 @@ import {
 import type { JobDetail, JobListItem, PayBand } from "@/lib/jobs";
 import { STATUS_LABELS, VISA_LABELS, isOfficialSource, sourceLabel } from "@/lib/taxonomy";
 
+import { JobDescription } from "./job-description";
+
 const MAX_PAY = 600000;
 const GRID = [100000, 200000, 300000, 400000, 500000];
 const FRESH_HOURS = 12;
@@ -250,7 +252,6 @@ function useJobDetail(jobId: string): DetailState {
 
 function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; band?: PayBand; onClose: () => void }) {
   const detail = useJobDetail(job.job_id);
-  const [expanded, setExpanded] = useState(false);
   const official = isOfficialSource(job.source);
   const srcName = sourceLabel(job.source);
   const href = safeExternalUrl(job.apply_url);
@@ -279,7 +280,6 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
 
   const applyLabel = official ? `去 ${srcName} 官方页面申请` : "查看原帖";
   const jd = detail.status === "ready" ? detail.data.description_text : null;
-  const long = (jd?.length ?? 0) > 1400;
 
   return (
     <>
@@ -429,16 +429,7 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
           {detail.status === "error" && <p className="muted-note">暂时无法加载职位描述，请到原页面查看。</p>}
           {detail.status === "ready" &&
             (jd ? (
-              <>
-                <p className={`jd ${long && !expanded ? "clip" : ""}`} data-testid="job-description">
-                  {jd}
-                </p>
-                {long && (
-                  <button type="button" className="more-btn" onClick={() => setExpanded((v) => !v)}>
-                    {expanded ? "收起" : "展开全部"}
-                  </button>
-                )}
-              </>
+              <JobDescription jobId={job.job_id} text={jd} />
             ) : (
               <p className="muted-note">
                 来源没有提供职位描述
