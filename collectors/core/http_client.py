@@ -91,14 +91,17 @@ class HttpClient:
         host = urlsplit(url).netloc
         last_error = "no attempt made"
         for attempt in range(self._max_retries + 1):
-            await self._wait_for_slot(host)
             wait: float | None = None
             try:
+                # Pace inside the concurrency slot so queued requests cannot bunch up on one host.
                 async with self._semaphore:
+                    await self._wait_for_slot(host)
                     response = await self._client.get(url, params=params)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 status = None
+            except httpx.HTTPError as exc:  # redirect loops, undecodable bodies: not worth retrying
+                raise FetchError(f"{type(exc).__name__}: {exc}") from exc
             else:
                 status = response.status_code
                 if status < 400:

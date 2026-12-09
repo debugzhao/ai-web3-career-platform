@@ -96,3 +96,13 @@ async def test_fetch_jobs_malformed_payload_is_failure():
     result = await _collector().fetch_jobs(CONFIG)
 
     assert not result.succeeded
+
+
+@respx.mock
+async def test_malformed_posting_is_skipped_not_raised():
+    bad = dict(FIXTURE["jobs"][0], id=999, location="not-an-object")
+    payload = {"jobs": [bad, FIXTURE["jobs"][1]], "meta": {"total": 2}}
+    respx.get(URL).mock(return_value=httpx.Response(200, json=payload))
+    result = await _collector().fetch_jobs(CONFIG)
+    assert result.succeeded and [j.external_job_id for j in result.jobs] == [str(FIXTURE["jobs"][1]["id"])]
+    assert not result.is_full_sync  # an unparsed posting must not count as removed

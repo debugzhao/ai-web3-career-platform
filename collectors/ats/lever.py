@@ -40,8 +40,9 @@ class LeverCollector(BaseCollector):
         if not isinstance(data, list):
             return FetchResult.failure("unexpected Lever payload: expected a list")
         # Without skip/limit the endpoint returns every posting.
-        jobs = [job for raw in data if (job := self.parse_job(raw)) is not None]
-        return FetchResult(jobs=jobs, succeeded=True, is_full_sync=True)
+        jobs, malformed = self.parse_all(data)
+        # A posting we could not parse must not be treated as removed, so the sync is partial.
+        return FetchResult(jobs=jobs, succeeded=True, is_full_sync=malformed == 0)
 
     def parse_job(self, raw_data: dict[str, Any]) -> NormalizedJob | None:
         job_id = raw_data.get("id")

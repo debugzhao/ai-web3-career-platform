@@ -30,10 +30,11 @@ class GreenhouseCollector(BaseCollector):
             return FetchResult.failure("unexpected Greenhouse payload: missing 'jobs' list")
 
         raw_jobs = data["jobs"]
-        jobs = [job for raw in raw_jobs if (job := self.parse_job(raw)) is not None]
+        jobs, malformed = self.parse_all(raw_jobs)
         # The endpoint returns every posting in one response; meta.total confirms nothing was cut off.
         total = (data.get("meta") or {}).get("total")
-        is_full = total is None or total == len(raw_jobs)
+        # A posting we could not parse must not be treated as removed, so the sync is partial.
+        is_full = (total is None or total == len(raw_jobs)) and malformed == 0
         return FetchResult(jobs=jobs, succeeded=True, is_full_sync=is_full)
 
     def parse_job(self, raw_data: dict[str, Any]) -> NormalizedJob | None:

@@ -77,3 +77,10 @@ async def test_requests_to_same_host_are_paced():
     await client.get_json(URL)
     await client.get_json(URL)
     assert len(sleep.calls) == 1 and 0.9 < sleep.calls[0] <= 1.0
+
+
+@respx.mock
+async def test_redirect_loop_becomes_fetch_error():
+    respx.get(URL).mock(return_value=httpx.Response(302, headers={"Location": URL}))
+    with pytest.raises(FetchError):
+        await _client(FakeSleep()).get_json(URL)

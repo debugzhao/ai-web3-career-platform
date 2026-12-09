@@ -80,6 +80,20 @@ class BaseCollector(ABC):
         # Per-job verification arrives with the MVP lifecycle work (MVP-ETL-08).
         return "unknown"
 
+    def parse_all(self, raw_jobs: list[Any]) -> tuple[list[NormalizedJob], int]:
+        """Parse every posting, skipping (and counting) ones whose shape is unexpected."""
+        jobs: list[NormalizedJob] = []
+        malformed = 0
+        for raw in raw_jobs:
+            try:
+                job = self.parse_job(raw) if isinstance(raw, dict) else None
+            except (AttributeError, KeyError, TypeError, ValueError):
+                job = None
+                malformed += 1
+            if job is not None:
+                jobs.append(job)
+        return jobs, malformed
+
     async def _get(self, url: str, params: dict[str, Any] | None = None) -> tuple[Any, None] | tuple[None, FetchResult]:
         """GET JSON, turning client failures into a FetchResult so callers can return it directly."""
         try:

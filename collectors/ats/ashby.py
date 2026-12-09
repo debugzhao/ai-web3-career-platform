@@ -50,8 +50,9 @@ class AshbyCollector(BaseCollector):
             return failure
         if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
             return FetchResult.failure("unexpected Ashby payload: missing 'jobs' list")
-        jobs = [job for raw in data["jobs"] if (job := self.parse_job(raw)) is not None]
-        return FetchResult(jobs=jobs, succeeded=True, is_full_sync=True)
+        jobs, malformed = self.parse_all(data["jobs"])
+        # A posting we could not parse must not be treated as removed, so the sync is partial.
+        return FetchResult(jobs=jobs, succeeded=True, is_full_sync=malformed == 0)
 
     def parse_job(self, raw_data: dict[str, Any]) -> NormalizedJob | None:
         if raw_data.get("isListed") is False:
