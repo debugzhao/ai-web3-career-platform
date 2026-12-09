@@ -1,6 +1,6 @@
 # M0 部署手册（Vercel + Neon + GitHub Actions）
 
-> 本手册按 harness D-01 的降级方案编写：网站放 Vercel，数据库用 Neon 免费版 Postgres，定时同步用 GitHub Actions。D-01 结论不同时，按结论替换第 2～4 步，第 1、5、6 步不变。
+> ⚠️ **本手册待更新**：2026-12-09 13:10 起数据库改为 jdy-server 上自建的 Docker 容器（见 `deploy/jdy-server/docker-compose.yml`），不再使用 Neon。下文与 Neon 相关的步骤已作废；网站和定时同步的部署方式取决于 harness 待决策 D-05，确定后重写本手册。
 
 ## 谁来做什么
 

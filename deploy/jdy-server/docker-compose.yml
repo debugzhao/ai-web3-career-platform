@@ -1,0 +1,27 @@
+# AI & Web3 career platform — production database (M0).
+# Deployed at /opt/career-platform on jdy-server; passwords live in /opt/career-platform/.env
+# (POSTGRES_PASSWORD, CAREER_READONLY_PASSWORD; mode 600, never committed).
+# Bound to localhost only; reach it through an SSH tunnel until public access is decided (harness D-05).
+name: career-platform
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: career-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: career
+      POSTGRES_DB: career
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - career_pgdata:/var/lib/postgresql/data
+    mem_limit: 768m
+    shm_size: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U career -d career"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  career_pgdata:

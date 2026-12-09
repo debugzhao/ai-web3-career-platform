@@ -191,7 +191,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 原因 | 需谁处理 | 最迟解决 |
 |---|---|---|---|---|
-| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 | owner-human | 2026-12-09T18:00 |
+| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | 数据库已改为 jdy-server 自建，需先确定访问方式（D-05）才能配置定时同步 | owner-human | 2026-12-09T17:00 |
 <!-- harness:overview:end -->
 
 ---
@@ -532,9 +532,9 @@ max_attempts: 3
 timebox: 2h
 commit: -
 verified_by: -
-blocked_reason: 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证
+blocked_reason: 数据库已改为 jdy-server 自建，需先确定访问方式（D-05）才能配置定时同步
 blocker_owner: owner-human
-unblock_by: 2026-12-09T18:00
+unblock_by: 2026-12-09T17:00
 ```
 
 - **目标**：上线后岗位数据无需人工干预，每 6 小时自动更新一次。
@@ -642,10 +642,11 @@ verified_by: -
 
 | ID | 事项 | 来源 | 受影响任务 | 需谁决策 | 最迟解决 | 状态 | 结论 | 未决时的降级方案 |
 |---|---|---|---|---|---|---|---|---|
-| D-01 | M0 托管平台：网站、数据库、定时任务分别放在哪里。技术方案 §11 的 Docker Compose 自建服务器方案一天内来不及搭 | 技术方案 §11、§14 | M0-OPS-01、M0-OPS-02 | 项目负责人（含账号开通） | 2026-12-09 14:00 | 已决策 | 采用 Vercel（网站）+ Neon 免费 Postgres（数据库）+ GitHub Actions（定时任务）；部署步骤见 `docs/deploy-m0.md` | 按「Vercel（网站）+ Neon 免费 Postgres（数据库）+ GitHub Actions（定时任务）」准备配置；在本地 Docker 数据库上先完成全部开发与验收；14:00 仍无结论时 OPS 两个任务转 `blocked` |
+| D-01 | M0 托管平台：网站、数据库、定时任务分别放在哪里。技术方案 §11 的 Docker Compose 自建服务器方案一天内来不及搭 | 技术方案 §11、§14 | M0-OPS-01、M0-OPS-02 | 项目负责人（含账号开通） | 2026-12-09 14:00 | 已决策（12:10 初定，13:10 变更） | 数据库改为自建：jdy-server 上的 Docker 容器 `career-postgres`（`pgvector/pgvector:pg16`，目前只监听服务器本机 `127.0.0.1:5433`），不再使用 Neon。网站与定时任务原定 Vercel + GitHub Actions，是否保留取决于 D-05 | 按「Vercel（网站）+ Neon 免费 Postgres（数据库）+ GitHub Actions（定时任务）」准备配置；在本地 Docker 数据库上先完成全部开发与验收；14:00 仍无结论时 OPS 两个任务转 `blocked` |
 | D-02 | 是否绑定自有域名 | 会话中「一天版」方案 | M0-OPS-02 | 项目负责人 | 2026-12-09 17:00 | 待决策 | | 先用托管平台分配的默认子域名上线，之后再绑定 |
 | D-03 | 数据再分发与展示范围：ATS 公开接口的数据能否在本站展示全文 JD。技术方案 §2.1 要求核实再分发授权，尚未核实 | 技术方案 §2.1、§17 | M0-WEB-01 | 项目负责人 | 2026-12-09 17:00 | 待决策 | | M0 只展示标题、企业、地点、薪资等结构化字段，不展示 JD 正文，所有岗位链接回企业官方申请页 |
 | D-04 | Python 依赖管理工具使用 `uv`（本文假设，技术方案未指定） | 技术方案 §11 未指定 | M0-BASE-01 | 项目负责人 | 2026-12-09 12:00 | 待决策 | | 按 `uv` 执行；改用其他工具时只需替换 `pyproject.toml` 和 Makefile 中的命令 |
+| D-05 | 自建数据库如何被网站和定时同步访问。实测：服务器在中国大陆，访问三家 ATS 接口可用但偏慢（Ashby 单次 12.8 秒），访问 GitHub 超时 | 会话中 13:10 的平台变更 | M0-OPS-01、M0-OPS-02、M0-QA-01 | 项目负责人 | 2026-12-09 17:00 | 待决策 | | 数据库保持只监听本机；建表、数据导入通过 SSH 隧道完成；不对公网开放端口。OPS 两个任务保持 `blocked`，直到确定「公网开放 + 强制 TLS」还是「网站与同步都搬到服务器」 |
 
 ---
 
@@ -683,6 +684,8 @@ verified_by: -
 - 2026-12-09 12:15 · agent-a · M0-OPS-01 · todo → doing · 认领，租约 4 小时
 - 2026-12-09 12:15 · agent-a · M0-OPS-01 · doing → blocked · 工作流已提交 206c57f（每 6 小时 + 手动触发，同一时间只跑一个）；等待 Neon 账号 · blocked_reason=需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 blocker_owner=owner-human unblock_by=2026-12-09T18:00
 - 2026-12-09 12:26 · agent-a · M0-QA-01 · 状态不变（todo） · 提前备好冒烟脚本（依赖未完成，未认领）：本地真实数据抽样 50 条，申请链接 49/50 可访问（1 条为对方站点 429 限流），重复 0、不可追溯 0、行业不一致 0；加 --web-url 时同时检查 /api/health 与首页；已知问题清单见 docs/reports/m0-known-issues.md
+- 2026-12-09 13:10 · agent-a · — · 决策变更 D-01：项目负责人决定不用 Neon，改在 jdy-server 用 Docker 容器自建数据库。已创建 career-postgres（127.0.0.1:5433，数据卷 career_pgdata，内存上限 768m），已建表并设置只读账号密码；密码只存于服务器 /opt/career-platform/.env（600）。新增待决策 D-05
+- 2026-12-09 13:20 · agent-a · M0-OPS-01 · 状态不变（blocked） · Neon 方案取消，阻塞原因更新 · blocked_reason=数据库已改为 jdy-server 自建，需先确定访问方式（D-05）才能配置定时同步 blocker_owner=owner-human unblock_by=2026-12-09T17:00
 <!-- harness:log:end -->
 
 ---
