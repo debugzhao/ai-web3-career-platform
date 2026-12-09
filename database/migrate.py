@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import psycopg
 from psycopg import sql
@@ -30,7 +31,15 @@ def main() -> int:
     if not url:
         print("DATABASE_URL is not set", file=sys.stderr)
         return 2
-    migrate(url, os.environ.get("CAREER_READONLY_PASSWORD", "career_readonly"))
+    password = os.environ.get("CAREER_READONLY_PASSWORD")
+    host = urlsplit(url).hostname or ""
+    if not password:
+        # The well-known dev password is only acceptable for a database on this machine.
+        if host not in {"localhost", "127.0.0.1", "::1"}:
+            print(f"CAREER_READONLY_PASSWORD must be set when migrating a remote database ({host})", file=sys.stderr)
+            return 2
+        password = "career_readonly"
+    migrate(url, password)
     print("schema applied")
     return 0
 
