@@ -440,7 +440,20 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
                 )}
               </>
             ) : (
-              <p className="muted-note">来源没有提供职位描述。</p>
+              <p className="muted-note">
+                来源没有提供职位描述
+                {href && job.status !== "closed" ? (
+                  <>
+                    ，请到{" "}
+                    <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: "var(--open)" }}>
+                      {official ? `${srcName} 官方页面` : "原帖"}
+                    </a>{" "}
+                    查看。
+                  </>
+                ) : (
+                  "。"
+                )}
+              </p>
             ))}
         </div>
       </div>
