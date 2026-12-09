@@ -109,6 +109,75 @@ def test_skills_in_order_of_appearance_and_capped():
     assert len(extract_skills("x", " ".join(["Python Rust TypeScript Kafka Redis Docker AWS GCP Azure SQL"]))) == 8
 
 
+@pytest.mark.parametrize(
+    ("text", "skill"),
+    [
+        # Ordinary words
+        ("In pursuit of this mission, our Go To Market (GTM) team owns revenue.", "Go"),
+        ("Go from first discovery to a tailored demo.", "Go"),
+        ("Take 12 weeks of paid leave. Go travel, write a book.", "Go"),
+        ("Go-to-market lead for EMEA.", "Go"),
+        ("A team of Forward Deployed Engineers, Go to Market professionals and PMs.", "Go"),
+        ("Teams in Go To Market, Core and G&A.", "Go"),
+        ("Prioritize tasks and react quickly to customer needs.", "React"),
+        # Same name, different thing
+        ("Connect to market infrastructure, including SWIFT, Euroclear and Clearstream.", "Swift"),
+        ("Connect to market infrastructure, including Swift, Euroclear and Clearstream.", "Swift"),
+        ("Build agents on Microsoft Azure Foundry and Copilot Studio.", "Foundry"),
+        ("Work with design, foundry, assembly and test teams.", "Foundry"),
+        ("Research with Isaac Lab, Cosmos, Omniverse and GR00T.", "Cosmos"),
+        ("Data stores: RDS, Aurora, Cosmos DB, BigQuery.", "Cosmos"),
+        ("Architect crypto payment Rails for institutions.", "Rails"),
+        ("Maintain substations, transformers, switchgear and UPS systems.", "Transformers"),
+        ("Manage power density, airflow, containment and cooling.", "Airflow"),
+        ("Manage power density, Airflow, containment and cooling.", "Airflow"),
+        # Company names
+        ("Backed by Ali Ghodsi (CEO of Databricks), and Frank Slootman (Former CEO of Snowflake).", "Snowflake"),
+        ("We raised $100M from leading investors like Sequoia, a16z, Snowflake and Amplify.", "Snowflake"),
+        ("Experience with competitive platforms (Snowflake, Azure Synapse) is a plus.", "Snowflake"),
+        ("Prior experience at Databricks, Snowflake, AWS, Google, or Microsoft.", "AWS"),
+        ("Co-selling with AWS, Azure and Google Cloud teams.", "Azure"),
+        ("Owns hyperscaler relationships (AWS, Google Cloud, Azure).", "GCP"),
+        ("Our investors include OpenAI, Redpoint Ventures and Spark Capital.", "Spark"),
+        ("Grow Databricks' data platform powered by Apache Spark™ and Delta Lake.", "Spark"),
+    ],
+)
+def test_skills_ignore_non_technical_mentions(text, skill):
+    assert skill not in extract_skills("Account Executive", text)
+
+
+@pytest.mark.parametrize(
+    ("text", "skill"),
+    [
+        ("Languages: Python, Go, Rust.", "Go"),
+        ("You write Go and TypeScript.", "Go"),
+        ("Backend in Go (gRPC, Postgres).", "Go"),
+        ("Strong Go programming skills.", "Go"),
+        ("We use Go.", "Go"),
+        ("Frontend: React and TypeScript.", "React"),
+        ("Build features using Swift, SwiftUI and Combine.", "Swift"),
+        ("Contracts: Solidity, Foundry, Hardhat.", "Foundry"),
+        ("Experience with Ethereum, Cosmos and Solana.", "Cosmos"),
+        ("Stack: Ruby on Rails, PostgreSQL.", "Rails"),
+        ("Training large transformer models in PyTorch.", "Transformers"),
+        ("Orchestration with Airflow and dbt.", "Airflow"),
+        ("Data platforms (Snowflake, BigQuery).", "Snowflake"),
+        ("Deploy on AWS, Azure, or GCP.", "AWS"),
+        ("Deploy on AWS, Azure, or GCP.", "GCP"),
+        ("Hands-on with Apache Spark and Kafka.", "Spark"),
+        # A rejected mention doesn't hide a real one later in the posting.
+        ("Components in Rust, C++, or Go for the DEX engine.", "Go"),
+        ("Backend experience (Go preferred).", "Go"),
+        ("Experience in Go desired.", "Go"),
+        ("Fluent with Foundry, fuzzing and invariant testing.", "Foundry"),
+        ("Our Go To Market team sells to devs. You will write services in Go.", "Go"),
+        ("Investors include Spark Capital. You know Spark and Delta Lake.", "Spark"),
+    ],
+)
+def test_skills_keep_technical_mentions(text, skill):
+    assert skill in extract_skills("Engineer", text)
+
+
 def test_enrich_end_to_end():
     e = enrich("Staff ML Engineer", "<p>Remote (US). We can't sponsor visas.</p><p>PyTorch, CUDA</p>", None, "Remote", "remote")
     assert (e.job_category, e.seniority, e.visa_sponsorship, e.remote_scope) == ("AI / ML 工程", "资深 / 专家", "no", "仅限美国")

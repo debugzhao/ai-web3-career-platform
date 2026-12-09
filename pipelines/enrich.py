@@ -26,7 +26,7 @@ from typing import Any
 
 from pipelines.geo import extra_locations, parse_countries, refine_work_mode
 
-ENRICH_VERSION = 2
+ENRICH_VERSION = 3
 
 # ---------------------------------------------------------------------------
 # JD text
@@ -204,16 +204,24 @@ def classify_remote_scope(work_mode: str, location: str | None, text: str | None
 # Skills
 # ---------------------------------------------------------------------------
 
+# "Go" is also an English verb ("Go To Market", "Go deep with customers"): count it only in a list of languages
+# ("Python, Go", "Rust or Go", "(Go preferred)", "in Go") or followed by a technical word.
+_GO = re.compile(
+    r"\bGolang\b"
+    r"|(?:(?<=, )|(?<=or )|(?<=in )|(?<=\())Go\b(?![- ][Tt]o[- ][Mm]arket)"
+    r"|\bGo\b(?=\s*[,/)]|\.(?!\w)|\s+\(|\s+(?:and|or|is|preferred|programming|language|lang|developer|engineer"
+    r"|services?|backend|microservices|code|experience|ecosystem|stack|runtime|modules?)\b)"
+)
 # (display name, pattern). Case-sensitive patterns are used where the lowercase word is ambiguous.
 SKILLS: list[tuple[str, re.Pattern[str]]] = [
-    ("Python", _rx(r"\bpython\b")), ("Go", re.compile(r"\bGolang\b|\bGo\b(?= |,|/|\)|\.)")), ("Rust", re.compile(r"\bRust\b")),
+    ("Python", _rx(r"\bpython\b")), ("Go", _GO), ("Rust", re.compile(r"\bRust\b")),
     ("TypeScript", _rx(r"\btypescript\b")), ("JavaScript", _rx(r"\bjavascript\b")), ("Java", re.compile(r"\bJava\b(?!Script)")),
     ("Kotlin", _rx(r"\bkotlin\b")), ("Swift", re.compile(r"\bSwift\b")), ("C++", _rx(r"\bc\+\+")), ("C#", _rx(r"\bc#")),
     ("Scala", _rx(r"\bscala\b")), ("Ruby", re.compile(r"\bRuby\b")), ("Elixir", _rx(r"\belixir\b")), ("Haskell", _rx(r"\bhaskell\b")),
     ("Solidity", _rx(r"\bsolidity\b")), ("Move", re.compile(r"\bMove\b(?= language| \(|,)")), ("EVM", re.compile(r"\bEVM\b")),
     ("Foundry", re.compile(r"\bFoundry\b")), ("Hardhat", _rx(r"\bhardhat\b")), ("ZK", _rx(r"\bzk[- ]?(proof|snark|stark|rollup)s?\b|zero[- ]knowledge")),
     ("Ethereum", _rx(r"\bethereum\b")), ("Solana", _rx(r"\bsolana\b")), ("Bitcoin", _rx(r"\bbitcoin\b")), ("Cosmos", re.compile(r"\bCosmos\b")),
-    ("React", _rx(r"\breact(\.js)?\b(?! native)")), ("React Native", _rx(r"\breact native\b")), ("Next.js", _rx(r"\bnext\.js\b")),
+    ("React", re.compile(r"\bReact(?:\.js|JS)?\b(?! [Nn]ative)")), ("React Native", _rx(r"\breact native\b")), ("Next.js", _rx(r"\bnext\.js\b")),
     ("Vue", re.compile(r"\bVue(\.js)?\b")), ("Node.js", _rx(r"\bnode(\.js|js)\b")), ("GraphQL", _rx(r"\bgraphql\b")), ("gRPC", _rx(r"\bgrpc\b")),
     ("Django", _rx(r"\bdjango\b")), ("FastAPI", _rx(r"\bfastapi\b")), ("Rails", re.compile(r"\bRails\b")), ("Flutter", _rx(r"\bflutter\b")),
     ("PyTorch", _rx(r"\bpytorch\b")), ("TensorFlow", _rx(r"\btensorflow\b")), ("JAX", re.compile(r"\bJAX\b")), ("CUDA", re.compile(r"\bCUDA\b")),
@@ -222,20 +230,95 @@ SKILLS: list[tuple[str, re.Pattern[str]]] = [
     ("Kubernetes", _rx(r"\bkubernetes\b|\bk8s\b")), ("Docker", _rx(r"\bdocker\b")), ("Terraform", _rx(r"\bterraform\b")),
     ("AWS", re.compile(r"\bAWS\b")), ("GCP", re.compile(r"\bGCP\b|Google Cloud")), ("Azure", re.compile(r"\bAzure\b")),
     ("PostgreSQL", _rx(r"\bpostgres(ql)?\b")), ("MySQL", _rx(r"\bmysql\b")), ("Redis", _rx(r"\bredis\b")), ("Kafka", _rx(r"\bkafka\b")),
-    ("Spark", re.compile(r"\bSpark\b")), ("Airflow", _rx(r"\bairflow\b")), ("dbt", re.compile(r"\bdbt\b")), ("Snowflake", re.compile(r"\bSnowflake\b")),
+    ("Spark", re.compile(r"\bSpark\b")), ("Airflow", re.compile(r"\bAirflow\b")), ("dbt", re.compile(r"\bdbt\b")), ("Snowflake", re.compile(r"\bSnowflake\b")),
     ("BigQuery", _rx(r"\bbigquery\b")), ("ClickHouse", _rx(r"\bclickhouse\b")), ("SQL", re.compile(r"\bSQL\b")),
     ("Linux", re.compile(r"\bLinux\b")), ("Verilog", _rx(r"\b(system)?verilog\b")), ("Figma", _rx(r"\bfigma\b")),
 ]
 MAX_SKILLS = 8
 
 
+@dataclass(frozen=True)
+class SkillContext:
+    """Context checks for keywords that are also company names or ordinary words.
+
+    before / after: reject a match when the text right before it (same sentence) or right after it matches.
+    near: reject a match when the text around it matches. require: accept only when the text around it matches.
+    A rejected match doesn't drop the skill: a later mention in the same posting can still count.
+    """
+
+    before: re.Pattern[str] | None = None
+    after: re.Pattern[str] | None = None
+    near: re.Pattern[str] | None = None
+    require: re.Pattern[str] | None = None
+
+    def accepts(self, haystack: str, m: re.Match[str]) -> bool:
+        before = haystack[max(0, m.start() - 80) : m.start()]
+        after = haystack[m.end() : m.end() + 60]
+        around = f"{before}{m.group(0)}{after}"
+        if self.before and self.before.search(before):
+            return False
+        if self.after and self.after.match(after):
+            return False
+        if self.near and self.near.search(around):
+            return False
+        return not self.require or bool(self.require.search(around))
+
+
+def _cue_before(*cues: str) -> re.Pattern[str]:
+    """Any cue earlier in the same sentence (no `.`, `;` or line break between the cue and the match)."""
+    return re.compile(r"(?:" + "|".join(cues) + r")[^.;\n]*$")
+
+
+# "Former CEO of Snowflake", "investors like Sequoia, a16z, Snowflake", "Prior experience at Databricks, AWS":
+# the name refers to a company, not a skill.
+_COMPANY_CUE = (
+    r"\b(?i:CEO|CTO|COO|founders?|co-founders?|investors?|backed by|alumni|veterans? of|formerly"
+    r"|engineers and researchers from|customers include|clients include)\b"
+    r"|\b(?i:experience|worked|working|time) at [A-Z]|\bex-[A-Z]"
+)
+# "co-selling with AWS, Azure and Google Cloud teams", "hyperscaler relationships (AWS, ...)": partnerships, not skills.
+_PARTNER_CUE = r"\b(?i:co-sell\w*|hyperscalers?|cloud vendors|ecosystem partners|partners such as|alliances?|marketplaces?)\b"
+_CLOUD_PARTNER = _cue_before(_COMPANY_CUE, _PARTNER_CUE)
+_WEB3_CONTEXT = _rx(
+    r"solidity|hardhat|\bforge\b|\banvil\b|smart contracts?|\bevm\b|ethereum|truffle|\breth\b|vyper|web3|blockchain"
+    r"|\bsdk\b|tendermint|cometbft|\bibc\b|cosmwasm|\bchains?\b|solana|polkadot|substrate|aptos|\butxo\b|\bmove\b"
+    r"|crypto|defi|validators?|staking|layer ?[12]"
+)
+SKILL_CONTEXT: dict[str, SkillContext] = {
+    "AWS": SkillContext(before=_CLOUD_PARTNER),
+    "GCP": SkillContext(before=_CLOUD_PARTNER),
+    "Azure": SkillContext(before=_CLOUD_PARTNER),
+    # Also "experience with competitive platforms (Snowflake, ...)" in sales roles.
+    "Snowflake": SkillContext(before=_cue_before(_COMPANY_CUE, _PARTNER_CUE, r"\b(?i:competitive|competitors?|compete)\b")),
+    # Databricks boilerplate ("powered by Apache Spark™", "original creators of ... Apache Spark") and Spark Capital (a VC).
+    "Spark": SkillContext(
+        before=_cue_before(_COMPANY_CUE, r"\b(?i:powered by|creators of|lab behind|team behind|open-source projects)\b"),
+        after=re.compile(r"\s*Capital\b"),
+    ),
+    # SWIFT the interbank network ("including SWIFT, Euroclear").
+    "Swift": SkillContext(near=_rx(r"euroclear|clearstream|\bsepa\b|fedwire|\bach\b|correspondent bank|iso 20022|interbank|\bgpi\b")),
+    # Ethereum's Foundry, not Azure AI Foundry, Palantir Foundry or a semiconductor foundry.
+    "Foundry": SkillContext(require=re.compile(_WEB3_CONTEXT.pattern + r"|fuzz|invariant test", re.IGNORECASE)),
+    # The Cosmos SDK / ecosystem, not NVIDIA Cosmos or Azure Cosmos DB.
+    "Cosmos": SkillContext(after=re.compile(r"\s*DB\b", re.IGNORECASE), near=_rx(r"omniverse|isaac|nvidia|world models?"), require=_WEB3_CONTEXT),
+    # Ruby on Rails, not payment rails.
+    "Rails": SkillContext(require=_rx(r"\bruby\b|\bstack\b|backend|\bpostgres|rspec|rails engineer|rails,")),
+    # Electrical transformers in data-centre roles.
+    "Transformers": SkillContext(near=_rx(r"substations?|switchgear|electrical|voltage|\bups\b|generators?|breakers")),
+    # Cooling airflow in data-centre roles.
+    "Airflow": SkillContext(near=_rx(r"cooling|containment|thermal|hvac|power density|\bcfm\b")),
+}
+
+
 def extract_skills(title: str, text: str | None) -> list[str]:
     haystack = f"{title}\n{text or ''}"
     found: list[tuple[int, str]] = []
     for name, rx in SKILLS:
-        m = rx.search(haystack)
-        if m:
-            found.append((m.start(), name))
+        context = SKILL_CONTEXT.get(name)
+        for m in rx.finditer(haystack):
+            if context is None or context.accepts(haystack, m):
+                found.append((m.start(), name))
+                break
     found.sort()
     return [name for _, name in found[:MAX_SKILLS]]
 
