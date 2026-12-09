@@ -182,3 +182,15 @@ def test_level_words_must_agree():
                         "Full Stack Engineer - Growth & Experimentation")[0] is False
     assert titles_match("Sr. Data Engineer (Remote)", "Senior Data Engineer")[0] is True
     assert titles_match("Engineer II", "Engineer III")[0] is False
+
+
+def test_posts_never_attach_to_disabled_discovered_namesake(conn):
+    """Review case (Haven Labs vs a disabled YC 'Haven' board, 2026-12-09)."""
+    namesake = CompanyEntry(slug=f"haven-{conn.tag}", name=f"Haven {conn.tag}", industry="AI", ats="ashby",
+                            ats_slug=f"haven-{conn.tag}", enabled=False, discovered_via="yc")
+    upsert_companies(conn, [namesake])
+    stats = load_posts(conn, [_post(conn, "h", f"Haven {conn.tag} Labs", "Protocol Engineer")], T0, WEB3_CAREER)
+    assert stats.new_companies == 1
+    slug = conn.execute("SELECT c.slug FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.external_job_id = %s",
+                        (f"{conn.tag}-h",)).fetchone()[0]
+    assert slug.startswith("w3c-")

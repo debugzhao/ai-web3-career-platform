@@ -90,9 +90,15 @@ class CommunityStats:
 
 
 def _company_index(conn: Connection) -> dict[str, tuple[Any, str]]:
-    # Later rows win, so on a name clash an enabled official company beats a community/platform-only row.
+    # Auto-discovered companies that failed the identity check are often namesakes, so posts never
+    # attach to them. On a remaining name clash later rows win: enabled companies beat community or
+    # platform-only rows, which beat other disabled companies.
     rows = conn.execute(
-        "SELECT id, name, industry FROM companies ORDER BY (ats IS NOT NULL), enabled, created_at, id"
+        """
+        SELECT id, name, industry FROM companies
+        WHERE NOT (discovered_via IS NOT NULL AND NOT enabled)
+        ORDER BY CASE WHEN enabled THEN 2 WHEN ats IS NULL THEN 1 ELSE 0 END, created_at, id
+        """
     ).fetchall()
     return {normalize_company(name): (cid, industry) for cid, name, industry in rows}
 
