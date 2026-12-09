@@ -161,13 +161,13 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 状态 | 数量 |
 |---|---|
 | 未开始 `todo` | 1 |
-| 进行中 `doing` | 1 |
+| 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 0 |
+| 待验证 `verifying` | 1 |
 | 已完成 `done` | 8 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：8 / 10（80%，不含已取消任务）
+**任务完成率**：8 / 12（67%，不含已取消任务）
 
 ### 里程碑
 
@@ -184,10 +184,13 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
 |---|---|---|---|---|
 | M0-OPS-02 | 部署网站与线上数据库 | agent-a | 2026-12-09 17:17 | 1 / 3 |
+| M0-DATA-02 | 从创业公司目录批量发现初创企业并接入其官方看板 | agent-a | 2026-12-09 19:53 | 1 / 3 |
 
 ### 待验证
 
-无
+| 任务 | 标题 | 负责人 | 提交 |
+|---|---|---|---|
+| M0-COL-04 | 接入 Web3.career 官方 API | agent-a | 73f2254 |
 
 ### 阻塞
 
@@ -634,6 +637,87 @@ verified_by: -
   ```
 - **完成证据**：-
 
+### 5.6 追加：初创公司覆盖（项目负责人 2026-12-09 要求）
+
+#### M0-DATA-02 从创业公司目录批量发现初创企业并接入其官方看板
+
+```task
+id: M0-DATA-02
+priority: P1
+deps: [M0-ETL-01]
+status: doing
+owner: agent-a
+lease_until: 2026-12-09T11:53:34Z
+attempts: 1
+max_attempts: 3
+timebox: 6h
+commit: -
+verified_by: -
+```
+
+- **目标**：50 人以下的 AI / Web3 初创公司进入岗位库。目录只用来发现公司，岗位仍然全部来自企业自己的官方 ATS 看板。
+- **来源**：技术方案 §2.4（通过 YC 名录、投资机构 Portfolio、生态名录持续发现企业）；项目负责人 2026-12-09 的要求与决策 D-06
+- **输入与依赖**：前置 M0-ETL-01。D-06 已决策：YC 目录（yc-oss 镜像）只用于内部发现，网站不展示任何 YC 内容。
+- **交付物**：
+  1. `collectors/discovery/`（来源解析、ATS 看板探测与身份核对）与 `workers/discover.py`
+  2. `configs/discovered/startups.yaml`：自动发现的企业名录，字段与 `configs/companies.yaml` 相同，另有 `team_size`、`stage`、`discovered_via`
+  3. `workers/sync.py` 同时读取两份名录；`companies` 表新增 `team_size`、`stage`、`discovered_via` 列
+  4. `tests/collectors/test_discovery.py`
+- **约束**：只请求企业 ATS 的公开接口与开放数据目录；探测请求遵守全局限速；身份无法自动核实的企业写入但设为 `enabled: false` 并注明原因。
+- **验收标准**：
+  1. `workers.discover` 从三类来源生成候选：YC（在招、Active、团队 ≤ 50 人、AI 或 Web3 标签）、DefiLlama（独立协议、TVL ≥ 100 万美元）、库中的 HN 社区公司
+  2. `configs/discovered/startups.yaml` 通过 `verify_companies.py` 的格式校验，且其中启用的企业实测看板返回 ≥ 1 个岗位
+  3. 随机抽查 20 家启用企业，看板确属该企业的 ≥ 19 家
+  4. 与 `configs/companies.yaml` 没有重复的 slug 或看板；`workers.sync` 默认同时同步两份名录，重复项按第一份为准并给出提示
+  5. 网站与数据库中不保存 YC 的公司描述等内容，只保存名称、官网、团队人数、批次与阶段
+  6. `make test` 通过
+- **验证方式**：
+  ```bash
+  uv run pytest tests/collectors/test_discovery.py -v
+  uv run python collectors/tools/verify_companies.py configs/discovered/startups.yaml --report /tmp/discovered.md; echo "exit=$?"
+  uv run python -m workers.sync --company <任一 discovered slug>
+  ```
+- **完成证据**：-
+
+#### M0-COL-04 接入 Web3.career 官方 API
+
+```task
+id: M0-COL-04
+priority: P1
+deps: [M0-ETL-01]
+status: verifying
+owner: agent-a
+lease_until: 2026-12-09T10:53:34Z
+attempts: 1
+max_attempts: 3
+timebox: 4.5h
+commit: [73f2254]
+verified_by: -
+```
+
+- **目标**：Web3.career 上的岗位进入岗位库；与官方 ATS 是同一岗位的合并为额外来源，其余作为「未确认」的平台岗位展示。
+- **来源**：技术方案 §2.1（Web3.career P0，优先评估 API 授权）、§8（多来源关联与可信度）；对应 MVP-COL-04 / MVP-COL-05，由项目负责人提前到本阶段
+- **输入与依赖**：前置 M0-ETL-01。token 由项目负责人注册获得，存于本机 `.env.prod` 与 GitHub Secret `WEB3_CAREER_TOKEN`。
+- **交付物**：
+  1. `collectors/job_boards/web3career.py`、`workers/web3career.py`
+  2. `pipelines/community.py` 按来源参数化（Hacker News 与 Web3.career 共用合并逻辑）
+  3. 工作流新增 Web3.career 步骤；网站把 Web3.career 显示为招聘平台来源
+  4. 测试与 fixture
+- **约束**：遵守 API 条款：`apply_url` 原样保存、不带 nofollow、注明来源 Web3.career；token 不得出现在仓库、日志和错误信息中；只保存雇主填写的薪资，不保存平台估算薪资。
+- **验收标准**：
+  1. 与官方 ATS 同一岗位（同公司、标题相近）的帖子写入 `job_sources`（kind = platform），不产生重复岗位
+  2. 未匹配的帖子以 `status = unverified`、`source = web3career` 入库，平台独有的公司以 `ats` 为空、`enabled = false` 创建
+  3. 网站上 Web3.career 岗位不显示为官方来源，来源名称为「Web3.career」，申请链接为原样的 `apply_url`
+  4. 任一查询失败时本次不入库；30 天未再出现的帖子关闭
+  5. 工作流在没有 `WEB3_CAREER_TOKEN` 时跳过该步骤而不失败
+  6. 错误信息与日志中不出现 token
+- **验证方式**：
+  ```bash
+  uv run pytest tests/collectors/test_web3career.py tests/pipelines/test_platform_load.py -v
+  WEB3_CAREER_TOKEN="$(sed -n 's/^WEB3_CAREER_TOKEN=//p' .env.prod)" DATABASE_URL=postgresql://career:career@localhost:5432/career uv run python -m workers.web3career
+  ```
+- **完成证据**：-
+
 ---
 
 ## 6. 待决策事项
@@ -647,6 +731,8 @@ verified_by: -
 | D-03 | 数据再分发与展示范围：ATS 公开接口的数据能否在本站展示全文 JD。技术方案 §2.1 要求核实再分发授权，尚未核实 | 技术方案 §2.1、§17 | M0-WEB-01 | 项目负责人 | 2026-12-09 17:00 | 已决策（2026-12-09） | 项目负责人要求展示 JD 正文：「库里没有的……要求你抓取这些数据，并且在库里加这些字段，然后也展示啊」。详情抽屉展示清洗后的 JD 全文，并保留官方申请链接 | M0 只展示标题、企业、地点、薪资等结构化字段，不展示 JD 正文，所有岗位链接回企业官方申请页 |
 | D-04 | Python 依赖管理工具使用 `uv`（本文假设，技术方案未指定） | 技术方案 §11 未指定 | M0-BASE-01 | 项目负责人 | 2026-12-09 12:00 | 待决策 | | 按 `uv` 执行；改用其他工具时只需替换 `pyproject.toml` 和 Makefile 中的命令 |
 | D-05 | 自建数据库如何被网站和定时同步访问。实测：服务器在中国大陆，访问三家 ATS 接口可用但偏慢（Ashby 单次 12.8 秒），访问 GitHub 超时 | 会话中 13:10 的平台变更 | M0-OPS-01、M0-OPS-02、M0-QA-01 | 项目负责人 | 2026-12-09 17:00 | 已决策 | M0 不使用自建数据库。jdy-server 上的 `career-postgres` 容器保留（空库、只监听本机、不对公网开放），留给 4 周 MVP 的生产部署（MVP-OPS-01）评估使用
+| D-06 | 能否用 YC 公司目录发现初创企业。YC 使用条款禁止抓取与再分发其网站内容；yc-oss 是第三方每日镜像 | 技术方案 §2.4「获准使用的 YC 名录」 | M0-DATA-02 | 项目负责人 | 2026-12-09 | 已决策 | 只用于内部发现：保存名称、官网、团队人数、批次与阶段，用于反查企业官方 ATS；网站不展示任何 YC 内容。法律风险由项目负责人判断 | 不使用 YC，只用 DefiLlama 与 HN 社区公司 |
+| D-07 | 生产库结构变更：`companies` 新增 `team_size`、`stage`、`discovered_via` 三列（只新增，不改动已有数据） | 本次追加任务 | M0-DATA-02、M0-COL-04 | 项目负责人 | 合并到 master 之前 | 待决策 | | 在项目负责人批准并完成生产库迁移前，不把 `feat/startup-sources` 合并到 master，避免 Vercel 和定时同步先用上新代码 |
 
 ---
 
@@ -694,6 +780,10 @@ verified_by: -
 - 2026-12-09 14:17 · agent-a · M0-OPS-01 · doing → verifying · 手动触发 run 48241448778 成功（2 分 38 秒，212/212，crawl_runs 新增 212 条成功记录，日志中连接串显示为 ***）；cron 为每 6 小时；失败演练 run 48242373753（临时分支 ci-failure-drill，1 真 1 假，成功率 50%）以 exit code 1 失败；演练写入线上的 73 岗位/2 运行记录/2 企业已删除，开放岗位数回到 11054，分支已删除 · commit=[206c57f]
 - 2026-12-09 14:17 · agent-a · M0-OPS-02 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 14:19 · agent-verify · M0-OPS-01 · verifying → done · all 4 criteria pass: run 48241448778 success 212/212 with 212 new crawl_runs on Neon; secret only as ***; cron 17 */6; drill 48242373753 50% -> exit 1, reverted, no zz rows left, per-company open counts intact · verified_by=agent-verify
+- 2026-12-09 15:53 · agent-a · — · 范围追加（决策人：项目负责人）：要求覆盖 50 人以下初创公司，新增 M0-DATA-02（创业公司目录发现）与 M0-COL-04（Web3.career 官方 API）；决策 D-06（YC 目录仅内部发现）；新增待决策 D-07（生产库加列需批准）。两个追加任务不挂里程碑，不影响 M0 完成度口径
+- 2026-12-09 15:53 · agent-a · M0-COL-04 · todo → doing · 认领，租约 3 小时
+- 2026-12-09 15:53 · agent-a · M0-COL-04 · doing → verifying · 自测：test_web3career 9 passed、test_platform_load 3 passed、全量 198 passed；真实 token 跑本地库：1287 帖子，281 合并为 platform 来源，1006 unverified，新增 319 家平台公司，耗时 46 秒；网站构建通过 · commit=[73f2254]
+- 2026-12-09 15:53 · agent-a · M0-DATA-02 · todo → doing · 认领，租约 4 小时
 <!-- harness:log:end -->
 
 ---
