@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>职位检索页 · 三版原型评审</title>
+<style>
+  body { margin: 0; font: 15px/1.6 -apple-system, "PingFang SC", system-ui, sans-serif; color: #15171a; background: #eceef0; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 40px 28px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .lead { color: #5f666d; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  a.card { display: block; background: #fff; border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0,0,0,.12); }
+  .shot { position: relative; height: 252px; overflow: hidden; background: #ddd; }
+  .shot iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform: scale(.28); transform-origin: 0 0; pointer-events: none; }
+  .body { padding: 18px 20px 20px; }
+  .body h2 { margin: 0 0 4px; font-size: 18px; }
+  .body p { margin: 0 0 12px; color: #5f666d; font-size: 14px; }
+  dl { margin: 0; display: grid; grid-template-columns: 64px 1fr; gap: 4px 10px; font-size: 13.5px; }
+  dt { color: #8a9097; } dd { margin: 0; }
+  .foot { margin-top: 28px; font-size: 13px; color: #8a9097; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } .shot { height: 300px; } .shot iframe { transform: scale(.34); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>职位检索页 · 三版原型</h1>
+  <p class="lead">同一份示例数据、同一套功能（筛选、列表、详情、验证状态、采集失败提示），三种不同的使用方式。点卡片打开可交互原型。</p>
+  <div class="grid">
+    <a class="card" href="A-工作台.html">
+      <div class="shot"><iframe src="A-工作台.html" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><h2>A · 工作台</h2><p>像处理收件箱一样刷职位，适合每天回来扫一遍的老用户。</p>
+        <dl><dt>布局</dt><dd>筛选 / 列表 / 详情三栏，按「今天 / 昨天 / 更早」分组</dd><dt>亮点</dt><dd>键盘 J/K 切换，详情里有「来源」时间线</dd><dt>气质</dt><dd>浅色、克制、工具感</dd></dl></div>
+    </a>
+    <a class="card" href="B-行情终端.html">
+      <div class="shot"><iframe src="B-行情终端.html" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><h2>B · 行情终端</h2><p>把职位当行情看，适合要横向比较薪资和时效的人。</p>
+        <dl><dt>布局</dt><dd>指标带 + 可排序表格，详情从右侧抽屉滑出</dd><dt>亮点</dt><dd>薪资画在同一刻度上；详情对比同职能薪资区间</dd><dt>气质</dt><dd>深色、高密度、Web3 原生</dd></dl></div>
+    </a>
+    <a class="card" href="C-按公司发现.html">
+      <div class="shot"><iframe src="C-按公司发现.html" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><h2>C · 按公司发现</h2><p>先看公司再看职位，适合第一次来、还不知道投谁的新用户。</p>
+        <dl><dt>布局</dt><dd>大搜索框 + 顶部筛选胶囊，结果按公司分组，可切换「按职位」</dd><dt>亮点</dt><dd>「这周在扩招」公司榜；详情里有「为什么可信」</dd><dt>气质</dt><dd>明亮、友好、品牌感</dd></dl></div>
+    </a>
+  </div>
+  <p class="foot">示例数据：职位标题、公司、薪资取自 2026-12-09 线上站；JD 摘要、来源时间、指标数字为示意。三版都适配了 390px 手机宽度。</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C · 按公司发现 — AI × Web3 职位</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff; --soft: #f3f5f4; --line: #e6e8e7; --ink: #0f1112; --ink2: #3d4245; --muted: #747b80; --faint: #a4aaae;
+    --ai: #2747e0; --ai-bg: #eaeeff; --w3: #d6531c; --w3-bg: #fff0e8;
+    --open: #10915a; --unv: #b77900; --unv-bg: #fff5dc;
+    --disp: "Bricolage Grotesque", "PingFang SC", system-ui, sans-serif;
+    --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 15px/1.55 var(--sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  img { display: block; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* 导航 */
+  .nav { height: 64px; display: flex; align-items: center; gap: 28px; }
+  .logo-t { font: 800 19px var(--disp); letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+  .logo-t i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--ai) 0 50%, var(--w3) 0 100%); }
+  .nav a { color: var(--ink2); text-decoration: none; font-size: 14.5px; }
+  .nav a.on { color: var(--ink); font-weight: 600; }
+  .nav .sp { margin-left: auto; }
+  .pillbtn { height: 38px; padding: 0 16px; border-radius: 19px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .pillbtn.dark { background: var(--ink); color: #fff; } .pillbtn.dark:hover { background: #2a2e31; }
+  .pillbtn.line { border: 1.5px solid var(--line); } .pillbtn.line:hover { border-color: var(--ink); }
+
+  /* 头部 */
+  .hero { padding: 34px 0 26px; }
+  .hero h1 { font: 800 50px/1.08 var(--disp); letter-spacing: -.035em; margin: 0; }
+  .hero h1 .n { color: var(--ai); }
+  .hero p { margin: 10px 0 24px; color: var(--muted); font-size: 16px; }
+  .hero p b { color: var(--ink2); font-weight: 600; }
+  .bigsearch { display: flex; align-items: center; height: 60px; border: 1.5px solid var(--ink); border-radius: 30px; padding: 0 6px 0 22px; background: #fff; max-width: 860px; box-shadow: 0 6px 0 var(--ink); }
+  .bigsearch input { border: 0; outline: none; font: 16px var(--sans); color: var(--ink); background: none; min-width: 0; }
+  .bigsearch .kw { flex: 1.4; } .bigsearch .where { flex: 1; }
+  .bigsearch .div { width: 1px; height: 28px; background: var(--line); margin: 0 18px; }
+  .bigsearch .pillbtn { height: 46px; border-radius: 23px; padding: 0 26px; font-size: 15px; }
+  .quick { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; align-items: center; }
+  .quick span.k { font-size: 13.5px; color: var(--muted); margin-right: 4px; }
+  .qp { height: 32px; padding: 0 13px; border-radius: 16px; background: var(--soft); font-size: 13.5px; color: var(--ink2); }
+  .qp:hover { background: #e7eae9; } .qp.on { background: var(--ink); color: #fff; }
+
+  /* 粘性筛选条 */
+  .fbar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .fbar .wrap { height: 62px; display: flex; align-items: center; gap: 8px; }
+  .dd { position: relative; }
+  .ddb { height: 36px; padding: 0 12px 0 14px; border-radius: 18px; border: 1.5px solid var(--line); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .ddb:hover { border-color: #c5cacd; }
+  .ddb.act { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .ddb svg { width: 12px; height: 12px; opacity: .6; }
+  .ddp { position: absolute; top: 44px; left: 0; min-width: 240px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(10,20,20,.14); padding: 8px; display: none; z-index: 5; }
+  .dd.open .ddp { display: block; }
+  .ck { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; text-align: left; }
+  .ck:hover { background: var(--soft); }
+  .ck i { width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid #c3c8cb; flex: none; display: grid; place-items: center; }
+  .ck.on i { background: var(--ink); border-color: var(--ink); }
+  .ck.on i::after { content: ""; width: 8px; height: 4px; border: solid #fff; border-width: 0 0 1.8px 1.8px; transform: rotate(-45deg) translate(1px,-1px); }
+  .ck small { margin-left: auto; color: var(--faint); font-size: 12.5px; }
+  .ind { display: flex; background: var(--soft); border-radius: 18px; padding: 3px; }
+  .ind button { white-space: nowrap; height: 30px; padding: 0 14px; border-radius: 15px; font-size: 14px; color: var(--ink2); }
+  .ind button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .tgl { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); margin-left: 6px; white-space: nowrap; }
+  .tgl i { width: 34px; height: 20px; border-radius: 10px; background: #d5d9db; position: relative; transition: background .15s; }
+  .tgl i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .tgl.on i { background: var(--open); } .tgl.on i::after { transform: translateX(14px); }
+  .view { margin-left: auto; display: flex; border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .view button { height: 33px; padding: 0 14px; font-size: 13.5px; color: var(--muted); }
+  .view button.on { background: var(--soft); color: var(--ink); font-weight: 600; }
+
+  .notice { margin: 18px 0 0; padding: 11px 16px; border-radius: 12px; background: var(--unv-bg); color: #6b4800; font-size: 13.5px; display: flex; gap: 10px; align-items: center; }
+  .notice b { font-weight: 600; }
+
+  /* 扩招公司 */
+  .rising { padding: 28px 0 8px; }
+  .sh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .sh h2 { font: 700 22px var(--disp); letter-spacing: -.02em; margin: 0; }
+  .sh span { color: var(--muted); font-size: 14px; }
+  .sh a { margin-left: auto; color: var(--ink2); font-size: 14px; text-decoration: none; font-weight: 500; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .co-tile { border: 1.5px solid var(--line); border-radius: 16px; padding: 16px; text-align: left; transition: transform .15s, border-color .15s; }
+  .co-tile:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .co-tile .lg { width: 44px; height: 44px; }
+  .co-tile b { display: block; margin-top: 12px; font-size: 15px; }
+  .co-tile .num { font: 700 26px/1.1 var(--disp); letter-spacing: -.02em; margin-top: 6px; }
+  .co-tile .num small { font: 500 13px var(--sans); color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+  .co-tile .up { font-size: 12.5px; color: var(--open); font-weight: 600; }
+
+  .lg { border-radius: 12px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
+  .lg img { width: 62%; height: 62%; object-fit: contain; }
+  .itag { height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+  .itag.AI { background: var(--ai-bg); color: var(--ai); } .itag.Web3 { background: var(--w3-bg); color: var(--w3); }
+
+  /* 结果 */
+  .results { padding: 26px 0 80px; }
+  .group { border: 1.5px solid var(--line); border-radius: 20px; margin-bottom: 18px; overflow: hidden; }
+  .gh { display: flex; align-items: center; gap: 16px; padding: 18px 22px; }
+  .gh .lg { width: 56px; height: 56px; border-radius: 14px; }
+  .gh h3 { margin: 0; font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
+  .gh p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .gh .ver { color: var(--open); font-weight: 500; }
+  .gh .sp { margin-left: auto; display: flex; gap: 8px; }
+  .gh .pillbtn { height: 34px; font-size: 13.5px; padding: 0 14px; }
+  .role { display: grid; grid-template-columns: 1fr 200px 170px 92px; gap: 16px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--line); cursor: pointer; transition: background .12s; }
+  .role:hover { background: #fafbfa; }
+  .role:hover .rt { text-decoration: underline; text-underline-offset: 3px; }
+  .rt { font-weight: 600; font-size: 15.5px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .rt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rs { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .rloc { font-size: 14px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rloc small { display: block; font-size: 12.5px; color: var(--muted); }
+  .rloc small.rm { color: var(--open); font-weight: 600; }
+  .rpay { font: 700 16px var(--disp); letter-spacing: -.01em; white-space: nowrap; }
+  .rpay.na { font: 13.5px var(--sans); color: var(--faint); }
+  .rage { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .stg { height: 21px; padding: 0 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; flex: none; display: inline-flex; align-items: center; }
+  .stg.unverified { background: var(--unv-bg); color: var(--unv); } .stg.closed { background: var(--soft); color: var(--muted); }
+  .role.closed .rt span { color: var(--faint); text-decoration: line-through; }
+  .gmore { display: block; width: 100%; padding: 13px 22px; border-top: 1px solid var(--line); text-align: left; font-size: 14px; font-weight: 600; color: var(--ink2); background: #fbfcfb; }
+  .gmore:hover { color: var(--ink); background: var(--soft); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { border: 1.5px solid var(--line); border-radius: 18px; padding: 18px 20px; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .card-top { display: flex; align-items: center; gap: 12px; }
+  .card-top .lg { width: 40px; height: 40px; border-radius: 10px; }
+  .card-top b { font-size: 14px; } .card-top span { font-size: 12.5px; color: var(--muted); display: block; }
+  .card-top .rage { margin-left: auto; }
+  .card h4 { margin: 14px 0 10px; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; display: flex; gap: 8px; align-items: flex-start; }
+  .card .meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .card .meta span { height: 26px; padding: 0 10px; border-radius: 13px; background: var(--soft); font-size: 13px; display: inline-flex; align-items: center; color: var(--ink2); }
+  .card .meta span.pay { background: var(--ink); color: #fff; font: 700 13.5px var(--disp); }
+  .card .meta span.rm { background: #e6f6ee; color: var(--open); font-weight: 600; }
+
+  /* 详情侧页 */
+  .scrim { position: fixed; inset: 0; background: rgba(15,17,18,.35); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
+  .sheet { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(620px, calc(100vw - 24px)); background: #fff; border-radius: 22px; z-index: 41; transform: translateX(calc(100% + 24px)); transition: transform .28s cubic-bezier(.2,.8,.2,1); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  body.open .scrim { opacity: 1; pointer-events: auto; } body.open .sheet { transform: none; }
+  .band { padding: 26px 30px 24px; position: relative; }
+  .band.AI { background: var(--ai-bg); } .band.Web3 { background: var(--w3-bg); }
+  .band .lg { width: 64px; height: 64px; border-radius: 16px; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .band .close { position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 15px; }
+  .band .co { margin-top: 14px; font-size: 14px; color: var(--ink2); }
+  .band .co b { color: var(--ink); }
+  .band h2 { font: 700 30px/1.15 var(--disp); letter-spacing: -.025em; margin: 6px 0 16px; }
+  .band .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .band .meta span { height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; font-size: 13.5px; display: inline-flex; align-items: center; }
+  .band .meta span.pay { background: var(--ink); color: #fff; font: 700 14px var(--disp); }
+  .sb { padding: 22px 30px 40px; }
+  .act { display: flex; gap: 10px; }
+  .act .pillbtn { height: 48px; border-radius: 24px; font-size: 15px; }
+  .act .pillbtn.dark { flex: 1; justify-content: center; }
+  .act .pillbtn.dark[disabled] { background: var(--soft); color: var(--faint); cursor: not-allowed; }
+  .trust { margin-top: 22px; border-radius: 16px; padding: 16px 18px; background: #eef8f2; }
+  .trust.unverified { background: var(--unv-bg); } .trust.closed { background: var(--soft); }
+  .trust h4 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .trust h4 i { width: 20px; height: 20px; border-radius: 50%; background: var(--open); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 12px; }
+  .trust.unverified h4 i { background: var(--unv); } .trust.closed h4 i { background: var(--faint); }
+  .trust p { margin: 0 0 10px; font-size: 13.5px; color: var(--ink2); }
+  .trust ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .trust li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid rgba(0,0,0,.06); }
+  .trust li span { color: var(--muted); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 14px; margin-top: 24px; }
+  .facts dt { font-size: 12.5px; color: var(--muted); } .facts dd { margin: 3px 0 0; font-weight: 600; font-size: 14.5px; }
+  .h5 { font-size: 15px; font-weight: 700; margin: 28px 0 10px; }
+  .skills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .skills span { height: 30px; padding: 0 12px; border-radius: 15px; border: 1.5px solid var(--line); font-size: 13.5px; display: inline-flex; align-items: center; }
+  .jd { margin: 0; padding-left: 20px; color: var(--ink2); line-height: 1.7; }
+  .same { display: grid; gap: 8px; }
+  .same button { text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; display: flex; justify-content: space-between; gap: 12px; }
+  .same button:hover { background: #e8ebea; }
+  .same button span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .mock { margin-top: 26px; font-size: 12px; color: var(--faint); }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 16px; }
+    .nav a:not(.logo-t), .nav .pillbtn.line { display: none; }
+    .hero { padding: 18px 0 18px; } .hero h1 { font-size: 34px; } .hero p { font-size: 14.5px; margin-bottom: 18px; }
+    .bigsearch { height: auto; flex-wrap: wrap; border-radius: 22px; padding: 12px 14px; gap: 10px; box-shadow: 0 4px 0 var(--ink); }
+    .bigsearch .kw, .bigsearch .where { flex: 1 1 100%; height: 34px; } .bigsearch .div { display: none; }
+    .bigsearch .pillbtn { width: 100%; justify-content: center; }
+    .fbar .wrap { overflow-x: auto; scrollbar-width: none; }
+    .ddp { position: fixed; left: 12px; right: 12px; top: auto; }
+    .strip { grid-template-columns: repeat(6, 150px); overflow-x: auto; padding-bottom: 4px; }
+    .role { grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; }
+    .rloc { grid-column: 1; } .rpay { grid-column: 2; grid-row: 1; text-align: right; } .rage { grid-column: 2; grid-row: 2; }
+    .gh { padding: 16px; flex-wrap: wrap; } .gh .sp { margin-left: 0; width: 100%; } .gh .lg { width: 46px; height: 46px; }
+    .grid { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; } .band, .sb { padding-left: 20px; padding-right: 20px; } .band h2 { font-size: 24px; }
+    .sheet { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="logo-t" href="#"><i></i>AI × Web3 Jobs</a>
+    <a href="#" class="on">职位</a><a href="#">公司</a><a href="#">薪资</a>
+    <span class="sp"></span>
+    <button class="pillbtn line">登录</button>
+    <button class="pillbtn dark">订阅新职位</button>
+  </nav>
+  <header class="hero">
+    <h1>今天有 <span class="n">386</span> 个新职位</h1>
+    <p>来自 <b>1,012 家</b> AI 与 Web3 公司的官方招聘页，每 6 小时核对一次是否还在招。</p>
+    <form class="bigsearch" onsubmit="return false">
+      <input class="kw" id="q" placeholder="职位、技能或公司，例如 Solidity" autocomplete="off" />
+      <span class="div"></span>
+      <input class="where" placeholder="城市、国家，或「远程」" />
+      <button class="pillbtn dark">搜索职位</button>
+    </form>
+    <div class="quick" id="quick"></div>
+  </header>
+</div>
+
+<div class="fbar"><div class="wrap" id="fbar"></div></div>
+
+<div class="wrap">
+  <div class="notice" id="notice"></div>
+  <section class="rising" id="rising"></section>
+  <section class="results" id="results"></section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet"></aside>
+
+<script src="data.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const S = { q: "", industry: "all", category: new Set(), seniority: new Set(), mode: new Set(), salary: false, verifiedOnly: false, view: "company", open: null, sel: null };
+const CARET = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 4.5 3 3 3-3"/></svg>';
+
+function jobs() {
+  const q = S.q.trim().toLowerCase();
+  return JOBS.filter((j) => j.status !== "closed"
+    && (!q || (j.title + j.company + j.skills.join(" ")).toLowerCase().includes(q))
+    && (S.industry === "all" || COMPANIES[j.company].industry === S.industry)
+    && ["category", "seniority", "mode"].every((k) => !S[k].size || S[k].has(j[k]))
+    && (!S.salary || j.salary) && (!S.verifiedOnly || j.verified))
+    .sort((a, b) => new Date(b.published) - new Date(a.published));
+}
+
+function renderQuick() {
+  const qs = [["远程", () => S.mode.has("远程"), () => S.mode.has("远程") ? S.mode.delete("远程") : S.mode.add("远程")],
+    ["公开薪资", () => S.salary, () => (S.salary = !S.salary)],
+    ["软件工程", () => S.category.has("软件工程"), () => S.category.has("软件工程") ? S.category.delete("软件工程") : S.category.add("软件工程")],
+    ["AI / ML 工程", () => S.category.has("AI / ML 工程"), () => S.category.has("AI / ML 工程") ? S.category.delete("AI / ML 工程") : S.category.add("AI / ML 工程")],
+    ["市场 / 增长 / BD", () => S.category.has("市场 / 增长 / BD"), () => S.category.has("市场 / 增长 / BD") ? S.category.delete("市场 / 增长 / BD") : S.category.add("市场 / 增长 / BD")]];
+  window.QUICK = qs;
+  $("#quick").innerHTML = `<span class="k">常用</span>` + qs.map(([l, on], i) => `<button class="qp ${on() ? "on" : ""}" data-quick="${i}">${l}</button>`).join("");
+}
+
+function renderBar() {
+  const dd = (key, label) => {
+    const n = S[key].size;
+    return `<div class="dd ${S.open === key ? "open" : ""}"><button class="ddb ${n ? "act" : ""}" data-dd="${key}">${label}${n ? ` · ${n}` : ""}${CARET}</button>
+      <div class="ddp">${FACETS[key].map(([l, c]) => `<button class="ck ${S[key].has(l) ? "on" : ""}" data-f="${key}" data-v="${l}"><i></i>${l}<small>${fmt.num(c)}</small></button>`).join("")}</div></div>`;
+  };
+  $("#fbar").innerHTML = `
+    <div class="ind">${[["all", "全部"], ["AI", "AI"], ["Web3", "Web3"]].map(([k, l]) => `<button class="${S.industry === k ? "on" : ""}" data-ind="${k}">${l}</button>`).join("")}</div>
+    ${dd("category", "职能")}${dd("seniority", "职级")}${dd("mode", "办公方式")}
+    <button class="tgl ${S.verifiedOnly ? "on" : ""}" data-t="verifiedOnly"><i></i>只看官方确认</button>
+    <div class="view">${[["company", "按公司"], ["job", "按职位"]].map(([k, l]) => `<button class="${S.view === k ? "on" : ""}" data-view="${k}">${l}</button>`).join("")}</div>`;
+}
+
+function renderNotice() {
+  const bad = META.sources.filter((s) => !s.ok);
+  $("#notice").innerHTML = `<span>⚠︎</span><span><b>${bad.map((s) => s.name).join("、")}</b> 本轮没采集成功，${bad.flatMap((s) => s.affected).join("、")} 的职位可能不是最新。其余 ${META.sources.length - bad.length} 个来源正常。</span>`;
+}
+
+function renderRising() {
+  const tops = [["OpenAI", 38], ["Coinbase", 24], ["Anthropic", 21], ["CoreWeave", 17], ["Binance", 15], ["Uniswap", 6]];
+  $("#rising").innerHTML = `<div class="sh"><h2>这周在扩招</h2><span>按本周新增职位数</span><a href="#">全部公司</a></div>
+    <div class="strip">${tops.map(([n, up]) => { const c = COMPANIES[n]; return `<button class="co-tile" data-co="${n}"><div class="lg"><img src="${c.logo}" alt=""></div><b>${n}</b><div class="num">${c.open}<small>个职位</small></div><div class="up">本周 +${up}</div></button>`; }).join("")}</div>`;
+}
+
+function roleRow(j) {
+  const pay = fmt.salary(j.salary);
+  return `<div class="role ${j.status}" data-id="${j.id}">
+    <div style="min-width:0"><div class="rt"><span>${j.title}</span>${j.status !== "open" ? `<i class="stg ${j.status}">${STATUS[j.status]}</i>` : ""}</div><div class="rs">${j.category} · ${j.seniority}</div></div>
+    <div class="rloc">${j.location}<small class="${j.mode === "远程" ? "rm" : ""}">${j.mode === "未标注" ? "办公方式未标注" : j.mode}${j.remoteScope ? " · " + j.remoteScope : ""}</small></div>
+    <div class="rpay ${pay ? "" : "na"}">${pay || "薪资未公开"}</div>
+    <div class="rage">${fmt.ago(j.published)}</div>
+  </div>`;
+}
+
+function renderResults() {
+  const list = jobs();
+  if (!list.length) { $("#results").innerHTML = `<div class="sh"><h2>没有找到职位</h2><span>换个关键词或去掉几个筛选试试</span></div>`; return; }
+  if (S.view === "job") {
+    $("#results").innerHTML = `<div class="sh"><h2>${list.length} 个职位</h2><span>最新发布在前</span></div><div class="grid">${list.map((j) => {
+      const c = COMPANIES[j.company], pay = fmt.salary(j.salary);
+      return `<button class="card" data-id="${j.id}"><div class="card-top"><div class="lg"><img src="${c.logo}" alt=""></div><div><b>${j.company}</b><span>${c.industry} · ${c.sub}</span></div><span class="rage">${fmt.ago(j.published)}</span></div>
+        <h4>${j.title}${j.status !== "open" ? `<i class="stg ${j.status}">${STATUS[j.status]}</i>` : ""}</h4>
+        <div class="meta">${pay ? `<span class="pay">${pay}</span>` : ""}<span class="${j.mode === "远程" ? "rm" : ""}">${j.mode === "未标注" ? "办公方式未标注" : j.mode}</span><span>${j.location.split(" · ")[0]}</span><span>${j.seniority}</span></div></button>`;
+    }).join("")}</div>`;
+    return;
+  }
+  const groups = {};
+  list.forEach((j) => (groups[j.company] ||= []).push(j));
+  const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  $("#results").innerHTML = `<div class="sh"><h2>${names.length} 家公司 · ${list.length} 个职位</h2><span>匹配职位多的公司在前</span></div>` + names.map((n) => {
+    const c = COMPANIES[n], g = groups[n];
+    return `<article class="group">
+      <div class="gh"><div class="lg"><img src="${c.logo}" alt=""></div>
+        <div><h3>${n}<span class="itag ${c.industry}">${c.industry} · ${c.sub}</span></h3>
+        <p>${c.ats ? `<span class="ver">● 官方 ${c.ats} 招聘页</span> · ` : `<span style="color:var(--unv)">● 暂无官方招聘页</span> · `}${c.open} 个开放职位 · ${c.site}</p></div>
+        <div class="sp"><button class="pillbtn line">关注公司</button></div></div>
+      ${g.slice(0, 3).map(roleRow).join("")}
+      ${c.open > g.length ? `<button class="gmore">查看 ${n} 全部 ${c.open} 个职位</button>` : ""}
+    </article>`;
+  }).join("");
+}
+
+function renderSheet() {
+  const j = JOBS.find((x) => x.id === S.sel); if (!j) return;
+  const c = COMPANIES[j.company], pay = fmt.salary(j.salary);
+  const others = JOBS.filter((x) => x.company === j.company && x.id !== j.id && x.status !== "closed").slice(0, 3);
+  const trust = j.status === "open"
+    ? { h: "官方确认在招", p: `${fmt.ago(j.lastVerified)}，我们在 ${j.company} 的 ${c.ats} 招聘页上再次看到了这个职位。` }
+    : j.status === "unverified"
+    ? { h: "还没有官方来源", p: `这条职位只在${j.sources.map((s) => s.label).join("、")}出现过。投递前请先核实发布者，不要预付费用或提供证件。` }
+    : { h: "已经下架", p: "官方招聘页已不再显示这个职位。" };
+  $("#sheet").innerHTML = `
+    <div class="band ${c.industry}">
+      <button class="close" data-close>✕</button>
+      <div class="lg"><img src="${c.logo}" alt=""></div>
+      <div class="co"><b>${j.company}</b> · ${c.industry} · ${c.sub}</div>
+      <h2>${j.title}</h2>
+      <div class="meta">${pay ? `<span class="pay">${pay}</span>` : `<span>薪资未公开</span>`}<span>${j.mode === "未标注" ? "办公方式未标注" : j.mode}${j.remoteScope ? " · " + j.remoteScope : ""}</span><span>${j.location}</span></div>
+    </div>
+    <div class="sb">
+      <div class="act"><button class="pillbtn dark" ${j.status === "closed" ? "disabled" : ""}>${j.status === "closed" ? "已停止招聘" : j.verified ? `去 ${c.ats} 官方页面申请` : "查看原帖"}</button><button class="pillbtn line">收藏</button></div>
+      <div class="trust ${j.status}"><h4><i>${j.status === "open" ? "✓" : "!"}</i>${trust.h}</h4><p>${trust.p}</p>
+        <ul>${j.sources.map((s) => `<li>${s.label}<span>${{ official: "官方", platform: "招聘平台", community: "社区" }[s.kind]} · ${fmt.ago(s.at)}</span></li>`).join("")}</ul></div>
+      <dl class="facts">${[["职能", j.category], ["职级", j.seniority], ["雇佣类型", j.employment], ["签证支持", j.visa], ["发布于", fmt.date(j.published)], ["最近确认", fmt.ago(j.lastVerified)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <div class="h5">技能</div><div class="skills">${j.skills.map((s) => `<span>${s}</span>`).join("")}</div>
+      <div class="h5">职位描述（节选）</div><ul class="jd">${j.jd.map((l) => `<li>${l}</li>`).join("")}</ul>
+      ${others.length ? `<div class="h5">${j.company} 的其他职位</div><div class="same">${others.map((o) => `<button data-id="${o.id}">${o.title}<span>${o.location.split(" · ")[0]}</span></button>`).join("")}</div>` : ""}
+      <div class="mock">原型示例数据 · JD 与来源时间为示意</div>
+    </div>`;
+}
+
+function render() { renderQuick(); renderBar(); renderResults(); }
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, .role, #scrim");
+  if (!t) { if (S.open && !e.target.closest(".dd")) { S.open = null; renderBar(); } return; }
+  const d = t.dataset;
+  if (t.id === "scrim" || d.close !== undefined) { document.body.classList.remove("open"); return; }
+  if (d.id) { S.sel = d.id; renderSheet(); document.body.classList.add("open"); $("#sheet").scrollTop = 0; return; }
+  if (d.dd) { S.open = S.open === d.dd ? null : d.dd; renderBar(); return; }
+  if (d.f) { S[d.f].has(d.v) ? S[d.f].delete(d.v) : S[d.f].add(d.v); renderQuick(); renderBar(); renderResults(); return; }
+  if (d.ind) S.industry = d.ind;
+  else if (d.t) S[d.t] = !S[d.t];
+  else if (d.view) S.view = d.view;
+  else if (d.quick) QUICK[+d.quick][2]();
+  else if (d.co) { S.q = d.co; $("#q").value = d.co; }
+  else return;
+  render();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("open"); });
+$("#q").addEventListener("input", (e) => { S.q = e.target.value; renderResults(); });
+
+renderNotice(); renderRising(); render();
+</script>
+</body>
+</html>
