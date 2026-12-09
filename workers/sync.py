@@ -23,6 +23,8 @@ import yaml
 from collectors.ats.ashby import AshbyCollector
 from collectors.ats.greenhouse import GreenhouseCollector
 from collectors.ats.lever import LeverCollector
+from collectors.ats.recruitee import RecruiteeCollector
+from collectors.ats.workable import WorkableCollector
 from collectors.core.base import BaseCollector, FetchResult, SourceConfig
 from collectors.core.http_client import HttpClient
 from pipelines.load import CompanyEntry, LoadStats, apply_result, finish_run, start_run, upsert_companies
@@ -33,6 +35,8 @@ COLLECTORS: dict[str, type[BaseCollector]] = {
     "greenhouse": GreenhouseCollector,
     "lever": LeverCollector,
     "ashby": AshbyCollector,
+    "recruitee": RecruiteeCollector,
+    "workable": WorkableCollector,
 }
 
 

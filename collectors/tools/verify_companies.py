@@ -56,7 +56,7 @@ SUB_INDUSTRIES = {
     "AI": ("基础模型", "Coding", "Agent", "应用", "基础设施", "其他"),
     "Web3": ("CEX", "公链", "DeFi", "钱包与托管", "支付与稳定币", "安全与数据", "其他"),
 }
-ATS_TYPES = ("greenhouse", "lever", "ashby")
+ATS_TYPES = ("greenhouse", "lever", "ashby", "recruitee", "workable")
 REQUIRED_FIELDS = ("slug", "name", "industry", "sub_industry", "website", "ats", "ats_slug", "enabled")
 OPTIONAL_FIELDS = ("note",)
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -70,6 +70,8 @@ ENDPOINTS = {
         "https://api.eu.lever.co/v0/postings/{slug}?mode=json",
     ],
     "ashby": ["https://api.ashbyhq.com/posting-api/job-board/{slug}"],
+    "recruitee": ["https://{slug}.recruitee.com/api/offers/"],
+    "workable": ["https://apply.workable.com/api/v1/widget/accounts/{slug}"],
 }
 
 MIN_INTERVAL_S = 1.0  # per host
@@ -184,9 +186,10 @@ def count_jobs(ats: str, payload: object) -> int:
         if not isinstance(payload, list):
             raise ValueError("expected a JSON array")
         return len(payload)
-    if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
-        raise ValueError("expected an object with a `jobs` array")
-    return len(payload["jobs"])
+    key = "offers" if ats == "recruitee" else "jobs"
+    if not isinstance(payload, dict) or not isinstance(payload.get(key), list):
+        raise ValueError(f"expected an object with a `{key}` array")
+    return len(payload[key])
 
 
 def parse_retry_after(value: str | None) -> float:

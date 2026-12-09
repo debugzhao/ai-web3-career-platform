@@ -1,7 +1,8 @@
 # M0 种子企业名录：AI 与 Web3 企业及其公开 ATS 岗位看板标识。
 # 字段说明见 docs/harness/m0-one-day-launch.md M0-DATA-01；实测结果见 docs/data/company-verification-m0.md。
 # 校验与实测：uv run collectors/tools/verify_companies.py configs/companies.yaml --report /tmp/verify.md
-# ats_slug 均通过公开接口探测确认（Greenhouse boards-api / Lever postings / Ashby posting-api）。
+# ats_slug 均通过公开接口探测确认（Greenhouse boards-api / Lever postings / Ashby posting-api /
+# Recruitee offers / Workable widget）。
 
 companies:
   # ---------------- AI ----------------
@@ -391,6 +392,14 @@ companies:
     ats: greenhouse
     ats_slug: heygen
     enabled: true
+  - slug: hugging-face
+    name: Hugging Face
+    industry: AI
+    sub_industry: 基础设施
+    website: https://huggingface.co
+    ats: workable
+    ats_slug: huggingface
+    enabled: true
   - slug: hume-ai
     name: Hume AI
     industry: AI
@@ -534,6 +543,14 @@ companies:
     website: https://mintlify.com
     ats: ashby
     ats_slug: mintlify
+    enabled: true
+  - slug: mistral-ai
+    name: Mistral AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://mistral.ai
+    ats: ashby
+    ats_slug: mistral.ai
     enabled: true
   - slug: modal
     name: Modal
@@ -1205,6 +1222,22 @@ companies:
     ats: lever
     ats_slug: certik
     enabled: true
+  - slug: chainalysis
+    name: Chainalysis
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.chainalysis.com
+    ats: ashby
+    ats_slug: chainalysis-careers
+    enabled: true
+  - slug: chainalysis-government-solutions
+    name: Chainalysis Government Solutions
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.chainalysis.com
+    ats: ashby
+    ats_slug: chainalysis-government-solutions
+    enabled: true
   - slug: codex
     name: Codex (stablecoin)
     industry: Web3
@@ -1816,6 +1849,14 @@ companies:
     ats: lever
     ats_slug: superstate
     enabled: true
+  - slug: tether
+    name: Tether
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://tether.io
+    ats: recruitee
+    ats_slug: tether
+    enabled: true
   - slug: trilitech
     name: TriliTech (Tezos)
     industry: Web3
@@ -1881,5 +1922,7 @@ companies:
 #   lever:      basis（广告软件）、safe（网络安全）、ethena（合规 AI）、eu/stellar（咖啡销售）
 #   ashby:      magic、runway（商业规划软件）、liquid、swan（国防）、safe、casa（家政）、circle（circle.so 社区平台）、
 #               compound（财富管理）、mantle（养老 AI）、artemis（AI 安全）
-# 未在三家 ATS 上找到公开看板（2026-12-09）：Google DeepMind、Mistral AI、xAI、Cursor、Hugging Face、Groq、
-#   Chainalysis、Circle、Solana Foundation、Anza、Chainlink Labs、dYdX、Bitget、Tether 等
+# 仍未收录（2026-12-09 复查）：Groq（用 Gem）、Circle（用 Phenom）没有已适配的公开接口；Google DeepMind、xAI、Cursor
+#   的招聘页上没有找到已适配 ATS 的看板；Solana Foundation、Anza、Chainlink Labs、dYdX、Bitget 等未复查
+# 2026-12-09 复查后已收录：Mistral AI（ashby/mistral.ai）、Chainalysis（ashby/chainalysis-careers 及
+#   chainalysis-government-solutions）、Tether（recruitee/tether）、Hugging Face（workable/huggingface）

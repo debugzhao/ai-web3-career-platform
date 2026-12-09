@@ -1,0 +1,56 @@
+{
+  "offers": [
+    {
+      "id": 2859118,
+      "slug": "partnerships-manager",
+      "title": "Partnerships Manager (100% REMOTE)",
+      "status": "published",
+      "department": "Expansion",
+      "location": "Remote job",
+      "city": "Tbilisi",
+      "country": "Georgia",
+      "country_code": "GE",
+      "remote": true,
+      "hybrid": false,
+      "on_site": false,
+      "employment_type_code": "fulltime_permanent",
+      "salary": {"min": "60000", "max": "90000", "period": "year", "currency": "EUR"},
+      "description": "<p>Join the team.</p>",
+      "requirements": "<ul><li>Fluent English</li></ul>",
+      "published_at": "2026-12-07 13:44:02 UTC",
+      "careers_url": "https://acme.recruitee.com/o/partnerships-manager",
+      "careers_apply_url": "https://acme.recruitee.com/o/partnerships-manager/c/new",
+      "locations": [
+        {"id": 1, "name": "Georgia, Tbilisi", "city": "Tbilisi", "state": "Tbilisi", "country": "Georgia", "country_code": "GE", "street": null}
+      ]
+    },
+    {
+      "id": 2859200,
+      "slug": "backend-engineer",
+      "title": "Backend Engineer",
+      "status": "published",
+      "department": "Engineering",
+      "location": "London, United Kingdom",
+      "city": "London",
+      "country": "United Kingdom",
+      "country_code": "GB",
+      "remote": true,
+      "hybrid": true,
+      "on_site": false,
+      "employment_type_code": "contract",
+      "salary": {"min": null, "max": null, "period": null, "currency": null},
+      "description": "<p>Build things.</p>",
+      "requirements": null,
+      "published_at": "not a date",
+      "careers_url": "https://acme.recruitee.com/o/backend-engineer",
+      "locations": []
+    },
+    {
+      "id": 2859300,
+      "slug": "draft-role",
+      "title": "Draft Role",
+      "status": "draft",
+      "careers_url": "https://acme.recruitee.com/o/draft-role"
+    }
+  ]
+}
