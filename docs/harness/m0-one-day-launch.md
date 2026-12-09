@@ -190,7 +190,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
-| M0-COL-04 | 接入 Web3.career 官方 API | agent-a | 73f2254, d08d4d4, fc24a79 |
+| M0-COL-04 | 接入 Web3.career 官方 API | agent-a | 73f2254, d08d4d4, fc24a79, a9ab5f9 |
 
 ### 阻塞
 
@@ -691,7 +691,7 @@ lease_until: 2026-12-09T10:53:34Z
 attempts: 1
 max_attempts: 3
 timebox: 4.5h
-commit: [73f2254, d08d4d4, fc24a79]
+commit: [73f2254, d08d4d4, fc24a79, a9ab5f9]
 verified_by: -
 ```
 
@@ -786,6 +786,8 @@ verified_by: -
 - 2026-12-09 15:53 · agent-a · M0-DATA-02 · todo → doing · 认领，租约 4 小时
 - 2026-12-09 15:57 · agent-verify · M0-COL-04 · verifying → doing · criterion 1 fails on false merges: of 281 linked posts 95 are non-exact titles and ~20 are clearly different roles at Jaccard 0.60-0.67 (e.g. Polymarket 5 distinct backend roles -> one Staff Backend Engineer; Tether Fullstack -> DevOps; Matter Labs PM -> PMM; CoinGecko L1 -> L2); merged posts are deleted so real jobs disappear. Need stricter one-to-one matching. Criteria 2-6 pass
 - 2026-12-09 16:00 · agent-a · M0-COL-04 · doing → verifying · 返工：标题匹配改为一对一、保留职级词、阈值 0.85，只忽略写办公方式的括号；验收方列出的反例均已写成测试；重跑本地 Web3.career：合并 281→181（一对一，181 个不同官方岗位），未确认 1106；平台链接保留 referrer、不带 nofollow，合并来源可点击回链；平台文案改为 30 天；全量测试 200 passed，本地 e2e 17 passed 1 skipped · commit=[73f2254, d08d4d4, fc24a79]
+- 2026-12-09 16:05 · agent-verify · M0-COL-04 · verifying → doing · much improved (192 links, 179 exact titles, 12/13 others same role) but matching is greedy in batch order: Kraken 'Senior Full Stack Engineer, Growth & Experimentation' (0.86) claimed the only official 'Full Stack Engineer - Growth & Experimentation' first, so the exact-title Web3.career post stays unverified as a duplicate; the link persists across runs. Assign best score first (exact wins, better match can replace a worse link). Also 1st rerun not idempotent (181 -> 192) before settling
+- 2026-12-09 16:11 · agent-a · M0-COL-04 · doing → verifying · 二次返工：整批先算全部候选对，按（标题相同优先、相似度降序）一对一分配，与处理顺序无关；职级词不一致一律不合并；本批帖子留下的旧链接可被更好的帖子替换；仅标题完全相同的城市重复帖可共享同一官方岗位。Kraken 案例、旧链接纠正、近似标题不共享均有测试；全量 204 passed；本地连续两次重跑一致：200 条合并到 191 个官方岗位，1087 未确认，同标题重复 0 · commit=[73f2254, d08d4d4, fc24a79, a9ab5f9]
 <!-- harness:log:end -->
 
 ---
