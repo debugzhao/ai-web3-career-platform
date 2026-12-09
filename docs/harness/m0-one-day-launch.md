@@ -190,7 +190,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
-| M0-COL-04 | 接入 Web3.career 官方 API | agent-a | 73f2254 |
+| M0-COL-04 | 接入 Web3.career 官方 API | agent-a | 73f2254, d08d4d4, fc24a79 |
 
 ### 阻塞
 
@@ -691,7 +691,7 @@ lease_until: 2026-12-09T10:53:34Z
 attempts: 1
 max_attempts: 3
 timebox: 4.5h
-commit: [73f2254]
+commit: [73f2254, d08d4d4, fc24a79]
 verified_by: -
 ```
 
@@ -784,6 +784,8 @@ verified_by: -
 - 2026-12-09 15:53 · agent-a · M0-COL-04 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 15:53 · agent-a · M0-COL-04 · doing → verifying · 自测：test_web3career 9 passed、test_platform_load 3 passed、全量 198 passed；真实 token 跑本地库：1287 帖子，281 合并为 platform 来源，1006 unverified，新增 319 家平台公司，耗时 46 秒；网站构建通过 · commit=[73f2254]
 - 2026-12-09 15:53 · agent-a · M0-DATA-02 · todo → doing · 认领，租约 4 小时
+- 2026-12-09 15:57 · agent-verify · M0-COL-04 · verifying → doing · criterion 1 fails on false merges: of 281 linked posts 95 are non-exact titles and ~20 are clearly different roles at Jaccard 0.60-0.67 (e.g. Polymarket 5 distinct backend roles -> one Staff Backend Engineer; Tether Fullstack -> DevOps; Matter Labs PM -> PMM; CoinGecko L1 -> L2); merged posts are deleted so real jobs disappear. Need stricter one-to-one matching. Criteria 2-6 pass
+- 2026-12-09 16:00 · agent-a · M0-COL-04 · doing → verifying · 返工：标题匹配改为一对一、保留职级词、阈值 0.85，只忽略写办公方式的括号；验收方列出的反例均已写成测试；重跑本地 Web3.career：合并 281→181（一对一，181 个不同官方岗位），未确认 1106；平台链接保留 referrer、不带 nofollow，合并来源可点击回链；平台文案改为 30 天；全量测试 200 passed，本地 e2e 17 passed 1 skipped · commit=[73f2254, d08d4d4, fc24a79]
 <!-- harness:log:end -->
 
 ---
