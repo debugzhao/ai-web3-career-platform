@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 
-// End-to-end checks for the job search page (M0-WEB-01 acceptance criteria 2-9).
+// End-to-end checks for the job search page (M0-WEB-01 acceptance criteria 2-9, plus the
+// terminal redesign: category / seniority / visa / status filters and the detail drawer).
 // Assertions are data-agnostic: they hold on database/seed_dev.sql and on real crawled data.
 // Run against a live site: WEB_URL=http://localhost:3000 pnpm --dir apps/web exec playwright test
 
@@ -19,6 +20,11 @@ interface Item {
   id: string;
   industry: string;
   workMode: string;
+  status: string;
+  category: string;
+  seniority: string;
+  visa: string;
+  published: string;
   title: string;
   company: string;
   href: string | null;
@@ -30,9 +36,14 @@ async function readItems(page: Page): Promise<Item[]> {
       id: el.getAttribute("data-job-id") ?? "",
       industry: el.getAttribute("data-industry") ?? "",
       workMode: el.getAttribute("data-work-mode") ?? "",
+      status: el.getAttribute("data-status") ?? "",
+      category: el.getAttribute("data-category") ?? "",
+      seniority: el.getAttribute("data-seniority") ?? "",
+      visa: el.getAttribute("data-visa") ?? "",
+      published: el.getAttribute("data-published") ?? "",
       title: el.querySelector('[data-testid="job-title"]')?.textContent ?? "",
       company: el.querySelector('[data-testid="job-company"]')?.textContent ?? "",
-      href: el.querySelector('a[data-testid="apply-link"]')?.getAttribute("href") ?? null,
+      href: el.getAttribute("data-apply-url") || null,
     })),
   );
 }
@@ -56,21 +67,70 @@ function qs(params: Record<string, string>): string {
   return `/?${new URLSearchParams(params).toString()}`;
 }
 
+/** Open the detail drawer for the n-th row and wait for its JD/sources request to finish. */
+async function openDrawer(page: Page, n = 0) {
+  const done = page.waitForResponse((r) => r.url().includes("/api/jobs/"));
+  await page.getByTestId("job-title").nth(n).click();
+  await done;
+  await expect(page.getByRole("dialog")).toBeVisible();
+}
+
 test.describe("job search page", () => {
-  test("home lists open jobs, newest first, at most 20 per page", async ({ page }) => {
+  test("home lists open and unverified jobs, newest first, at most 20 per page", async ({ page }) => {
     const items = await open(page, "/");
     expect(items.length).toBeGreaterThan(0);
     expect(items.length).toBeLessThanOrEqual(PAGE_SIZE);
+    for (const item of items) expect(["open", "unverified"]).toContain(item.status);
     // Published dates are YYYY-MM-DD or "—" (unknown); dashes may only appear after all dated rows.
-    const published = await page.getByTestId("job-published").allTextContents();
+    const published = items.map((i) => i.published);
     for (const p of published) expect(p).toMatch(/^(\d{4}-\d{2}-\d{2}|—)$/);
     const dated = published.filter((p) => p !== "—");
     expect([...dated].sort().reverse()).toEqual(dated);
     const firstDash = published.indexOf("—");
     if (firstDash >= 0) expect(published.slice(firstDash).every((p) => p === "—")).toBe(true);
-    // Every item shows source and last sync time.
-    await expect(page.getByTestId("job-source")).toHaveCount(items.length);
-    await expect(page.getByTestId("job-last-seen")).toHaveCount(items.length);
+    // The drawer shows source, last confirmation, and the JD loaded from /api/jobs/[id].
+    await openDrawer(page);
+    await expect(page.getByTestId("job-source")).toBeVisible();
+    await expect(page.getByTestId("job-last-seen")).toBeVisible();
+    await expect(page.getByTestId("job-description").or(page.getByText("来源没有提供职位描述"))).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+  test("job detail API returns JD and sources, 404 for unknown ids", async ({ request, page }) => {
+    const [item] = await open(page, "/");
+    const res = await request.get(`/api/jobs/${item.id}`);
+    expect(res.status()).toBe(200);
+    const body = await res.json();
+    expect(Array.isArray(body.skills)).toBe(true);
+    expect(Array.isArray(body.sources)).toBe(true);
+    expect((await request.get("/api/jobs/00000000-0000-0000-0000-000000000000")).status()).toBe(404);
+    expect((await request.get("/api/jobs/not-a-uuid")).status()).toBe(404);
+  });
+
+  test("category, seniority and visa filters narrow results", async ({ page }) => {
+    for (const [param, value, field, expected] of [
+      ["cat", "eng", "category", "软件工程"],
+      ["cat", "ai", "category", "AI / ML 工程"],
+      ["level", "senior", "seniority", "高级"],
+      ["visa", "1", "visa", "yes"],
+    ] as const) {
+      const items = await open(page, qs({ [param]: value }));
+      expect(items.length, `${param}=${value}`).toBeGreaterThan(0);
+      for (const item of items) expect(item[field], `${param}=${value} item ${item.id}`).toBe(expected);
+    }
+    // Same via the rail.
+    await open(page, "/");
+    await page.getByTestId("cat-design").click();
+    await expect(page).toHaveURL(/cat=design/);
+    for (const item of await readItems(page)) expect(item.category).toBe("设计");
+  });
+
+  test("status filter shows unverified and closed jobs only on request", async ({ page }) => {
+    const unverified = await open(page, qs({ status: "unverified" }));
+    for (const item of unverified) expect(item.status).toBe("unverified");
+    const openOnly = await open(page, qs({ status: "open" }));
+    for (const item of openOnly) expect(item.status).toBe("open");
   });
 
   test("keyword search matches title or company name, case-insensitively", async ({ page }) => {
@@ -98,10 +158,9 @@ test.describe("job search page", () => {
     expect(items.length).toBeGreaterThan(0);
     for (const item of items) expect(item.industry, `item ${item.id}`).toBe("Web3");
 
-    // Same via the form control.
+    // Same via the rail.
     await open(page, "/");
-    await page.getByLabel("行业").selectOption("Web3");
-    await page.getByRole("button", { name: "搜索" }).click();
+    await page.getByTestId("industry-Web3").click();
     await expect(page).toHaveURL(/industry=Web3/);
     for (const item of await readItems(page)) expect(item.industry).toBe("Web3");
   });
@@ -118,9 +177,8 @@ test.describe("job search page", () => {
     for (const item of items) expect(item.workMode, `item ${item.id}`).toBe("remote");
 
     await open(page, "/");
-    await page.getByLabel("仅远程").check();
-    await page.getByRole("button", { name: "搜索" }).click();
-    await expect(page).toHaveURL(/remote=1/);
+    await page.getByTestId("mode-remote").click();
+    await expect(page).toHaveURL(/mode=remote/);
     for (const item of await readItems(page)) expect(item.workMode).toBe("remote");
   });
 
@@ -129,7 +187,7 @@ test.describe("job search page", () => {
     const sql = postgres(DB_URL!, { max: 1, connect_timeout: 5 });
     try {
       const [{ open_total }] = await sql<{ open_total: number }[]>`
-        SELECT count(*)::int AS open_total FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.status = 'open'`;
+        SELECT count(*)::int AS open_total FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.status IN ('open', 'unverified')`;
       // Closed jobs whose title matches the fewest open jobs, so all result pages can be walked.
       const closed = await sql<{ title: string; apply_url: string; open_matches: number }[]>`
         WITH recent_closed AS (
@@ -137,14 +195,14 @@ test.describe("job search page", () => {
         )
         SELECT rc.title, rc.apply_url,
                (SELECT count(*)::int FROM jobs o JOIN companies oc ON oc.id = o.company_id
-                 WHERE o.status = 'open'
+                 WHERE o.status IN ('open', 'unverified')
                    AND (strpos(lower(o.title), lower(rc.title)) > 0
                         OR strpos(lower(oc.name), lower(rc.title)) > 0)) AS open_matches
         FROM recent_closed rc
         ORDER BY open_matches, rc.title
         LIMIT 3`;
 
-      // The unfiltered total equals the number of open jobs.
+      // The unfiltered total equals the number of open plus unverified jobs.
       await open(page, "/");
       expect(await totalOnPage(page)).toBe(open_total);
 
@@ -228,8 +286,8 @@ test.describe("job search page", () => {
     const before = await open(page, path);
     const checkForm = async () => {
       await expect(page.getByRole("searchbox")).toHaveValue("engineer");
-      await expect(page.getByLabel("行业")).toHaveValue("AI");
-      await expect(page.getByLabel("仅远程")).toBeChecked();
+      await expect(page.getByTestId("industry-AI")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByTestId("mode-remote")).toHaveAttribute("aria-pressed", "true");
       await expect(page.getByLabel("地点")).toHaveValue("remote");
     };
     await checkForm();
@@ -263,6 +321,8 @@ test.describe("job search page", () => {
   test("apply links open the official page in a new tab with noopener", async ({ page, context }) => {
     const items = await open(page, "/");
     expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.href ?? "", `item ${item.id}`).toMatch(/^https?:\/\//);
+    await openDrawer(page);
     const links = page.getByTestId("apply-link");
     const n = await links.count();
     expect(n).toBeGreaterThan(0);
@@ -295,8 +355,7 @@ test.describe("job search page", () => {
     expect((await readItems(page)).length).toBeGreaterThan(0);
 
     // Filter.
-    await page.getByLabel("行业").selectOption("Web3");
-    await page.getByRole("button", { name: "搜索" }).click();
+    await page.getByTestId("industry-Web3").click();
     await expect(page).toHaveURL(/industry=Web3/);
     let items = await readItems(page);
     expect(items.length).toBeGreaterThan(0);
@@ -320,7 +379,8 @@ test.describe("job search page", () => {
       }
     }
 
-    // Open the apply page in a new tab.
+    // Open the apply page in a new tab from the detail drawer.
+    await openDrawer(page);
     await context.route(
       (url) => url.origin !== WEB_ORIGIN,
       (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>official</title>stub" }),

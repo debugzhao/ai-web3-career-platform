@@ -2,9 +2,9 @@
 
 const WORK_MODE_LABELS: Record<string, string> = {
   remote: "远程",
-  hybrid: "混合办公",
-  onsite: "现场办公",
-  unknown: "办公方式未知",
+  hybrid: "混合",
+  onsite: "现场",
+  unknown: "办公方式未标注",
 };
 
 const PERIOD_LABELS: Record<string, string> = {
@@ -81,6 +81,98 @@ export function safeExternalUrl(value: string): string | null {
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+type SalaryFields = {
+  salary_min: string | null;
+  salary_max: string | null;
+  currency: string | null;
+  salary_period: string | null;
+};
+
+// Keep in sync with annualFactor() in jobs.ts.
+const ANNUAL_FACTOR: Record<string, number> = {
+  year: 1, yearly: 1, annual: 1, month: 12, monthly: 12, week: 52, weekly: 52, day: 260, daily: 260, hour: 2080, hourly: 2080,
+};
+
+function positive(value: string | null): number | null {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Annualised USD [min, max]; null for other currencies, unknown periods or no salary. */
+export function annualUSD(job: SalaryFields): [number, number] | null {
+  if (job.currency?.trim().toUpperCase() !== "USD") return null;
+  const factor = job.salary_period ? ANNUAL_FACTOR[job.salary_period.trim().toLowerCase()] : undefined;
+  const min = positive(job.salary_min);
+  const max = positive(job.salary_max);
+  if (!factor || (!min && !max)) return null;
+  return [(min ?? max!) * factor, (max ?? min!) * factor];
+}
+
+const SYMBOLS: Record<string, string> = { USD: "$", GBP: "£", EUR: "€" };
+
+function compact(n: number): string {
+  if (n < 1000) return String(Math.round(n));
+  const k = n / 1000;
+  if (k >= 100 || Number.isInteger(k)) return `${Math.round(k)}k`;
+  return `${k.toFixed(1).replace(/\.0$/, "")}k`;
+}
+
+/** Compact salary like "$378k–420k / 年"; null when the job has no usable salary. */
+export function formatSalaryCompact(job: SalaryFields): string | null {
+  const min = positive(job.salary_min);
+  const max = positive(job.salary_max);
+  if (!min && !max) return null;
+  const cur = job.currency?.trim().toUpperCase() ?? "";
+  const prefix = SYMBOLS[cur] ?? (cur ? `${cur} ` : "");
+  const range =
+    min && max ? (min === max ? compact(min) : `${compact(min)}–${compact(max)}`) : min ? `${compact(min)}+` : `≤${compact(max!)}`;
+  const period = job.salary_period ? PERIOD_LABELS[job.salary_period.trim().toLowerCase()] : undefined;
+  return `${prefix}${range}${period ? ` / ${period}` : ""}`;
+}
+
+/** "$250k" style for a plain USD amount. */
+export function formatUSD(n: number): string {
+  return `$${compact(n)}`;
+}
+
+/** Short relative age against a fixed `now` (passed from the server so client renders match): 12m, 6h, 3d. */
+export function ageShort(value: Date | string | null, now: Date | string): string {
+  if (!value) return "—";
+  const ms = new Date(now).getTime() - new Date(value).getTime();
+  if (!Number.isFinite(ms)) return "—";
+  const min = Math.max(0, ms / 60000);
+  if (min < 60) return `${Math.max(1, Math.round(min))}m`;
+  const hr = min / 60;
+  if (hr < 24) return `${Math.round(hr)}h`;
+  const d = hr / 24;
+  return d < 365 ? `${Math.round(d)}d` : `${Math.round(d / 365)}y`;
+}
+
+const AGE_UNITS: Record<string, string> = { m: "分钟", h: "小时", d: "天", y: "年" };
+
+/** Longer relative age: "6 小时前". */
+export function ago(value: Date | string | null, now: Date | string): string {
+  const s = ageShort(value, now);
+  if (s === "—") return s;
+  return `${s.slice(0, -1)} ${AGE_UNITS[s.slice(-1)]}前`;
+}
+
+export function formatNumber(n: number): string {
+  return new Intl.NumberFormat("en-US").format(n);
+}
+
+/** Company logo via its website favicon; null when the website is unusable. */
+export function logoUrl(website: string | null): string | null {
+  if (!website) return null;
+  try {
+    const host = new URL(website).hostname.replace(/^www\./, "");
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
   } catch {
     return null;
   }
