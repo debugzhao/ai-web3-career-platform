@@ -112,6 +112,64 @@ def test_closed_job_reopens_and_keeps_first_seen(conn):
     assert (status, missing, first_seen, stats.reopened) == ("open", 0, T0, 1)
 
 
+def test_jobs_left_on_the_old_ats_close_after_the_company_switches(conn):
+    _, cid = _setup(conn)
+    apply_result(conn, cid, "greenhouse", _full("old-1", "old-2"), T0)
+
+    # The directory now points at Ashby: the Greenhouse board is never fetched again.
+    apply_result(conn, cid, "ashby", _full("new-1", source="ashby"), T0 + timedelta(hours=6))
+    assert _state(conn, cid, "old-1")[:2] == ("open", 1)
+
+    stats = apply_result(conn, cid, "ashby", _full("new-1", source="ashby"), T0 + timedelta(hours=12))
+    assert _state(conn, cid, "old-1")[:2] == ("closed", 2)
+    assert _state(conn, cid, "old-2")[:2] == ("closed", 2)
+    assert _state(conn, cid, "new-1")[:2] == ("open", 0)
+    assert stats.closed == 2
+
+
+def test_switch_does_not_touch_community_jobs_or_other_companies(conn):
+    _, cid = _setup(conn)
+    _, other = _setup(conn, name="other")
+    apply_result(conn, other, "greenhouse", _full("theirs"), T0)
+    conn.execute(
+        "INSERT INTO jobs (company_id, source, external_job_id, title, apply_url, status) "
+        "VALUES (%s, 'hackernews', %s, 'Engineer', 'https://x/hn', 'open')",
+        (cid, f"{conn.prefix}-hn"),
+    )
+
+    for hours in (0, 6, 12):
+        apply_result(conn, cid, "ashby", _full("new-1", source="ashby"), T0 + timedelta(hours=hours))
+
+    assert _state(conn, cid, f"{conn.prefix}-hn")[:2] == ("open", 0)
+    assert _state(conn, other, "theirs")[:2] == ("open", 0)
+
+
+def test_partial_or_failed_sync_on_the_new_ats_keeps_old_jobs_open(conn):
+    _, cid = _setup(conn)
+    apply_result(conn, cid, "greenhouse", _full("old-1"), T0)
+    partial = FetchResult(jobs=[_job("new-1", source="ashby")], succeeded=True, is_full_sync=False)
+
+    for hours in (6, 12):
+        apply_result(conn, cid, "ashby", partial, T0 + timedelta(hours=hours))
+        apply_result(conn, cid, "ashby", FetchResult.failure("HTTP 503", 503), T0 + timedelta(hours=hours))
+
+    assert _state(conn, cid, "old-1")[:2] == ("open", 0)
+
+
+def test_loader_stores_countries_and_refined_work_mode(conn):
+    _, cid = _setup(conn)
+    job = NormalizedJob(
+        source="greenhouse", external_job_id="geo-1", title="Engineer", apply_url="https://x/geo-1",
+        location_raw="San Francisco, CA; London", raw={"offices": [{"name": "Remote - US"}]},
+    )
+    apply_result(conn, cid, "greenhouse", FetchResult(jobs=[job], succeeded=True, is_full_sync=True), T0)
+
+    row = conn.execute(
+        "SELECT work_mode, countries FROM jobs WHERE company_id = %s AND external_job_id = 'geo-1'", (cid,)
+    ).fetchone()
+    assert row == ("remote", ["US", "GB"])
+
+
 def test_failed_fetch_changes_nothing(conn):
     _, cid = _setup(conn)
     apply_result(conn, cid, "greenhouse", _full("a", "b"), T0)

@@ -6,6 +6,7 @@ Derives from title, location and JD text:
 - visa_sponsorship: yes / no / unknown, only from explicit statements
 - remote_scope: where a remote job may be done from, e.g. 仅限美国 / 全球
 - skills: known technology keywords, in order of first appearance
+- work_mode / countries: see pipelines/geo.py (explicit remote signals, ISO country codes)
 
 Everything is a pure function so it can run inside the loader and in the backfill:
     python -m pipelines.enrich            # rows never enriched
@@ -21,8 +22,11 @@ import re
 import sys
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from typing import Any
 
-ENRICH_VERSION = 1
+from pipelines.geo import extra_locations, parse_countries, refine_work_mode
+
+ENRICH_VERSION = 2
 
 # ---------------------------------------------------------------------------
 # JD text
@@ -248,6 +252,10 @@ class Enrichment:
     visa_sponsorship: str
     remote_scope: str | None
     skills: list[str] = field(default_factory=list)
+    # Collector work mode, upgraded from unknown only on explicit signals.
+    work_mode: str = "unknown"
+    # ISO 3166-1 alpha-2 codes of every place the posting names.
+    countries: list[str] = field(default_factory=list)
 
 
 def enrich(
@@ -256,15 +264,22 @@ def enrich(
     department: str | None = None,
     location: str | None = None,
     work_mode: str = "unknown",
+    source: str | None = None,
+    raw: dict[str, Any] | None = None,
+    country: str | None = None,
 ) -> Enrichment:
     text = html_to_text(description)
+    extras = extra_locations(source, raw) if source else []
+    work_mode = refine_work_mode(work_mode, extras, text)
     return Enrichment(
         description_text=text,
         job_category=classify_category(title, department),
         seniority=classify_seniority(title),
         visa_sponsorship=classify_visa(text),
-        remote_scope=classify_remote_scope(work_mode, location, text),
+        remote_scope=classify_remote_scope(work_mode, " ; ".join(p for p in (location, *extras) if p) or None, text),
         skills=extract_skills(title, text),
+        work_mode=work_mode,
+        countries=parse_countries(location, *extras, country_hint=country),
     )
 
 
@@ -276,7 +291,7 @@ def backfill(conn, only_missing: bool = True, batch: int = 500, log=print) -> in
     while True:
         rows = conn.execute(
             f"""
-            SELECT job_id, title, description, department, location_raw, work_mode FROM jobs
+            SELECT job_id, title, description, department, location_raw, work_mode, source, raw, country FROM jobs
             {where} {"AND" if where else "WHERE"} (%(last)s::uuid IS NULL OR job_id > %(last)s::uuid)
             ORDER BY job_id LIMIT %(batch)s
             """,
@@ -285,14 +300,17 @@ def backfill(conn, only_missing: bool = True, batch: int = 500, log=print) -> in
         if not rows:
             break
         params = []
-        for job_id, title, description, department, location, work_mode in rows:
-            e = enrich(title, description, department, location, work_mode)
-            params.append((e.description_text, e.job_category, e.seniority, e.visa_sponsorship, e.remote_scope, e.skills, job_id))
+        for job_id, title, description, department, location, work_mode, source, raw, country in rows:
+            e = enrich(title, description, department, location, work_mode, source, raw, country)
+            params.append(
+                (e.description_text, e.job_category, e.seniority, e.visa_sponsorship, e.remote_scope, e.skills,
+                 e.work_mode, e.countries, job_id)
+            )
         with conn.cursor() as cur:
             cur.executemany(
                 """
                 UPDATE jobs SET description_text = %s, job_category = %s, seniority = %s, visa_sponsorship = %s,
-                       remote_scope = %s, skills = %s, enriched_at = now()
+                       remote_scope = %s, skills = %s, work_mode = %s, countries = %s, enriched_at = now()
                 WHERE job_id = %s
                 """,
                 params,

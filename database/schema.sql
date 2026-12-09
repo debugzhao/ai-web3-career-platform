@@ -107,6 +107,18 @@ CREATE TABLE IF NOT EXISTS job_sources (
 
 CREATE INDEX IF NOT EXISTS job_sources_job_idx ON job_sources (job_id);
 
+-- ---------------------------------------------------------------------------
+-- More ATS sources and country filtering. All changes are additive.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE companies DROP CONSTRAINT IF EXISTS companies_ats_check;
+ALTER TABLE companies ADD CONSTRAINT companies_ats_check
+    CHECK (ats IN ('greenhouse', 'lever', 'ashby', 'recruitee', 'workable'));
+
+-- ISO 3166-1 alpha-2 codes of every place a posting names (pipelines/geo.py); empty when unknown.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS countries text[] NOT NULL DEFAULT '{}';
+CREATE INDEX IF NOT EXISTS jobs_countries_idx ON jobs USING gin (countries);
+
 -- Read-only role for the website. The password is set by database/migrate.py.
 DO $$
 BEGIN

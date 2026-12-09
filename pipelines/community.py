@@ -22,11 +22,11 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 
 from collectors.community.hackernews import SOURCE, CommunityPost
+from collectors.core.base import OFFICIAL_SOURCES
 from pipelines.enrich import enrich
 
 UNVERIFIED_TTL = timedelta(days=60)
 TITLE_MATCH_THRESHOLD = 0.6
-OFFICIAL_SOURCES = ("greenhouse", "lever", "ashby")
 
 _COMPANY_SUFFIX = re.compile(r"\b(inc|llc|ltd|corp|corporation|co|gmbh|labs?|technologies|technology|hq|the)\b")
 _STOPWORDS = {"senior", "sr", "staff", "principal", "lead", "junior", "the", "and", "of", "for", "a", "an", "to", "in", "at", "remote", "i", "ii", "iii"}
@@ -104,12 +104,13 @@ INSERT INTO jobs (
     company_id, source, external_job_id, title, location_raw, work_mode, employment_type,
     salary_min, salary_max, currency, salary_period, description, apply_url, published_at, raw,
     first_seen_at, last_seen_at, status, missing_count, updated_at,
-    description_text, job_category, seniority, visa_sponsorship, remote_scope, skills, enriched_at
+    description_text, job_category, seniority, visa_sponsorship, remote_scope, skills, enriched_at, countries
 ) VALUES (
     %(company_id)s, %(source)s, %(external_id)s, %(title)s, %(location_raw)s, %(work_mode)s, %(employment_type)s,
     %(salary_min)s, %(salary_max)s, %(currency)s, %(salary_period)s, %(description)s, %(apply_url)s,
     %(published_at)s, %(raw)s, %(now)s, %(now)s, 'unverified', 0, %(now)s,
-    %(description_text)s, %(job_category)s, %(seniority)s, %(visa_sponsorship)s, %(remote_scope)s, %(skills)s, %(now)s
+    %(description_text)s, %(job_category)s, %(seniority)s, %(visa_sponsorship)s, %(remote_scope)s, %(skills)s, %(now)s,
+    %(countries)s
 )
 ON CONFLICT (source, external_job_id) DO UPDATE SET
     company_id = EXCLUDED.company_id, title = EXCLUDED.title, location_raw = EXCLUDED.location_raw,
@@ -120,7 +121,8 @@ ON CONFLICT (source, external_job_id) DO UPDATE SET
     last_seen_at = EXCLUDED.last_seen_at, status = 'unverified', updated_at = EXCLUDED.updated_at,
     description_text = EXCLUDED.description_text, job_category = EXCLUDED.job_category,
     seniority = EXCLUDED.seniority, visa_sponsorship = EXCLUDED.visa_sponsorship,
-    remote_scope = EXCLUDED.remote_scope, skills = EXCLUDED.skills, enriched_at = EXCLUDED.enriched_at
+    remote_scope = EXCLUDED.remote_scope, skills = EXCLUDED.skills, enriched_at = EXCLUDED.enriched_at,
+    countries = EXCLUDED.countries
 """
 
 
@@ -150,13 +152,13 @@ def load_posts(conn: Connection, posts: list[CommunityPost], now: datetime) -> C
             UPSERT_UNVERIFIED,
             {
                 "company_id": company_id, "source": SOURCE, "external_id": post.external_id, "title": post.title,
-                "location_raw": post.location_raw, "work_mode": post.work_mode, "employment_type": post.employment_type,
+                "location_raw": post.location_raw, "work_mode": e.work_mode, "employment_type": post.employment_type,
                 "salary_min": post.salary_min, "salary_max": post.salary_max, "currency": post.currency,
                 "salary_period": post.salary_period, "description": post.description, "apply_url": post.apply_url,
                 "published_at": post.posted_at, "raw": Jsonb({"post_url": post.post_url, "thread": post.thread_title}),
                 "now": now, "description_text": e.description_text, "job_category": e.job_category,
                 "seniority": e.seniority, "visa_sponsorship": e.visa_sponsorship, "remote_scope": e.remote_scope,
-                "skills": e.skills,
+                "skills": e.skills, "countries": e.countries,
             },
         )
         # The post no longer matches the official job it was linked to: drop that stale link.
