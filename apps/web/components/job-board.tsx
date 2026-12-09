@@ -441,7 +441,7 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
                 return (
                   <li key={v.job_id} className={v.job_id === job.job_id ? "cur" : ""}>
                     {vHref ? (
-                      <a data-testid="variant-link" href={vHref} target="_blank" rel="noopener noreferrer">
+                      <a data-testid="variant-link" href={vHref} target="_blank" rel={outboundRel(v.source)}>
                         {body}
                         <i aria-hidden>↗</i>
                       </a>

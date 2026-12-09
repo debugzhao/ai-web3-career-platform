@@ -13,6 +13,8 @@ export interface JobVariant {
   work_mode: JobListItem["work_mode"];
   remote_scope: string | null;
   apply_url: string;
+  /** Job source, so outbound links follow that source's terms (e.g. Web3.career keeps the referrer). */
+  source: string;
   /** ISO timestamp (the list comes from a JSON aggregate). */
   published_at: string | null;
 }
@@ -230,7 +232,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
              CASE WHEN j.variant_count > 1 THEN (
                SELECT jsonb_agg(jsonb_build_object(
                         'job_id', v.job_id, 'location_raw', v.location_raw, 'city', v.city, 'country', v.country,
-                        'work_mode', v.work_mode, 'remote_scope', v.remote_scope, 'apply_url', v.apply_url,
+                        'work_mode', v.work_mode, 'remote_scope', v.remote_scope, 'apply_url', v.apply_url, 'source', v.source,
                         'published_at', v.published_at)
                       ORDER BY v.published_at DESC NULLS LAST, v.job_id)
                FROM matched v
