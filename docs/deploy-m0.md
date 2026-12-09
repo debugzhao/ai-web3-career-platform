@@ -51,6 +51,22 @@ gh workflow run sync.yml && gh run watch "$(gh run list --workflow=sync.yml -L1 
 uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md --web-url "$WEB_URL" --known-issues docs/reports/m0-known-issues.md
 ```
 
+## 定时同步失败排查
+
+1. 打开失败的运行：`gh run list --workflow=sync.yml -L5`，再 `gh run view <id> --log | grep -E "FAIL|companies:"`，看是哪几家企业失败、失败原因是什么。
+2. 按原因处理：
+
+| 日志里的原因 | 含义 | 处理 |
+|---|---|---|
+| `HTTP 404` | 企业换了 ATS 或改了看板标识 | 在 `configs/companies.yaml` 中修正 `ats_slug`，或设为 `enabled: false` 并写明 `note` |
+| `HTTP 403` | 来源限制访问 | 不要绕过；把该企业设为 `enabled: false`，记录原因，等 MVP 的授权评估 |
+| `HTTP 429 ... gave up` | 被限流且重试后仍失败 | 偶发可忽略，下一轮会自动重试；连续出现时降低频率 |
+| `Timeout` / `ConnectError` | 来源或网络暂时不可用 | 偶发可忽略；同一来源大面积超时时查看对方状态页 |
+| `load failed` | 写库失败 | 查看 Neon 控制台是否超出免费额度或处于维护中 |
+
+3. 成功率低于 90% 时整次运行会标红，但成功的企业已经正常入库，失败企业的岗位状态不会被改动，不需要回滚数据。
+4. 处理完后手动触发一次：`gh workflow run sync.yml`，并确认 `/api/health` 的 `last_success_age_hours` 回到 6 以内。
+
 ## 回滚
 
 | 场景 | 操作 | 操作者 |
