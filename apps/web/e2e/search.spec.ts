@@ -1,0 +1,336 @@
+import { expect, test, type Page } from "@playwright/test";
+import postgres from "postgres";
+
+// End-to-end checks for the job search page (M0-WEB-01 acceptance criteria 2-9).
+// Assertions are data-agnostic: they hold on database/seed_dev.sql and on real crawled data.
+// Run against a live site: WEB_URL=http://localhost:3000 pnpm --dir apps/web exec playwright test
+
+const WEB_URL = process.env.WEB_URL ?? "http://localhost:3000";
+const WEB_ORIGIN = new URL(WEB_URL).origin;
+const IS_LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(WEB_URL).hostname);
+// DB access is only used to pick closed jobs to look for; falls back to the local default when testing locally.
+const DB_URL =
+  process.env.DATABASE_URL_READONLY ??
+  (IS_LOCAL ? "postgresql://career_readonly:career_readonly@localhost:5432/career" : undefined);
+
+const PAGE_SIZE = 20;
+
+interface Item {
+  id: string;
+  industry: string;
+  workMode: string;
+  title: string;
+  company: string;
+  href: string | null;
+}
+
+async function readItems(page: Page): Promise<Item[]> {
+  return page.getByTestId("job-item").evaluateAll((els) =>
+    els.map((el) => ({
+      id: el.getAttribute("data-job-id") ?? "",
+      industry: el.getAttribute("data-industry") ?? "",
+      workMode: el.getAttribute("data-work-mode") ?? "",
+      title: el.querySelector('[data-testid="job-title"]')?.textContent ?? "",
+      company: el.querySelector('[data-testid="job-company"]')?.textContent ?? "",
+      href: el.querySelector('a[data-testid="apply-link"]')?.getAttribute("href") ?? null,
+    })),
+  );
+}
+
+/** Load a URL and assert the page rendered results or the empty state, never an error. */
+async function open(page: Page, path: string): Promise<Item[]> {
+  const response = await page.goto(path);
+  expect(response?.status(), `status for ${path}`).toBe(200);
+  await expect(page.getByTestId("db-error")).toHaveCount(0);
+  await expect(page.getByTestId("job-list").or(page.getByTestId("empty-state"))).toBeVisible();
+  return readItems(page);
+}
+
+async function totalOnPage(page: Page): Promise<number> {
+  const count = page.getByTestId("result-count");
+  if ((await count.count()) === 0) return 0;
+  return Number(await count.getAttribute("data-total"));
+}
+
+function qs(params: Record<string, string>): string {
+  return `/?${new URLSearchParams(params).toString()}`;
+}
+
+test.describe("job search page", () => {
+  test("home lists open jobs, newest first, at most 20 per page", async ({ page }) => {
+    const items = await open(page, "/");
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.length).toBeLessThanOrEqual(PAGE_SIZE);
+    // Published dates are YYYY-MM-DD or "—" (unknown); dashes may only appear after all dated rows.
+    const published = await page.getByTestId("job-published").allTextContents();
+    for (const p of published) expect(p).toMatch(/^(\d{4}-\d{2}-\d{2}|—)$/);
+    const dated = published.filter((p) => p !== "—");
+    expect([...dated].sort().reverse()).toEqual(dated);
+    const firstDash = published.indexOf("—");
+    if (firstDash >= 0) expect(published.slice(firstDash).every((p) => p === "—")).toBe(true);
+    // Every item shows source and last sync time.
+    await expect(page.getByTestId("job-source")).toHaveCount(items.length);
+    await expect(page.getByTestId("job-last-seen")).toHaveCount(items.length);
+  });
+
+  test("keyword search matches title or company name, case-insensitively", async ({ page }) => {
+    for (const q of ["engineer", "ENGINEER"]) {
+      const items = await open(page, qs({ q }));
+      expect(items.length, `results for ${q}`).toBeGreaterThan(0);
+      for (const item of items) {
+        const haystack = `${item.title} ${item.company}`.toLowerCase();
+        expect(haystack, `item ${item.id}`).toContain("engineer");
+      }
+    }
+  });
+
+  test("search form submits keyword into the URL", async ({ page }) => {
+    await open(page, "/");
+    await page.getByRole("searchbox").fill("engineer");
+    await page.getByRole("button", { name: "搜索" }).click();
+    await expect(page).toHaveURL(/[?&]q=engineer(&|$)/);
+    const items = await readItems(page);
+    expect(items.length).toBeGreaterThan(0);
+  });
+
+  test("Web3 filter returns only Web3 companies", async ({ page }) => {
+    const items = await open(page, qs({ industry: "Web3" }));
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.industry, `item ${item.id}`).toBe("Web3");
+
+    // Same via the form control.
+    await open(page, "/");
+    await page.getByLabel("行业").selectOption("Web3");
+    await page.getByRole("button", { name: "搜索" }).click();
+    await expect(page).toHaveURL(/industry=Web3/);
+    for (const item of await readItems(page)) expect(item.industry).toBe("Web3");
+  });
+
+  test("AI filter returns only AI companies", async ({ page }) => {
+    const items = await open(page, qs({ industry: "AI" }));
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.industry, `item ${item.id}`).toBe("AI");
+  });
+
+  test("remote-only filter returns only work_mode=remote", async ({ page }) => {
+    const items = await open(page, qs({ remote: "1" }));
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.workMode, `item ${item.id}`).toBe("remote");
+
+    await open(page, "/");
+    await page.getByLabel("仅远程").check();
+    await page.getByRole("button", { name: "搜索" }).click();
+    await expect(page).toHaveURL(/remote=1/);
+    for (const item of await readItems(page)) expect(item.workMode).toBe("remote");
+  });
+
+  test("closed jobs never appear in results", async ({ page }) => {
+    test.skip(!DB_URL, "DATABASE_URL_READONLY is not set; cannot look up closed jobs");
+    const sql = postgres(DB_URL!, { max: 1, connect_timeout: 5 });
+    try {
+      const [{ open_total }] = await sql<{ open_total: number }[]>`
+        SELECT count(*)::int AS open_total FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.status = 'open'`;
+      // Closed jobs whose title matches the fewest open jobs, so all result pages can be walked.
+      const closed = await sql<{ title: string; apply_url: string; open_matches: number }[]>`
+        WITH recent_closed AS (
+          SELECT title, apply_url FROM jobs WHERE status = 'closed' ORDER BY last_seen_at DESC LIMIT 200
+        )
+        SELECT rc.title, rc.apply_url,
+               (SELECT count(*)::int FROM jobs o JOIN companies oc ON oc.id = o.company_id
+                 WHERE o.status = 'open'
+                   AND (strpos(lower(o.title), lower(rc.title)) > 0
+                        OR strpos(lower(oc.name), lower(rc.title)) > 0)) AS open_matches
+        FROM recent_closed rc
+        ORDER BY open_matches, rc.title
+        LIMIT 3`;
+
+      // The unfiltered total equals the number of open jobs.
+      await open(page, "/");
+      expect(await totalOnPage(page)).toBe(open_total);
+
+      test.skip(closed.length === 0, "no closed jobs in the database yet");
+      for (const job of closed) {
+        const closedHref = new URL(job.apply_url).toString();
+        const seen: string[] = [];
+        const maxPages = Math.min(Math.ceil(job.open_matches / PAGE_SIZE) + 1, 25);
+        for (let p = 1; p <= maxPages; p++) {
+          const items = await open(page, qs({ q: job.title, page: String(p) }));
+          if (items.length === 0) break;
+          seen.push(...items.map((i) => i.href ?? ""));
+        }
+        expect(seen, `closed job "${job.title}" must not be listed`).not.toContain(closedHref);
+      }
+    } finally {
+      await sql.end({ timeout: 5 });
+    }
+  });
+
+  test("odd and invalid input returns 200 without server errors", async ({ page, request }) => {
+    const weird = ["'%;--", "a".repeat(500), "x".repeat(2000), "%", "_", "\\", "\"; DROP TABLE jobs; --", "<script>alert(1)</script>", "工程师"];
+    for (const q of weird) {
+      const items = await open(page, qs({ q }));
+      // Wildcards are matched literally, so every hit must contain the raw keyword.
+      const needle = q.slice(0, 500).toLowerCase();
+      for (const item of items) expect(`${item.title} ${item.company}`.toLowerCase()).toContain(needle);
+      // User input is echoed back escaped, never executed.
+      await expect(page.getByRole("searchbox")).toHaveValue(q.slice(0, 500));
+    }
+
+    const invalid = [
+      "/?industry=foo",
+      "/?industry=",
+      "/?remote=maybe",
+      "/?page=-1",
+      "/?page=abc",
+      "/?page=0",
+      "/?page=99999999999999999999",
+      "/?page=1.5",
+      "/?q=a&q=b&industry=AI&industry=Web3",
+      `/?location=${encodeURIComponent("'%;--")}`,
+      "/?q=%00",
+      "/?q=%E0%A4%A",
+    ];
+    for (const path of invalid) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+      const html = await res.text();
+      expect(html, path).not.toContain('data-testid="db-error"');
+    }
+    // An unknown industry is ignored: same results as no filter.
+    const all = await open(page, "/");
+    const ignored = await open(page, "/?industry=foo&remote=maybe&page=abc");
+    expect(ignored.map((i) => i.id)).toEqual(all.map((i) => i.id));
+  });
+
+  test("page 2 does not overlap page 1", async ({ page }) => {
+    const first = await open(page, "/");
+    const total = await totalOnPage(page);
+    test.skip(total <= PAGE_SIZE, "need more than 20 open jobs to paginate");
+    expect(first).toHaveLength(PAGE_SIZE);
+
+    await page.getByTestId("next-page").click();
+    await expect(page).toHaveURL(/[?&]page=2(&|$)/);
+    const second = await readItems(page);
+    expect(second.length).toBeGreaterThan(0);
+    const firstIds = new Set(first.map((i) => i.id));
+    for (const item of second) expect(firstIds.has(item.id), `item ${item.id} on both pages`).toBe(false);
+
+    // Filters are kept while paginating.
+    const filtered = await open(page, qs({ q: "e", page: "2" }));
+    if (filtered.length > 0) {
+      await expect(page.getByRole("searchbox")).toHaveValue("e");
+      await expect(page.getByTestId("prev-page")).toHaveAttribute("href", /q=e/);
+    }
+  });
+
+  test("filters in the URL survive a reload", async ({ page }) => {
+    const path = qs({ q: "engineer", industry: "AI", remote: "1", location: "remote" });
+    const before = await open(page, path);
+    const checkForm = async () => {
+      await expect(page.getByRole("searchbox")).toHaveValue("engineer");
+      await expect(page.getByLabel("行业")).toHaveValue("AI");
+      await expect(page.getByLabel("仅远程")).toBeChecked();
+      await expect(page.getByLabel("地点")).toHaveValue("remote");
+    };
+    await checkForm();
+    await page.reload();
+    await checkForm();
+    const after = await readItems(page);
+    expect(after.map((i) => i.id)).toEqual(before.map((i) => i.id));
+    for (const item of after) {
+      expect(item.industry).toBe("AI");
+      expect(item.workMode).toBe("remote");
+    }
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`no page-level horizontal scroll at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      for (const path of ["/", qs({ q: "engineer", page: "2" }), qs({ q: "a".repeat(500) }), qs({ remote: "1" })]) {
+        await open(page, path);
+        const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }));
+        expect(scrollWidth, `${path} at ${viewport.width}px`).toBeLessThanOrEqual(clientWidth);
+      }
+    });
+  }
+
+  test("apply links open the official page in a new tab with noopener", async ({ page, context }) => {
+    const items = await open(page, "/");
+    expect(items.length).toBeGreaterThan(0);
+    const links = page.getByTestId("apply-link");
+    const n = await links.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const link = links.nth(i);
+      await expect(link).toHaveAttribute("target", "_blank");
+      const rel = (await link.getAttribute("rel")) ?? "";
+      expect(rel.split(/\s+/)).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
+      expect(await link.getAttribute("href")).toMatch(/^https?:\/\//);
+    }
+
+    // Stub every off-site request so the test never depends on third-party pages.
+    await context.route(
+      (url) => url.origin !== WEB_ORIGIN,
+      (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>official</title>stub" }),
+    );
+    const href = await links.first().getAttribute("href");
+    const [popup] = await Promise.all([context.waitForEvent("page"), links.first().click()]);
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe(href);
+    expect(await popup.evaluate(() => window.opener)).toBeNull();
+  });
+
+  test("main flow: search, filter, paginate, open apply page", async ({ page, context }) => {
+    await open(page, "/");
+    // Search.
+    await page.getByRole("searchbox").fill("engineer");
+    await page.getByRole("button", { name: "搜索" }).click();
+    await expect(page).toHaveURL(/q=engineer/);
+    expect((await readItems(page)).length).toBeGreaterThan(0);
+
+    // Filter.
+    await page.getByLabel("行业").selectOption("Web3");
+    await page.getByRole("button", { name: "搜索" }).click();
+    await expect(page).toHaveURL(/industry=Web3/);
+    let items = await readItems(page);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.industry).toBe("Web3");
+      expect(`${item.title} ${item.company}`.toLowerCase()).toContain("engineer");
+    }
+
+    // Paginate (when there is more than one page).
+    const next = page.getByTestId("next-page");
+    if ((await next.count()) > 0) {
+      const firstIds = new Set(items.map((i) => i.id));
+      await next.click();
+      await expect(page).toHaveURL(/page=2/);
+      await expect(page).toHaveURL(/industry=Web3/);
+      items = await readItems(page);
+      expect(items.length).toBeGreaterThan(0);
+      for (const item of items) {
+        expect(firstIds.has(item.id)).toBe(false);
+        expect(item.industry).toBe("Web3");
+      }
+    }
+
+    // Open the apply page in a new tab.
+    await context.route(
+      (url) => url.origin !== WEB_ORIGIN,
+      (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>official</title>stub" }),
+    );
+    const link = page.getByTestId("apply-link").first();
+    const href = await link.getAttribute("href");
+    const [popup] = await Promise.all([context.waitForEvent("page"), link.click()]);
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe(href);
+    // The listing page stays where it was.
+    await expect(page).toHaveURL(/industry=Web3/);
+  });
+});
