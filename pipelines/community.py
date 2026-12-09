@@ -114,22 +114,70 @@ def _ensure_company(
     return row[0]
 
 
-def _best_official_match(
-    conn: Connection, company_id: Any, title: str, channel: Channel, external_id: str, claimed: set[Any]
-) -> Any | None:
-    """The open official job this post duplicates, matched one-to-one; None when unsure."""
+# Words that set the level of a role. Two titles with different level words are different jobs,
+# however similar the rest is ("Senior Full Stack Engineer" vs "Full Stack Engineer").
+_LEVEL_WORDS = {
+    "intern", "junior", "associate", "senior", "staff", "principal", "lead", "head", "director", "vp", "chief",
+    "i", "ii", "iii", "iv", "l1", "l2", "l3", "l4", "l5", "l6",
+}
+
+
+def titles_match(a: str, b: str) -> tuple[bool, float]:
+    """(same role?, similarity). Same role needs equal level words and similarity ≥ the threshold."""
+    ta, tb = title_tokens(a), title_tokens(b)
+    if (ta & _LEVEL_WORDS) != (tb & _LEVEL_WORDS):
+        return False, 0.0
+    score = title_similarity(a, b)
+    return score >= TITLE_MATCH_THRESHOLD, score
+
+
+def _assign_matches(conn: Connection, items: list[tuple[CommunityPost, Any]], channel: Channel) -> dict[str, Any]:
+    """post external_id -> official job_id for the whole batch.
+
+    Every candidate pair is scored first and pairs are taken best-first (identical titles,
+    then higher similarity), one post per official job, so the result does not depend on the
+    order posts arrive in and a re-run reproduces it. Only posts with an identical title may
+    share an official job (city reposts). Links held by posts outside this batch stay in place.
+    """
+    batch_ids = [post.external_id for post, _ in items]
+    company_ids = list({cid for _, cid in items})
+    if not company_ids:
+        return {}
     rows = conn.execute(
         """
-        SELECT j.job_id, j.title FROM jobs j
-        WHERE j.company_id = %s AND j.status = 'open' AND j.source = ANY(%s)
+        SELECT j.company_id, j.job_id, j.title FROM jobs j
+        WHERE j.company_id = ANY(%s) AND j.status = 'open' AND j.source = ANY(%s)
           AND NOT EXISTS (SELECT 1 FROM job_sources s
-                          WHERE s.job_id = j.job_id AND s.source = %s AND s.external_id <> %s)
+                          WHERE s.job_id = j.job_id AND s.source = %s AND NOT (s.external_id = ANY(%s)))
         """,
-        (company_id, list(OFFICIAL_SOURCES), channel.source, external_id),
+        (company_ids, list(OFFICIAL_SOURCES), channel.source, batch_ids),
     ).fetchall()
-    scored = [(title_similarity(title, t), job_id) for job_id, t in rows if job_id not in claimed]
-    score, best = max(scored, key=lambda x: x[0], default=(0.0, None))
-    return best if score >= TITLE_MATCH_THRESHOLD else None
+    by_company: dict[Any, list[tuple[Any, str]]] = {}
+    for cid, job_id, title in rows:
+        by_company.setdefault(cid, []).append((job_id, title))
+
+    pairs: list[tuple[bool, float, str, str, Any]] = []
+    for post, cid in items:
+        for job_id, official_title in by_company.get(cid, []):
+            ok, score = titles_match(post.title, official_title)
+            if ok:
+                exact = title_tokens(post.title) == title_tokens(official_title)
+                # Ties broken by ids so the assignment is deterministic.
+                pairs.append((exact, score, post.external_id, str(job_id), job_id))
+    pairs.sort(key=lambda p: (not p[0], -p[1], p[2], p[3]))
+    assigned: dict[str, Any] = {}
+    taken: set[str] = set()
+    for _exact, _score, ext_id, job_key, job_id in pairs:
+        if ext_id in assigned or job_key in taken:
+            continue
+        assigned[ext_id] = job_id
+        taken.add(job_key)
+    # Platforms repost one job per city ("Executive Assistant" ×6 for one opening). Extra posts whose
+    # title is identical to an official job are the same job, so they join it; near matches never do.
+    for exact, _score, ext_id, _job_key, job_id in pairs:
+        if exact and ext_id not in assigned:
+            assigned[ext_id] = job_id
+    return assigned
 
 
 UPSERT_UNVERIFIED = """
@@ -164,12 +212,16 @@ def load_posts(
 ) -> CommunityStats:
     stats = CommunityStats()
     index = _company_index(conn)
-    claimed: set[Any] = set()  # official jobs already matched in this batch (one post per job)
-    for post in {p.external_id: p for p in posts}.values():
-        company_id = _ensure_company(conn, post, index, stats, channel)
-        official = _best_official_match(conn, company_id, post.title, channel, post.external_id, claimed)
+    items = [(post, _ensure_company(conn, post, index, stats, channel)) for post in {p.external_id: p for p in posts}.values()]
+    matches = _assign_matches(conn, items, channel)
+    for post, company_id in items:
+        official = matches.get(post.external_id)
         if official is not None:
-            claimed.add(official)
+            # Move the link first so a post that switches to another official job never collides.
+            conn.execute(
+                "DELETE FROM job_sources WHERE source = %s AND external_id = %s AND job_id <> %s",
+                (channel.source, post.external_id, official),
+            )
             conn.execute(
                 """
                 INSERT INTO job_sources (job_id, kind, source, external_id, label, url, first_seen_at, last_seen_at)

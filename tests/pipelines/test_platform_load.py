@@ -107,8 +107,8 @@ def test_different_roles_are_never_merged(conn):
     assert (stats.linked, stats.unverified) == (0, len(posts))
 
 
-def test_one_post_per_official_job(conn):
-    """Several posts with the same title only claim one official job; the rest stay visible."""
+def test_identical_city_reposts_join_one_official_job(conn):
+    """Platforms repost one opening per city; identical titles are the same job and all merge."""
     company = CompanyEntry(slug=f"xi-{conn.tag}", name=f"Xi {conn.tag}", industry="Web3",
                            ats="ashby", ats_slug=f"xi-{conn.tag}")
     cid = upsert_companies(conn, [company])[company.slug]
@@ -116,7 +116,69 @@ def test_one_post_per_official_job(conn):
                                                  succeeded=True, is_full_sync=True), T0)
     posts = [_post(conn, f"q{i}", company.name, "Staff Backend Engineer") for i in range(3)]
     stats = load_posts(conn, posts, T0, WEB3_CAREER)
-    assert (stats.linked, stats.unverified) == (1, 2)
-    # Re-running keeps the same single link instead of moving it between posts.
+    assert (stats.linked, stats.unverified) == (3, 0)
     again = load_posts(conn, posts, T0, WEB3_CAREER)
-    assert (again.linked, again.unverified) == (1, 2)
+    assert (again.linked, again.unverified) == (3, 0)
+
+
+def test_near_matches_never_share_an_official_job(conn):
+    """Only identical titles may share; a second, merely similar post stays visible on its own."""
+    company = CompanyEntry(slug=f"rho-{conn.tag}", name=f"Rho {conn.tag}", industry="Web3",
+                           ats="ashby", ats_slug=f"rho-{conn.tag}")
+    cid = upsert_companies(conn, [company])[company.slug]
+    apply_result(conn, cid, "ashby", FetchResult(
+        jobs=[_official(conn, cid, "o", "Smart Contract Engineer, Lending Protocol Team")],
+        succeeded=True, is_full_sync=True), T0)
+    posts = [_post(conn, "a", company.name, "Smart Contract Engineer, Lending Protocol Team"),
+             _post(conn, "b", company.name, "Smart Contract Engineer - Lending Protocol Team (Remote)"),
+             _post(conn, "c", company.name, "Smart Contract Engineer, Lending Protocol")]
+    stats = load_posts(conn, posts, T0, WEB3_CAREER)
+    assert (stats.linked, stats.unverified) == (2, 1)  # a and b are identical once punctuation/remote is ignored
+
+
+def test_identical_title_wins_regardless_of_order_and_rerun_is_stable(conn):
+    """Review case (Kraken, 2026-12-09): a near match listed first must not take the official job."""
+    company = CompanyEntry(slug=f"om-{conn.tag}", name=f"Omicron {conn.tag}", industry="Web3",
+                           ats="ashby", ats_slug=f"om-{conn.tag}")
+    cid = upsert_companies(conn, [company])[company.slug]
+    official = _official(conn, cid, "o", "Full Stack Engineer - Growth & Experimentation")
+    apply_result(conn, cid, "ashby", FetchResult(jobs=[official], succeeded=True, is_full_sync=True), T0)
+    near = _post(conn, "near", company.name, "Senior Full Stack Engineer, Growth & Experimentation")
+    exact = _post(conn, "exact", company.name, "Full Stack Engineer - Growth & Experimentation")
+
+    for batch in ([near, exact], [exact, near], [near, exact]):
+        stats = load_posts(conn, batch, T0, WEB3_CAREER)
+        assert (stats.linked, stats.unverified) == (1, 1)
+        linked = conn.execute("SELECT external_id FROM job_sources WHERE source = 'web3career' AND job_id = "
+                              "(SELECT job_id FROM jobs WHERE external_job_id = %s)", (official.external_job_id,)
+                              ).fetchall()
+        assert linked == [(exact.external_id,)]
+        assert conn.execute("SELECT status FROM jobs WHERE source = 'web3career' AND external_job_id = %s",
+                            (near.external_id,)).fetchone()[0] == "unverified"
+
+
+def test_stale_link_from_an_earlier_run_is_replaced_by_a_better_post(conn):
+    """A link left by the old greedy rule is corrected on the next run, not kept forever."""
+    company = CompanyEntry(slug=f"pi-{conn.tag}", name=f"Pi {conn.tag}", industry="Web3",
+                           ats="ashby", ats_slug=f"pi-{conn.tag}")
+    cid = upsert_companies(conn, [company])[company.slug]
+    official = _official(conn, cid, "o", "Protocol Engineer")
+    apply_result(conn, cid, "ashby", FetchResult(jobs=[official], succeeded=True, is_full_sync=True), T0)
+    job_id = conn.execute("SELECT job_id FROM jobs WHERE external_job_id = %s", (official.external_job_id,)).fetchone()[0]
+    old = _post(conn, "old", company.name, "Protocol Engineer, Rollups")
+    conn.execute("INSERT INTO job_sources (job_id, kind, source, external_id, label, url, first_seen_at, last_seen_at) "
+                 "VALUES (%s, 'platform', 'web3career', %s, 'Web3.career', 'https://web3.career/r/old', %s, %s)",
+                 (job_id, old.external_id, T0, T0))
+    exact = _post(conn, "exact", company.name, "Protocol Engineer")
+    stats = load_posts(conn, [old, exact], T0, WEB3_CAREER)
+    assert (stats.linked, stats.unverified) == (1, 1)
+    assert conn.execute("SELECT external_id FROM job_sources WHERE source = 'web3career' AND job_id = %s",
+                        (job_id,)).fetchall() == [(exact.external_id,)]
+
+
+def test_level_words_must_agree():
+    from pipelines.community import titles_match
+    assert titles_match("Senior Full Stack Engineer, Growth & Experimentation",
+                        "Full Stack Engineer - Growth & Experimentation")[0] is False
+    assert titles_match("Sr. Data Engineer (Remote)", "Senior Data Engineer")[0] is True
+    assert titles_match("Engineer II", "Engineer III")[0] is False
