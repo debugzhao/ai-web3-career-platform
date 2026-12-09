@@ -58,7 +58,7 @@ SUB_INDUSTRIES = {
 }
 ATS_TYPES = ("greenhouse", "lever", "ashby", "recruitee", "workable", "personio", "teamtailor", "bamboohr", "workday")
 REQUIRED_FIELDS = ("slug", "name", "industry", "sub_industry", "website", "ats", "ats_slug", "enabled")
-OPTIONAL_FIELDS = ("note",)
+OPTIONAL_FIELDS = ("note", "team_size", "stage", "discovered_via")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ATS_SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 # Workday boards are addressed as tenant/wdN/site.

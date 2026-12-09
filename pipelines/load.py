@@ -36,6 +36,9 @@ class CompanyEntry:
     sub_industry: str | None = None
     website: str | None = None
     enabled: bool = True
+    team_size: int | None = None        # headcount from a startup directory, when known
+    stage: str | None = None            # e.g. "YC W24 · Early"
+    discovered_via: str | None = None   # 'yc', 'defillama', 'hackernews'; None for the curated list
 
 
 @dataclass
@@ -53,15 +56,21 @@ def upsert_companies(conn: Connection, companies: list[CompanyEntry]) -> dict[st
     for c in companies:
         row = conn.execute(
             """
-            INSERT INTO companies (slug, name, industry, sub_industry, website, ats, ats_slug, enabled)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO companies (slug, name, industry, sub_industry, website, ats, ats_slug, enabled,
+                                   team_size, stage, discovered_via)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (slug) DO UPDATE SET
                 name = EXCLUDED.name, industry = EXCLUDED.industry, sub_industry = EXCLUDED.sub_industry,
                 website = EXCLUDED.website, ats = EXCLUDED.ats, ats_slug = EXCLUDED.ats_slug,
-                enabled = EXCLUDED.enabled, updated_at = now()
+                enabled = EXCLUDED.enabled,
+                team_size = COALESCE(EXCLUDED.team_size, companies.team_size),
+                stage = COALESCE(EXCLUDED.stage, companies.stage),
+                discovered_via = COALESCE(EXCLUDED.discovered_via, companies.discovered_via),
+                updated_at = now()
             RETURNING id
             """,
-            (c.slug, c.name, c.industry, c.sub_industry, c.website, c.ats, c.ats_slug, c.enabled),
+            (c.slug, c.name, c.industry, c.sub_industry, c.website, c.ats, c.ats_slug, c.enabled,
+             c.team_size, c.stage, c.discovered_via),
         ).fetchone()
         ids[c.slug] = row[0]
     return ids

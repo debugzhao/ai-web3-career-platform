@@ -21,3 +21,6 @@ apps/web/playwright-report/
 # local tooling
 .claude/worktrees/
 .claude/settings.local.json
+
+# discovery probe cache
+.cache/

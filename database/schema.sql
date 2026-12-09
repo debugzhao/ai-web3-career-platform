@@ -119,6 +119,16 @@ ALTER TABLE companies ADD CONSTRAINT companies_ats_check
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS countries text[] NOT NULL DEFAULT '{}';
 CREATE INDEX IF NOT EXISTS jobs_countries_idx ON jobs USING gin (countries);
 
+-- ---------------------------------------------------------------------------
+-- Startup discovery (workers/discover.py) and platform sources. All changes are additive.
+-- ---------------------------------------------------------------------------
+
+-- Headcount and stage from startup directories; how the company was found. NULL for the curated list.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS team_size integer;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS stage text;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS discovered_via text;
+CREATE INDEX IF NOT EXISTS companies_team_size_idx ON companies (team_size);
+
 -- Read-only role for the website. The password is set by database/migrate.py.
 DO $$
 BEGIN

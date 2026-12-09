@@ -34,6 +34,7 @@ from collectors.core.http_client import HttpClient
 from pipelines.load import CompanyEntry, LoadStats, apply_result, finish_run, start_run, upsert_companies
 
 DEFAULT_CONFIG = Path("configs/companies.yaml")
+DISCOVERED_CONFIG = Path("configs/discovered/startups.yaml")
 MIN_SUCCESS_RATE = 0.9
 COLLECTORS: dict[str, type[BaseCollector]] = {
     "greenhouse": GreenhouseCollector,
@@ -76,6 +77,9 @@ def load_companies(path: Path) -> list[CompanyEntry]:
                 sub_industry=item.get("sub_industry"),
                 website=item.get("website"),
                 enabled=bool(item.get("enabled", True)),
+                team_size=item.get("team_size"),
+                stage=item.get("stage"),
+                discovered_via=item.get("discovered_via"),
             )
         )
     return companies
@@ -132,12 +136,30 @@ async def sync_companies(
     return summary
 
 
+def load_all(paths: list[Path]) -> list[CompanyEntry]:
+    """Companies from several config files; the first file wins on a duplicate slug or board."""
+    out: list[CompanyEntry] = []
+    slugs: set[str] = set()
+    boards: set[tuple[str, str]] = set()
+    for path in paths:
+        for c in load_companies(path):
+            board = (c.ats, c.ats_slug.lower())
+            if c.slug in slugs or board in boards:
+                print(f"skip {c.slug} from {path}: duplicate slug or board {board}", file=sys.stderr)
+                continue
+            slugs.add(c.slug)
+            boards.add(board)
+            out.append(c)
+    return out
+
+
 async def _run(args: argparse.Namespace) -> int:
-    companies = load_companies(Path(args.config))
+    paths = [Path(p) for p in (args.config or [str(DEFAULT_CONFIG), *([str(DISCOVERED_CONFIG)] if DISCOVERED_CONFIG.exists() else [])])]
+    companies = load_all(paths)
     if args.company:
         companies = [c for c in companies if c.slug == args.company]
         if not companies:
-            print(f"company {args.company!r} not found in {args.config}", file=sys.stderr)
+            print(f"company {args.company!r} not found in {', '.join(map(str, paths))}", file=sys.stderr)
             return 2
     url = os.environ.get("DATABASE_URL")
     if not url:
@@ -167,7 +189,10 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all", action="store_true", help="sync every enabled company")
     group.add_argument("--company", help="sync a single company by slug")
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument(
+        "--config", action="append",
+        help=f"company list; repeatable (default: {DEFAULT_CONFIG} plus {DISCOVERED_CONFIG} when present)",
+    )
     return asyncio.run(_run(parser.parse_args(argv)))
 
 
