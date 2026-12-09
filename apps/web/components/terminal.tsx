@@ -12,7 +12,7 @@ import {
   type SearchFilters,
   type WorkMode,
 } from "@/lib/search-params";
-import { CATEGORIES, CATEGORY_KEYS, SENIORITIES, SENIORITY_KEYS, STATUS_LABELS, sourceLabel } from "@/lib/taxonomy";
+import { CATEGORIES, CATEGORY_KEYS, COUNTRIES, SENIORITIES, SENIORITY_KEYS, STATUS_LABELS, sourceLabel } from "@/lib/taxonomy";
 
 const MAX_PAY = 600000;
 const MODE_LABELS: Record<WorkMode, string> = { remote: "远程", hybrid: "混合", onsite: "现场" };
@@ -179,6 +179,9 @@ export function Rail({ filters, o }: { filters: SearchFilters; o: Overview | nul
       </a>
     );
   };
+  // Top countries by job count, plus any selected country that is not in the top list.
+  const countryCounts = new Map((o?.countries ?? []).map((c) => [c.code, c.count]));
+  const countryCodes = [...countryCounts.keys(), ...filters.countries.filter((c) => !countryCounts.has(c))];
   return (
     <aside className="rail" aria-label="筛选">
       <div className="rg">
@@ -295,6 +298,28 @@ export function Rail({ filters, o }: { filters: SearchFilters; o: Overview | nul
           ))}
         </div>
       </div>
+      {countryCodes.length > 0 && (
+        <div className="rg">
+          <h4>
+            国家 / 地区
+            {filters.countries.length > 0 && <a href={buildHref(filters, { countries: [] })}>清除</a>}
+          </h4>
+          <div className="pills">
+            {countryCodes.map((code) => (
+              <a
+                key={code}
+                data-testid={`country-${code}`}
+                className={`pill ${filters.countries.includes(code) ? "on" : ""}`}
+                href={buildHref(filters, { countries: toggled(filters.countries, code) })}
+                aria-pressed={filters.countries.includes(code)}
+              >
+                {COUNTRIES[code] ?? code}
+                {countryCounts.has(code) && <small>{kCount(countryCounts.get(code) ?? 0)}</small>}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="rg">
         <h4>
           地点
@@ -323,6 +348,7 @@ export function ResultBar({ filters, total }: { filters: SearchFilters; total: n
   for (const m of filters.modes) chips.push({ label: MODE_LABELS[m], href: buildHref(filters, { modes: toggled(filters.modes, m) }) });
   for (const k of filters.categories) chips.push({ label: CATEGORIES[k], href: buildHref(filters, { categories: toggled(filters.categories, k) }) });
   for (const k of filters.seniorities) chips.push({ label: SENIORITIES[k], href: buildHref(filters, { seniorities: toggled(filters.seniorities, k) }) });
+  for (const c of filters.countries) chips.push({ label: COUNTRIES[c] ?? c, href: buildHref(filters, { countries: toggled(filters.countries, c) }) });
   if (filters.location) chips.push({ label: `地点：${filters.location}`, href: buildHref(filters, { location: "" }) });
   if (filters.visaOnly) chips.push({ label: "支持签证", href: buildHref(filters, { visaOnly: false }) });
   if (filters.salaryOnly) chips.push({ label: "公开薪资", href: buildHref(filters, { salaryOnly: false }) });

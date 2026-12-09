@@ -1,7 +1,7 @@
 // Parse and normalise the home page query string. Pure functions, safe to import anywhere.
 // Invalid values are ignored (fall back to defaults) instead of raising errors.
 
-import { CATEGORY_KEYS, SENIORITY_KEYS, type CategoryKey, type SeniorityKey } from "./taxonomy";
+import { CATEGORY_KEYS, COUNTRY_CODES, SENIORITY_KEYS, type CategoryKey, type SeniorityKey } from "./taxonomy";
 
 export const PAGE_SIZE = 20;
 export const MAX_KEYWORD_LENGTH = 500;
@@ -31,6 +31,8 @@ export interface SearchFilters {
   categories: CategoryKey[];
   seniorities: SeniorityKey[];
   location: string;
+  /** ISO alpha-2 codes, upper case; a job matches when it names any of them. Empty = anywhere. */
+  countries: string[];
   /** Never empty; defaults to DEFAULT_STATUSES. */
   statuses: JobStatus[];
   salaryOnly: boolean;
@@ -64,7 +66,7 @@ function flag(value: string | string[] | undefined): boolean {
 /** Comma-separated list restricted to allowed values, de-duplicated, in canonical order. */
 function list<T extends string>(value: string | string[] | undefined, allowed: readonly T[]): T[] {
   const parts = new Set(first(value).toLowerCase().split(",").map((s) => s.trim()));
-  return allowed.filter((a) => parts.has(a));
+  return allowed.filter((a) => parts.has(a.toLowerCase()));
 }
 
 function sameSet<T>(a: T[], b: T[]): boolean {
@@ -100,6 +102,7 @@ export function parseSearchParams(raw: RawSearchParams): SearchFilters {
     categories: list(raw.cat, CATEGORY_KEYS),
     seniorities: list(raw.level, SENIORITY_KEYS),
     location: cleanText(first(raw.location), MAX_LOCATION_LENGTH),
+    countries: list(raw.country, COUNTRY_CODES),
     statuses: statuses.length ? statuses : [...DEFAULT_STATUSES],
     salaryOnly: flag(raw.salary),
     visaOnly: flag(raw.visa),
@@ -118,6 +121,7 @@ export function filterParams(f: SearchFilters): [string, string][] {
   if (f.categories.length) out.push(["cat", f.categories.join(",")]);
   if (f.seniorities.length) out.push(["level", f.seniorities.join(",")]);
   if (f.location) out.push(["location", f.location]);
+  if (f.countries.length) out.push(["country", f.countries.join(",").toLowerCase()]);
   if (!sameSet(f.statuses, DEFAULT_STATUSES)) out.push(["status", STATUSES.filter((s) => f.statuses.includes(s)).join(",")]);
   if (f.salaryOnly) out.push(["salary", "1"]);
   if (f.visaOnly) out.push(["visa", "1"]);
@@ -141,7 +145,7 @@ export function toggled<T>(values: T[], value: T): T[] {
 
 export function hasActiveFilters(f: SearchFilters): boolean {
   return Boolean(
-    f.q || f.industry || f.modes.length || f.categories.length || f.seniorities.length || f.location ||
+    f.q || f.industry || f.modes.length || f.categories.length || f.seniorities.length || f.location || f.countries.length ||
       f.salaryOnly || f.visaOnly || !sameSet(f.statuses, DEFAULT_STATUSES),
   );
 }

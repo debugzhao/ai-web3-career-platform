@@ -167,6 +167,7 @@ export function JobBoard({
                 data-job-id={j.job_id}
                 data-industry={j.industry}
                 data-work-mode={j.work_mode}
+                data-countries={(j.countries ?? []).join(",")}
                 data-status={j.status}
                 data-category={j.job_category ?? ""}
                 data-seniority={j.seniority ?? ""}

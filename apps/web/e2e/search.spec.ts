@@ -20,6 +20,7 @@ interface Item {
   id: string;
   industry: string;
   workMode: string;
+  countries: string[];
   status: string;
   category: string;
   seniority: string;
@@ -36,6 +37,7 @@ async function readItems(page: Page): Promise<Item[]> {
       id: el.getAttribute("data-job-id") ?? "",
       industry: el.getAttribute("data-industry") ?? "",
       workMode: el.getAttribute("data-work-mode") ?? "",
+      countries: (el.getAttribute("data-countries") ?? "").split(",").filter(Boolean),
       status: el.getAttribute("data-status") ?? "",
       category: el.getAttribute("data-category") ?? "",
       seniority: el.getAttribute("data-seniority") ?? "",
@@ -180,6 +182,26 @@ test.describe("job search page", () => {
     await page.getByTestId("mode-remote").click();
     await expect(page).toHaveURL(/mode=remote/);
     for (const item of await readItems(page)) expect(item.workMode).toBe("remote");
+  });
+
+  test("country filter returns only jobs that name the country", async ({ page }) => {
+    await open(page, "/");
+    const pill = page.locator('[data-testid^="country-"]').first();
+    test.skip((await pill.count()) === 0, "no job has a parsed country yet (run `make enrich ALL=1`)");
+    const code = ((await pill.getAttribute("data-testid")) ?? "").replace("country-", "");
+    const all = await totalOnPage(page);
+
+    await pill.click();
+    await expect(page).toHaveURL(new RegExp(`country=${code.toLowerCase()}`));
+    await expect(page.getByTestId(`country-${code}`)).toHaveAttribute("aria-pressed", "true");
+    const items = await readItems(page);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.countries, `item ${item.id}`).toContain(code);
+    expect(await totalOnPage(page)).toBeLessThanOrEqual(all);
+
+    // Unknown codes are ignored instead of returning an empty page.
+    await open(page, qs({ country: "zz,<script>" }));
+    expect(await totalOnPage(page)).toBe(all);
   });
 
   test("closed jobs never appear in results", async ({ page }) => {

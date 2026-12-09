@@ -13,6 +13,8 @@ export interface JobListItem {
   location_raw: string | null;
   city: string | null;
   country: string | null;
+  /** ISO alpha-2 codes of every place the posting names; empty when unknown. */
+  countries: string[];
   work_mode: "remote" | "hybrid" | "onsite" | "unknown";
   employment_type: string | null;
   salary_min: string | null;
@@ -86,6 +88,8 @@ export interface Overview {
   /** Open + unverified jobs per category / seniority label. */
   categories: Record<string, number>;
   seniorities: Record<string, number>;
+  /** Open + unverified jobs per ISO country code, largest first (top 12). */
+  countries: { code: string; count: number }[];
   /** Annualised USD midpoint median across open jobs with a USD salary. */
   medianPayUSD: number | null;
   /** Jobs published per UTC day, oldest first, last 7 days including today. */
@@ -141,6 +145,9 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
       sql`(j.location_raw ILIKE ${pattern} OR j.city ILIKE ${pattern} OR j.country ILIKE ${pattern})`,
     );
   }
+  if (filters.countries.length) {
+    conditions.push(sql`j.countries && ${filters.countries}::text[]`);
+  }
   if (filters.categories.length) {
     conditions.push(sql`j.job_category IN ${sql(filters.categories.map((k) => CATEGORIES[k]))}`);
   }
@@ -168,7 +175,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
 
   const [rows, countRows] = await Promise.all([
     sql<JobListItem[]>`
-      SELECT j.job_id, j.title, j.source, j.department, j.location_raw, j.city, j.country, j.work_mode,
+      SELECT j.job_id, j.title, j.source, j.department, j.location_raw, j.city, j.country, j.countries, j.work_mode,
              j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period,
              j.apply_url, j.status, j.published_at, j.first_seen_at, j.last_seen_at, j.updated_at,
              j.job_category, j.seniority, j.visa_sponsorship, j.remote_scope,
@@ -195,7 +202,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
 export async function getOverview(): Promise<Overview> {
   const sql = getSql();
 
-  const [counts, week, pay, bands, sync, sources, facets, community] = await Promise.all([
+  const [counts, week, pay, bands, sync, sources, facets, community, countries] = await Promise.all([
     sql<
       {
         open: number; unverified: number; closed: number; companies: number; visa_yes: number; closed_24h: number; published_24h: number;
@@ -270,6 +277,12 @@ export async function getOverview(): Promise<Overview> {
              ((SELECT count(*) FROM jobs WHERE source = 'hackernews' AND status = 'unverified')
               + (SELECT count(*) FROM job_sources WHERE source = 'hackernews'))::int AS jobs
     `,
+    sql<{ code: string; count: number }[]>`
+      SELECT code, count(*)::int AS count
+      FROM jobs, unnest(countries) AS code
+      WHERE status IN ('open', 'unverified')
+      GROUP BY code ORDER BY count DESC, code LIMIT 12
+    `,
   ]);
 
   const c = counts[0];
@@ -294,6 +307,7 @@ export async function getOverview(): Promise<Overview> {
     visaYes: c.visa_yes,
     categories,
     seniorities,
+    countries: [...countries],
     companies: c.companies,
     closedLast24h: c.closed_24h,
     publishedLast24h: c.published_24h,
