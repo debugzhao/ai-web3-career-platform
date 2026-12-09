@@ -163,11 +163,11 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 未开始 `todo` | 1 |
 | 进行中 `doing` | 1 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 1 |
-| 已完成 `done` | 9 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 10 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：9 / 12（75%，不含已取消任务）
+**任务完成率**：10 / 12（83%，不含已取消任务）
 
 ### 里程碑
 
@@ -187,9 +187,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-| 任务 | 标题 | 负责人 | 提交 |
-|---|---|---|---|
-| M0-DATA-02 | 从创业公司目录批量发现初创企业并接入其官方看板 | agent-a | 07aa426, 6bb7edc, 8b72732, b8e6ff7 |
+无
 
 ### 阻塞
 
@@ -644,14 +642,14 @@ verified_by: -
 id: M0-DATA-02
 priority: P1
 deps: [M0-ETL-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T11:53:34Z
 attempts: 1
 max_attempts: 3
 timebox: 6h
 commit: [07aa426, 6bb7edc, 8b72732, b8e6ff7]
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：50 人以下的 AI / Web3 初创公司进入岗位库。目录只用来发现公司，岗位仍然全部来自企业自己的官方 ATS 看板。
@@ -676,7 +674,7 @@ verified_by: -
   uv run python collectors/tools/verify_companies.py configs/discovered/startups.yaml --report /tmp/discovered.md; echo "exit=$?"
   uv run python -m workers.sync --company <任一 discovered slug>
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 在 worktree `feat/startup-sources`（HEAD a4282ef）验收，经两轮完成，只用本地 5432 库。第一轮打回：仅凭 Greenhouse company_name 判为高可信的规则启用了 axiom、aura、legion、tempo 等至少 9 个同名的其他公司看板；另有 3 家 HN 公司被 YC 来源重复建了记录。复验：测试 `test_discovery` 10 passed，`make test` 205 passed。`verify_companies.py` 退出 0：启用 113/113 都返回岗位，失败 0，禁用 100，共 1634 个岗位（AI 108 家、Web3 5 家）。与 configs/companies.yaml 的 slug、看板、公司名、官网域名均无重叠；名录内部无重复；YC 条目团队人数都 ≤ 50。`workers.sync` 默认读取两份名录，重复项打印 skip 提示并按第一份为准；`--company luminal` 退出 0。第 3 条：新种子 20261210 抽查启用企业 20 家，20 家看板都属于该企业，依据是本地库中的 JD 公司介绍和官网域名，抽中的有 zeit-ai、offdeal、eloquent-ai、lucis、livekit、dataleap、rollstack、brumby、interfere、elyos、dodo、beacon-ai、usul、harper、nowadays、simple-ai、brainbase、raindrop、replo、salient。上轮发现的 9 家错误看板加 5 家存疑的已全部禁用，库中已无它们的在招岗位，库内 enabled 与 YAML 一致。同名公司拒绝规则共 18 条，逐条看过：约 15 条确为同名的其他公司（如 axiomlaw.com、auraframes.com、tempoenergy.com、osmosis.org、legion.co、render.com、apollo.io、beammath.org、guild.com）；可能误杀的只有 limrun、hn-hightouch、hazel 3 条，偏严可接受。上轮抽查禁用名单 10 家，有 5 家确属他人，门槛合理。HN 去重：reducto、spade、thunder-compute 各只剩一条 hn- 记录并已带上看板。第 5 条：YAML 只含 name、website、team_size、stage、discovered_via 等字段，note 只写探测证据；数据库只新增 team_size、stage、discovered_via 三列；网站代码不读取这三列。不阻塞的遗留问题：`_company_index` 优先选有 ATS 的记录，即使该记录已禁用，因此 Web3.career 的「Haven Labs」帖子（1 条）在下次同步时会被归到无关的 YC「Haven」名下。
 
 #### M0-COL-04 接入 Web3.career 官方 API
 
@@ -791,6 +789,7 @@ verified_by: agent-verify
 - 2026-12-09 17:09 · agent-a · M0-DATA-02 · doing → verifying · 全量发现：候选 1027（YC 585、DefiLlama 277、HN 85 去重后待探测 947），找到看板 213 家，启用 137 家（high 62/medium 75 中启用者；low 76 家禁用待复核）；verify_companies 退出 0：启用 137/137 实测成功，岗位 1884；本地 sync 两份名录 363/363 成功，新增 1896 岗位，其中团队 ≤50 人的 YC 公司开放岗位 1175；HN 社区公司 24 家复用原记录未重复建企业；全量测试 204 passed · commit=[07aa426, 6bb7edc]
 - 2026-12-09 17:12 · agent-verify · M0-DATA-02 · verifying → doing · criterion 3 intent fails: seed-20261209 sample 19/20 (tempo wrong) but the 'Greenhouse company_name matches' high rule enables same-name strangers: >=9 of its 18 enabled entries are other companies (axiom=Axiom Law, aura=Aura frames, legion=Legion workforce, tempo=energy storage, osmosis=Elsevier, whitespace=IT consultancy, axle=bioscience, hn-cortex=cortex.io, current=staffing) so >=6.6% of 137 enabled are wrong. Also 3 HN companies duplicated by YC rows (thunder-compute, reducto, spade). Criteria 1,2,4,5,6 pass
 - 2026-12-09 17:29 · agent-a · M0-DATA-02 · doing → verifying · 返工：Greenhouse 同名不再单独判高可信；中可信需 slug 来自官网域名 + 多数岗位提到公司名（或 Greenhouse 同名）+ ≥25% 岗位像该行业；岗位指向同名但非官网的域名一律判低（axleinfo.com、osmosis.org、tempoenergy.com、axiomlaw.com 等）；HN 社区公司先处理，同名复用 hn- 记录（reducto、spade、thunder-compute 已改回 hn- slug）；同名冲突时社区/平台合并优先官方公司；新增 --reassess 按新规则复核全部条目：启用 137→113，禁用 100；验收方列出的 9 家错配与 5 家存疑全部禁用；本地库清理旧错配后重同步 339/339 成功；全量测试 205 passed · commit=[07aa426, 6bb7edc, 8b72732, b8e6ff7]
+- 2026-12-09 17:31 · agent-verify · M0-DATA-02 · verifying → done · all 6 criteria pass on rework: verifier 113/113 enabled live; seed-20261210 sample 20/20 boards correct; 9 wrong + 5 doubtful boards now disabled; namesake rule ~15/18 correct rejections (limrun, hightouch, hazel likely false negatives, acceptable); HN rows deduped; no YC content stored · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
