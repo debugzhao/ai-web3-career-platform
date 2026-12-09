@@ -1,7 +1,7 @@
-# Load local overrides from .env when present (never committed).
--include .env
-export
-
+# Values come from the environment; these defaults target the local Docker database.
+# .env is deliberately NOT auto-loaded: it would silently override a DATABASE_URL
+# passed on the command line (e.g. when migrating a hosted database).
+# To use it: set -a; source .env; set +a
 DATABASE_URL ?= postgresql://career:career@localhost:5432/career
 DATABASE_URL_READONLY ?= postgresql://career_readonly:career_readonly@localhost:5432/career
 export DATABASE_URL DATABASE_URL_READONLY

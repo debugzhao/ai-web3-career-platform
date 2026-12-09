@@ -10,7 +10,6 @@ Aggregates AI and Web3 job postings from official company ATS job boards (Greenh
 Requirements: Docker, [uv](https://docs.astral.sh/uv/), Node.js 20+ and pnpm.
 
 ```bash
-cp .env.example .env        # optional; Makefile has local defaults
 make db-up                  # start PostgreSQL 16 in Docker
 make migrate                # apply database/schema.sql (idempotent)
 make test                   # run Python tests
@@ -24,5 +23,7 @@ make test                   # run Python tests
 | `make sql FILE=<file>` | Run a SQL file against `DATABASE_URL` |
 | `make collect` | Sync jobs for every enabled company |
 | `make web-dev` | Start the website on http://localhost:3000 |
+
+The Makefile defaults to the local Docker database. To target another database, pass `DATABASE_URL=... make migrate` or load a file with `set -a; source .env; set +a`; `.env` is never auto-loaded.
 
 No local `psql`? Use `scripts/dev/psql "$DATABASE_URL" -c '...'`, which falls back to the client inside the database container.

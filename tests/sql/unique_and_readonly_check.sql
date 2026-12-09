@@ -1,6 +1,7 @@
 -- Verifies M0-BASE-01 acceptance 3 and 4. Raises an exception (non-zero exit) on any unexpected result.
--- Run: uv run python -m database.run_sql tests/sql/unique_and_readonly_check.sql
+-- Run: make sql FILE=tests/sql/unique_and_readonly_check.sql
 
+-- Acceptance 3: (source, external_job_id) is unique.
 DO $$
 DECLARE
     cid uuid;
@@ -29,22 +30,40 @@ BEGIN
 END
 $$;
 
+-- Acceptance 4: career_readonly can SELECT but not modify any table.
 DO $$
 DECLARE
-    ok boolean := false;
+    t text;
+    priv text;
+    ok boolean;
 BEGIN
+    FOREACH t IN ARRAY ARRAY['companies', 'jobs', 'crawl_runs'] LOOP
+        IF NOT has_table_privilege('career_readonly', t, 'SELECT') THEN
+            RAISE EXCEPTION 'career_readonly lacks SELECT on %', t;
+        END IF;
+        FOREACH priv IN ARRAY ARRAY['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'] LOOP
+            IF has_table_privilege('career_readonly', t, priv) THEN
+                RAISE EXCEPTION 'career_readonly has % on %', priv, t;
+            END IF;
+        END LOOP;
+    END LOOP;
+    IF has_schema_privilege('career_readonly', 'public', 'CREATE') THEN
+        RAISE EXCEPTION 'career_readonly can CREATE in schema public';
+    END IF;
+
+    -- Exercise the role for real too, on the table the website reads.
     EXECUTE 'SET ROLE career_readonly';
-    PERFORM count(*) FROM jobs;   -- SELECT must succeed
+    PERFORM count(*) FROM jobs;
+    ok := false;
     BEGIN
-        INSERT INTO companies (slug, name, industry, ats, ats_slug)
-        VALUES ('__ro__', 'RO', 'AI', 'greenhouse', '__ro__');
+        INSERT INTO jobs (company_id, source, external_job_id, title, apply_url)
+        VALUES (gen_random_uuid(), '__ro__', '__ro__', 'RO', 'https://example.com');
     EXCEPTION WHEN insufficient_privilege THEN
         ok := true;
     END;
     EXECUTE 'RESET ROLE';
-
     IF NOT ok THEN
-        RAISE EXCEPTION 'career_readonly was able to INSERT';
+        RAISE EXCEPTION 'career_readonly was able to INSERT INTO jobs';
     END IF;
     RAISE NOTICE 'read-only role check passed';
 END
