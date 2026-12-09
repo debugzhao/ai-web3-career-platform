@@ -23,8 +23,8 @@ test:  ## Run all Python tests (needs `make db-up migrate` for db-marked tests)
 sql:  ## Run a SQL file: make sql FILE=path/to/file.sql
 	uv run python -m database.run_sql $(FILE)
 
-collect:  ## Full sync of all enabled companies
-	@echo "collect: not implemented yet (M0-ETL-01)"
+collect:  ## Full sync of all enabled companies in configs/companies.yaml
+	uv run python -m workers.sync --all
 
 web-dev:  ## Start the Next.js dev server
 	@echo "web-dev: not implemented yet (M0-WEB-01)"
