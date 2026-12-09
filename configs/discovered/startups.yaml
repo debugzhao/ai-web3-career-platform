@@ -2,7 +2,7 @@
 # Same fields as configs/companies.yaml, plus team_size / stage / discovered_via.
 # Jobs always come from each company's own ATS board; directories are used only to find them.
 # enabled: false entries could not be verified automatically — review the note before enabling.
-# Last run: 2026-12-09 08:59 UTC
+# Last run: 2026-12-09 09:20 UTC (re-assessed)
 
 companies:
 - slug: 9-mothers
@@ -16,7 +16,7 @@ companies:
   discovered_via: yc
   team_size: 35
   stage: YC Spring 2026 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 8 jobs at probe time'
 - slug: abundant
   name: Abundant
   industry: AI
@@ -40,7 +40,7 @@ companies:
   discovered_via: yc
   team_size: 4
   stage: YC Winter 2025 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 54 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like AI; no domain evidence; 54 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: adaptyv
   name: Adaptyv
   industry: AI
@@ -52,7 +52,7 @@ companies:
   discovered_via: yc
   team_size: 25
   stage: YC Summer 2021 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 44 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 44 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: afterquery
   name: AfterQuery
   industry: AI
@@ -86,7 +86,7 @@ companies:
   ats_slug: albslabs
   enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: alex
   name: Alex
   industry: AI
@@ -98,7 +98,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like AI; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: ambral
   name: Ambral
   industry: AI
@@ -110,7 +110,7 @@ companies:
   discovered_via: yc
   team_size: 5
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: andromeda-surgical
   name: Andromeda Surgical
   industry: AI
@@ -122,7 +122,7 @@ companies:
   discovered_via: yc
   team_size: 12
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 83% read like AI; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: anima
   name: Anima
   industry: AI
@@ -134,7 +134,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Winter 2021 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 38% read like AI; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: anthrogen
   name: Anthrogen
   industry: AI
@@ -146,7 +146,7 @@ companies:
   discovered_via: yc
   team_size: 15
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 8 jobs at probe time'
 - slug: arini
   name: Arini
   industry: AI
@@ -158,7 +158,7 @@ companies:
   discovered_via: yc
   team_size: 17
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: hn-artificial-analysis
   name: Artificial Analysis
   industry: AI
@@ -188,11 +188,11 @@ companies:
   website: https://getauctor.com
   ats: ashby
   ats_slug: auctor
-  enabled: false
+  enabled: true
   discovered_via: yc
   team_size: 30
   stage: YC Spring 2025 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 11 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 11 jobs at probe time'
 - slug: aurelian
   name: Aurelian
   industry: AI
@@ -228,7 +228,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2022 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 17 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 6% read like AI; no domain evidence; 17 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-avoca
   name: Avoca
   industry: AI
@@ -238,7 +238,7 @@ companies:
   ats_slug: avoca
   enabled: true
   discovered_via: hackernews
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 11 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 11 jobs at probe time'
 - slug: axle
   name: Axle
   industry: AI
@@ -246,11 +246,11 @@ companies:
   website: https://axle.insure
   ats: greenhouse
   ats_slug: axle
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2022 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 52 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to axleinfo.com, not axle.insure: a namesake company; 52 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: b12-labs
   name: b12 Labs
   industry: AI
@@ -258,11 +258,11 @@ companies:
   website: https://b12-labs.com/
   ats: greenhouse
   ats_slug: b12
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 3
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 4 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to www.b12.io, not b12-labs.com: a namesake company; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-beacon-ai
   name: Beacon AI
   industry: AI
@@ -272,7 +272,7 @@ companies:
   ats_slug: beaconai
   enabled: true
   discovered_via: hackernews
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 17 jobs at probe time'
 - slug: beam
   name: Beam
   industry: AI
@@ -280,11 +280,11 @@ companies:
   website: https://beam.cloud
   ats: greenhouse
   ats_slug: beam
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 5
   stage: YC Winter 2022 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 24 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to beammath.org, not beam.cloud: a namesake company; 24 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: blee
   name: Blee
   industry: AI
@@ -308,7 +308,7 @@ companies:
   discovered_via: yc
   team_size: 22
   stage: YC Summer 2020 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 10 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 10 jobs at probe time'
 - slug: blue
   name: Blue
   industry: AI
@@ -320,7 +320,7 @@ companies:
   discovered_via: yc
   team_size: 7
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 12 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 83% read like AI; no domain evidence; 12 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: bolna-ai
   name: Bolna AI
   industry: AI
@@ -332,7 +332,7 @@ companies:
   discovered_via: yc
   team_size: 21
   stage: YC Fall 2025 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 10 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 10 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: brainbase-labs
   name: Brainbase Labs
   industry: AI
@@ -356,7 +356,7 @@ companies:
   discovered_via: yc
   team_size: 34
   stage: YC Summer 2023 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: brighterway
   name: Brighterway
   industry: AI
@@ -368,7 +368,7 @@ companies:
   discovered_via: yc
   team_size: 14
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 10 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 10 jobs at probe time'
 - slug: brumby
   name: Brumby
   industry: AI
@@ -380,7 +380,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Winter 2026 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 50% read like AI; 2 jobs at probe time'
 - slug: bunkerhill-health
   name: Bunkerhill Health
   industry: AI
@@ -392,7 +392,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2019 · Growth
-  note: 'auto-discovered (low): 29% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 29% of jobs mention the name; 86% read like AI; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: burnt
   name: burnt
   industry: AI
@@ -404,7 +404,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (low): 12% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 12% of jobs mention the name; 12% read like AI; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: capy
   name: Capy
   industry: AI
@@ -416,7 +416,7 @@ companies:
   discovered_via: yc
   team_size: 7
   stage: YC Fall 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 2 jobs at probe time'
 - slug: casca
   name: Casca
   industry: AI
@@ -428,7 +428,7 @@ companies:
   discovered_via: yc
   team_size: 40
   stage: YC Summer 2023 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: chestnut
   name: Chestnut
   industry: AI
@@ -440,7 +440,7 @@ companies:
   discovered_via: yc
   team_size: 2
   stage: YC Spring 2025 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: cinder
   name: Cinder
   industry: AI
@@ -452,7 +452,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2022 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 8 jobs at probe time'
 - slug: clarion
   name: Clarion
   industry: AI
@@ -464,7 +464,7 @@ companies:
   discovered_via: yc
   team_size: 16
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-coder
   name: Coder
   industry: AI
@@ -486,7 +486,7 @@ companies:
   discovered_via: yc
   team_size: 45
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 19 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 19 jobs at probe time'
 - slug: commodityai
   name: CommodityAI
   industry: AI
@@ -498,7 +498,7 @@ companies:
   discovered_via: yc
   team_size: 6
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 4 jobs at probe time'
 - slug: concourse
   name: Concourse
   industry: AI
@@ -510,7 +510,7 @@ companies:
   discovered_via: yc
   team_size: 15
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 7 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 7 jobs at probe time'
 - slug: conduit
   name: Conduit
   industry: AI
@@ -522,7 +522,7 @@ companies:
   discovered_via: yc
   team_size: 15
   stage: YC Winter 2023 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-confidential
   name: Confidential
   industry: AI
@@ -532,7 +532,7 @@ companies:
   ats_slug: confidential
   enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: context-dev
   name: Context.dev
   industry: AI
@@ -544,7 +544,7 @@ companies:
   discovered_via: yc
   team_size: 6
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-cortex
   name: CORTEX
   industry: AI
@@ -552,9 +552,9 @@ companies:
   website: https://www.cortex-labs.ai
   ats: greenhouse
   ats_slug: cortex
-  enabled: true
+  enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (high): Greenhouse company_name matches; 5 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to www.cortex.io, not cortex-labs.ai: a namesake company; 5 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: cosine
   name: Cosine
   industry: AI
@@ -566,7 +566,7 @@ companies:
   discovered_via: yc
   team_size: 12
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 2 jobs at probe time'
 - slug: hn-covar
   name: CoVar
   industry: AI
@@ -598,7 +598,7 @@ companies:
   ats_slug: cribl
   enabled: true
   discovered_via: hackernews
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 73 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 73 jobs at probe time'
 - slug: ctgt
   name: CTGT
   industry: AI
@@ -610,7 +610,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Fall 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: hn-curai
   name: Curai
   industry: AI
@@ -620,7 +620,7 @@ companies:
   ats_slug: curai
   enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: datafold
   name: Datafold
   industry: AI
@@ -644,7 +644,7 @@ companies:
   discovered_via: yc
   team_size: 7
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 86% of jobs mention the name; 7 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 86% of jobs mention the name; 100% read like AI; 7 jobs at probe time'
 - slug: decoda-health
   name: Decoda Health
   industry: AI
@@ -656,7 +656,7 @@ companies:
   discovered_via: yc
   team_size: 19
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (low): 20% of jobs mention the name; no domain evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 20% of jobs mention the name; 40% read like AI; no domain evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: dedalus-labs
   name: Dedalus Labs
   industry: AI
@@ -668,7 +668,7 @@ companies:
   discovered_via: yc
   team_size: 8
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 4 jobs at probe time'
 - slug: deepnote
   name: Deepnote
   industry: AI
@@ -680,7 +680,7 @@ companies:
   discovered_via: yc
   team_size: 0
   stage: YC Summer 2019 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 67% read like AI; 3 jobs at probe time'
 - slug: diligencesquared
   name: DiligenceSquared
   industry: AI
@@ -692,7 +692,7 @@ companies:
   discovered_via: yc
   team_size: 5
   stage: YC Fall 2025 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 8 jobs at probe time'
 - slug: diligent
   name: Diligent
   industry: AI
@@ -704,7 +704,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like AI; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-distru
   name: Distru
   industry: AI
@@ -726,7 +726,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 67% read like AI; 6 jobs at probe time'
 - slug: ello
   name: Ello
   industry: AI
@@ -750,7 +750,7 @@ companies:
   discovered_via: yc
   team_size: 12
   stage: YC Spring 2025 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 13 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 13 jobs at probe time'
 - slug: elyos-ai
   name: Elyos AI
   industry: AI
@@ -762,7 +762,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2023 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 8 jobs at probe time'
 - slug: event-horizon-labs
   name: Event Horizon Labs
   industry: AI
@@ -774,7 +774,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: eventual
   name: Eventual
   industry: AI
@@ -786,7 +786,7 @@ companies:
   discovered_via: yc
   team_size: 18
   stage: YC Winter 2022 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: finny-ai
   name: FINNY AI
   industry: AI
@@ -798,7 +798,7 @@ companies:
   discovered_via: yc
   team_size: 35
   stage: YC Summer 2024 · Growth
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: finto
   name: Finto
   industry: AI
@@ -810,7 +810,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: firecrawl
   name: Firecrawl
   industry: AI
@@ -822,7 +822,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Summer 2022 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 11 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 11 jobs at probe time'
 - slug: firstwork
   name: FirstWork
   industry: AI
@@ -834,7 +834,7 @@ companies:
   discovered_via: yc
   team_size: 9
   stage: YC Summer 2024 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 17 jobs at probe time'
 - slug: fleetworks
   name: FleetWorks
   industry: AI
@@ -846,7 +846,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 80% read like AI; 5 jobs at probe time'
 - slug: flint
   name: Flint
   industry: AI
@@ -858,7 +858,7 @@ companies:
   discovered_via: yc
   team_size: 18
   stage: YC Summer 2023 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 89% read like AI; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-flow-traders
   name: Flow Traders
   industry: AI
@@ -880,7 +880,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 10 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 10 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: garage
   name: Garage
   industry: AI
@@ -892,7 +892,7 @@ companies:
   discovered_via: yc
   team_size: 45
   stage: YC Winter 2024 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 15 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 20% read like AI; no domain evidence; 15 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: getcrux
   name: GetCrux
   industry: AI
@@ -904,7 +904,7 @@ companies:
   discovered_via: yc
   team_size: 9
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 31 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 31 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: greenboard
   name: Greenboard
   industry: AI
@@ -916,7 +916,7 @@ companies:
   discovered_via: yc
   team_size: 35
   stage: YC Winter 2024 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 5 jobs at probe time'
 - slug: guild
   name: GUILD
   industry: AI
@@ -924,11 +924,11 @@ companies:
   website: https://www.guildai.co
   ats: greenhouse
   ats_slug: guild
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 2
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 3 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to www.guild.com, not guildai.co: a namesake company; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: handoff
   name: Handoff
   industry: AI
@@ -940,7 +940,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Winter 2020 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 14 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 14 jobs at probe time'
 - slug: harper
   name: Harper
   industry: AI
@@ -952,7 +952,7 @@ companies:
   discovered_via: yc
   team_size: 25
   stage: YC Winter 2025 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 42 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 42 jobs at probe time'
 - slug: haven
   name: Haven
   industry: AI
@@ -964,7 +964,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hazel
   name: Hazel
   industry: AI
@@ -972,11 +972,11 @@ companies:
   website: https://hazelai.com
   ats: greenhouse
   ats_slug: hazelai
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 7
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to hazel.ai, not hazelai.com: a namesake company; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hedge
   name: Hedge
   industry: AI
@@ -988,7 +988,7 @@ companies:
   discovered_via: yc
   team_size: 2
   stage: YC Spring 2026 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 16 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 12% read like AI; no domain evidence; 16 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hellometer
   name: Hellometer
   industry: AI
@@ -1000,7 +1000,7 @@ companies:
   discovered_via: yc
   team_size: 2
   stage: YC Summer 2020 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 66 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 11% read like AI; no domain evidence; 66 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-hightouch
   name: Hightouch
   industry: AI
@@ -1008,9 +1008,9 @@ companies:
   website: https://hightouch.com
   ats: ashby
   ats_slug: hightouch
-  enabled: true
+  enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to hightouch.io, not hightouch.com: a namesake company; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hud
   name: HUD
   industry: AI
@@ -1046,7 +1046,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Summer 2023 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 5 jobs at probe time'
 - slug: hn-imc-trading
   name: IMC Trading
   industry: AI
@@ -1068,7 +1068,7 @@ companies:
   discovered_via: yc
   team_size: 18
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: innate
   name: Innate
   industry: AI
@@ -1080,7 +1080,7 @@ companies:
   discovered_via: yc
   team_size: 7
   stage: YC Fall 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 67% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 67% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: interfere
   name: Interfere
   industry: AI
@@ -1092,7 +1092,7 @@ companies:
   discovered_via: yc
   team_size: 8
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 7 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 71% read like AI; 7 jobs at probe time'
 - slug: invert
   name: Invert
   industry: AI
@@ -1104,7 +1104,7 @@ companies:
   discovered_via: yc
   team_size: 25
   stage: YC Winter 2022 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: julius
   name: Julius
   industry: AI
@@ -1128,7 +1128,7 @@ companies:
   discovered_via: yc
   team_size: 35
   stage: YC Summer 2022 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 50% read like AI; 2 jobs at probe time'
 - slug: lapel
   name: Lapel
   industry: AI
@@ -1160,11 +1160,11 @@ companies:
   website: https://lim.run
   ats: greenhouse
   ats_slug: limrun
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 8
   stage: YC Spring 2026 · Growth
-  note: 'auto-discovered (high): Greenhouse company_name matches; 3 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to limrun.com, not lim.run: a namesake company; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: litellm
   name: LiteLLM
   industry: AI
@@ -1188,7 +1188,7 @@ companies:
   discovered_via: yc
   team_size: 4
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: hn-livekit
   name: LiveKit
   industry: AI
@@ -1222,7 +1222,7 @@ companies:
   discovered_via: yc
   team_size: 7
   stage: YC Summer 2025 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 5 jobs at probe time'
 - slug: mach9
   name: Mach9
   industry: AI
@@ -1246,7 +1246,7 @@ companies:
   discovered_via: yc
   team_size: 2
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: marble
   name: Marble
   industry: AI
@@ -1254,11 +1254,11 @@ companies:
   website: https://joinmarble.ai/
   ats: ashby
   ats_slug: marble
-  enabled: false
+  enabled: true
   discovered_via: yc
   team_size: 3
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 67% read like AI; 3 jobs at probe time'
 - slug: metal
   name: Metal
   industry: AI
@@ -1270,7 +1270,7 @@ companies:
   discovered_via: yc
   team_size: 17
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 1 jobs at probe time'
 - slug: metriport
   name: Metriport
   industry: AI
@@ -1282,7 +1282,7 @@ companies:
   discovered_via: yc
   team_size: 29
   stage: YC Summer 2022 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 14 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 14 jobs at probe time'
 - slug: momentic
   name: Momentic
   industry: AI
@@ -1294,7 +1294,7 @@ companies:
   discovered_via: yc
   team_size: 18
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 4 jobs at probe time'
 - slug: mutiny
   name: Mutiny
   industry: AI
@@ -1306,7 +1306,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2018 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: netomi
   name: Netomi
   industry: AI
@@ -1318,7 +1318,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Winter 2016 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 17 jobs at probe time'
 - slug: nimble
   name: Nimble
   industry: AI
@@ -1330,7 +1330,7 @@ companies:
   discovered_via: yc
   team_size: 25
   stage: YC Summer 2017 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): jobs point to jobs.nimblehq.co, not hirenimble.com: a namesake company; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: nowadays
   name: Nowadays
   industry: AI
@@ -1342,7 +1342,7 @@ companies:
   discovered_via: yc
   team_size: 12
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 5 jobs at probe time'
 - slug: offdeal
   name: OffDeal
   industry: AI
@@ -1354,7 +1354,7 @@ companies:
   discovered_via: yc
   team_size: 25
   stage: YC Winter 2024 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 5 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 80% read like AI; 5 jobs at probe time'
 - slug: oneschema
   name: OneSchema
   industry: AI
@@ -1366,7 +1366,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2021 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 2 jobs at probe time'
 - slug: osmosis
   name: Osmosis
   industry: AI
@@ -1374,11 +1374,11 @@ companies:
   website: https://osmosis.ai/
   ats: greenhouse
   ats_slug: osmosis
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 6
   stage: YC Winter 2025 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 5 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to osmosis.org, not osmosis.ai: a namesake company; 5 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: output-labs
   name: Output Labs
   industry: AI
@@ -1390,7 +1390,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2021 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: overview
   name: Overview
   industry: AI
@@ -1414,7 +1414,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2021 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 47 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 47 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: pasito
   name: Pasito
   industry: AI
@@ -1426,7 +1426,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Summer 2022 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 6 jobs at probe time'
 - slug: pharos
   name: Pharos
   industry: AI
@@ -1438,7 +1438,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 2 jobs at probe time'
 - slug: pivot-robotics
   name: Pivot Robotics
   industry: AI
@@ -1450,7 +1450,7 @@ companies:
   discovered_via: yc
   team_size: 8
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 33% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 33% of jobs mention the name; 67% read like AI; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: pointone
   name: PointOne
   industry: AI
@@ -1474,7 +1474,7 @@ companies:
   discovered_via: yc
   team_size: 6
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-polymath
   name: Polymath
   industry: AI
@@ -1484,7 +1484,7 @@ companies:
   ats_slug: polymath
   enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: postera
   name: PostEra
   industry: AI
@@ -1496,7 +1496,7 @@ companies:
   discovered_via: yc
   team_size: 40
   stage: YC Winter 2020 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 2 jobs at probe time'
 - slug: hn-posthog
   name: PostHog
   industry: AI
@@ -1514,11 +1514,12 @@ companies:
   website: https://preload.ai
   ats: greenhouse
   ats_slug: preload
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 3
   stage: YC Fall 2026 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 5 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; Greenhouse company_name matches; 20% read like AI; no domain
+    evidence; 5 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: probably-genetic
   name: Probably Genetic
   industry: AI
@@ -1530,7 +1531,7 @@ companies:
   discovered_via: yc
   team_size: 17
   stage: YC Winter 2019 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 3 jobs at probe time'
 - slug: provision
   name: Provision
   industry: AI
@@ -1542,7 +1543,7 @@ companies:
   discovered_via: yc
   team_size: 19
   stage: YC Summer 2022 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 4 jobs at probe time'
 - slug: hn-radar-labs
   name: Radar Labs
   industry: AI
@@ -1576,7 +1577,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2025 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 23 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 23 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: recall-ai
   name: Recall.ai
   industry: AI
@@ -1589,7 +1590,7 @@ companies:
   team_size: 30
   stage: YC Winter 2020 · Growth
   note: 'auto-discovered (high): jobs mention recall.ai; 8 jobs at probe time'
-- slug: reducto
+- slug: hn-reducto
   name: Reducto
   industry: AI
   sub_industry: 基础设施
@@ -1612,7 +1613,7 @@ companies:
   discovered_via: yc
   team_size: 13
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 50% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 50% of jobs mention the name; 0% read like AI; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: render
   name: Render
   industry: AI
@@ -1624,7 +1625,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Winter 2027 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 40 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): jobs point to render.com, not tryrender.ai: a namesake company; 40 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: replo
   name: Replo
   industry: AI
@@ -1648,7 +1649,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Winter 2026 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 1 jobs at probe time'
 - slug: rivet
   name: Rivet
   industry: AI
@@ -1660,7 +1661,7 @@ companies:
   discovered_via: yc
   team_size: 7
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 36 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 36 jobs at probe time'
 - slug: rollstack
   name: Rollstack
   industry: AI
@@ -1672,7 +1673,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2023 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 50% read like AI; 2 jobs at probe time'
 - slug: salespatriot
   name: SalesPatriot
   industry: AI
@@ -1684,7 +1685,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2025 · Growth
-  note: 'auto-discovered (medium): slug from domain; 50% of jobs mention the name; 6 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 50% of jobs mention the name; 100% read like AI; 6 jobs at probe time'
 - slug: salient
   name: Salient
   industry: AI
@@ -1708,7 +1709,7 @@ companies:
   discovered_via: yc
   team_size: 2
   stage: YC Winter 2019 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-sentilink
   name: SentiLink
   industry: AI
@@ -1726,11 +1727,11 @@ companies:
   website: https://www.serifhealth.com
   ats: ashby
   ats_slug: serifhealth
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 25
   stage: YC Winter 2022 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-shepherd
   name: Shepherd
   industry: AI
@@ -1740,7 +1741,7 @@ companies:
   ats_slug: shepherd
   enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 25 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 25 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-sidekick-labs
   name: Sidekick Labs
   industry: AI
@@ -1750,7 +1751,7 @@ companies:
   ats_slug: sidekick
   enabled: false
   discovered_via: hackernews
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: sieve
   name: Sieve
   industry: AI
@@ -1762,7 +1763,7 @@ companies:
   discovered_via: yc
   team_size: 34
   stage: YC Winter 2022 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 21 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 21 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: sim
   name: Sim
   industry: AI
@@ -1774,7 +1775,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Spring 2025 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: simple-ai
   name: Simple AI
   industry: AI
@@ -1794,11 +1795,11 @@ companies:
   website: http://skyways.com
   ats: lever
   ats_slug: skyways
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 33
   stage: YC Summer 2017 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 18 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 17% read like AI; no domain evidence; 18 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: slope
   name: Slope
   industry: AI
@@ -1810,7 +1811,7 @@ companies:
   discovered_via: yc
   team_size: 16
   stage: YC Summer 2021 · Growth
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: snapmagic
   name: SnapMagic
   industry: AI
@@ -1822,7 +1823,7 @@ companies:
   discovered_via: yc
   team_size: 23
   stage: YC Summer 2015 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 6 jobs at probe time'
 - slug: sola
   name: Sola
   industry: AI
@@ -1834,8 +1835,8 @@ companies:
   discovered_via: yc
   team_size: 5
   stage: YC Summer 2023 · Growth
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
-- slug: spade
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-spade
   name: Spade
   industry: AI
   sub_industry: 应用
@@ -1846,7 +1847,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2022 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 9 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 9 jobs at probe time'
 - slug: spellbrush
   name: Spellbrush
   industry: AI
@@ -1858,7 +1859,7 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2018 · Growth
-  note: 'auto-discovered (low): 45% of jobs mention the name; no domain evidence; 11 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 45% of jobs mention the name; 91% read like AI; no domain evidence; 11 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: sphere
   name: Sphere
   industry: AI
@@ -1882,7 +1883,7 @@ companies:
   discovered_via: yc
   team_size: 15
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-starbridge
   name: Starbridge
   industry: AI
@@ -1892,7 +1893,7 @@ companies:
   ats_slug: starbridge
   enabled: true
   discovered_via: hackernews
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 83% read like AI; 6 jobs at probe time'
 - slug: surface-labs
   name: Surface Labs
   industry: AI
@@ -1900,11 +1901,12 @@ companies:
   website: https://withsurface.com
   ats: greenhouse
   ats_slug: surface
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 1 jobs at probe time'
+  note: 'auto-discovered (low): 0% of jobs mention the name; Greenhouse company_name matches; 0% read like AI; no domain evidence;
+    1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: swayable
   name: Swayable
   industry: AI
@@ -1916,7 +1918,8 @@ companies:
   discovered_via: yc
   team_size: 30
   stage: YC Winter 2018 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 11 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 91% of jobs mention the name; Greenhouse company_name matches; 91% read
+    like AI; 11 jobs at probe time'
 - slug: tamarind-bio
   name: Tamarind Bio
   industry: AI
@@ -1928,7 +1931,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Winter 2024 · Growth
-  note: 'auto-discovered (low): 86% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 86% of jobs mention the name; 100% read like AI; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: hn-tandem-health
   name: Tandem Health
   industry: AI
@@ -1938,7 +1941,7 @@ companies:
   ats_slug: tandem-health
   enabled: true
   discovered_via: hackernews
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 74 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 84% read like AI; 74 jobs at probe time'
 - slug: tekton-dynamics
   name: Tekton Dynamics
   industry: AI
@@ -1950,7 +1953,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Winter 2024 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: tempo
   name: Tempo
   industry: AI
@@ -1958,11 +1961,11 @@ companies:
   website: https://www.tempo.new
   ats: greenhouse
   ats_slug: tempo
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 6
   stage: YC Summer 2023 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 6 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to tempoenergy.com, not tempo.new: a namesake company; 6 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: tenor
   name: Tenor
   industry: AI
@@ -1974,7 +1977,7 @@ companies:
   discovered_via: yc
   team_size: 3
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: text-ai
   name: Text.ai
   industry: AI
@@ -1986,8 +1989,8 @@ companies:
   discovered_via: yc
   team_size: 4
   stage: YC Spring 2025 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
-- slug: thunder-compute
+  note: 'auto-discovered (low): 0% of jobs mention the name; 50% read like AI; no domain evidence; 6 jobs at probe time；身份存疑，需人工复核后再启用'
+- slug: hn-thunder-compute
   name: Thunder Compute
   industry: AI
   sub_industry: Coding
@@ -1998,7 +2001,7 @@ companies:
   discovered_via: yc
   team_size: 10
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 1 jobs at probe time'
 - slug: tinfoil
   name: Tinfoil
   industry: AI
@@ -2030,11 +2033,11 @@ companies:
   website: https://ultra.tech
   ats: ashby
   ats_slug: ultra
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 4
   stage: YC Summer 2024 · Growth
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 4 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like AI; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: unusual
   name: Unusual
   industry: AI
@@ -2046,7 +2049,7 @@ companies:
   discovered_via: yc
   team_size: 4
   stage: YC Fall 2024 · Early
-  note: 'auto-discovered (low): 12% of jobs mention the name; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 12% of jobs mention the name; 88% read like AI; no domain evidence; 8 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: uplane
   name: Uplane
   industry: AI
@@ -2058,7 +2061,7 @@ companies:
   discovered_via: yc
   team_size: 26
   stage: YC Fall 2025 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 17 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 17 jobs at probe time'
 - slug: usul
   name: Usul
   industry: AI
@@ -2070,7 +2073,7 @@ companies:
   discovered_via: yc
   team_size: 15
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 6 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 6 jobs at probe time'
 - slug: variance
   name: Variance
   industry: AI
@@ -2082,7 +2085,7 @@ companies:
   discovered_via: yc
   team_size: 12
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 9 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like AI; 9 jobs at probe time'
 - slug: vector
   name: Vector
   industry: AI
@@ -2090,11 +2093,11 @@ companies:
   website: https://vector.co
   ats: ashby
   ats_slug: vector
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 20
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 2 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like AI; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: vera-health
   name: Vera Health
   industry: AI
@@ -2106,7 +2109,7 @@ companies:
   discovered_via: yc
   team_size: 12
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (low): 44% of jobs mention the name; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 44% of jobs mention the name; 67% read like AI; no domain evidence; 9 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: veritus
   name: Veritus
   industry: AI
@@ -2140,7 +2143,7 @@ companies:
   discovered_via: yc
   team_size: 20
   stage: YC Winter 2025 · Early
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 23 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 100% read like AI; no domain evidence; 23 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: whitespace
   name: Whitespace
   industry: AI
@@ -2148,11 +2151,12 @@ companies:
   website: https://whitespacehq.ai/
   ats: greenhouse
   ats_slug: whitespace
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 2
   stage: YC Summer 2026 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 1 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; Greenhouse company_name matches; 0% read like AI; no domain
+    evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: yuma-ai
   name: Yuma AI
   industry: AI
@@ -2164,7 +2168,7 @@ companies:
   discovered_via: yc
   team_size: 26
   stage: YC Winter 2023 · Early
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like AI; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: zeit-ai
   name: Zeit AI
   industry: AI
@@ -2176,7 +2180,7 @@ companies:
   discovered_via: yc
   team_size: 17
   stage: YC Summer 2024 · Early
-  note: 'auto-discovered (medium): slug from domain; 75% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 75% of jobs mention the name; 100% read like AI; 8 jobs at probe time'
 - slug: zensors
   name: Zensors
   industry: AI
@@ -2200,7 +2204,7 @@ companies:
   discovered_via: yc
   team_size: 11
   stage: YC Winter 2022 · Early
-  note: 'auto-discovered (low): 97% of jobs mention the name; no domain evidence; 29 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): jobs point to apollo.io, not apollofirst.xyz: a namesake company; 29 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: aura
   name: Aura
   industry: Web3
@@ -2208,9 +2212,9 @@ companies:
   website: https://aura.finance
   ats: greenhouse
   ats_slug: aura
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (high): Greenhouse company_name matches; 4 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to auraframes.com, not aura.finance: a namesake company; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: axiom
   name: Axiom
   industry: Web3
@@ -2218,11 +2222,11 @@ companies:
   website: https://axiom.trade
   ats: greenhouse
   ats_slug: axiom
-  enabled: true
+  enabled: false
   discovered_via: yc
   team_size: 2
   stage: YC Winter 2025 · Early
-  note: 'auto-discovered (high): Greenhouse company_name matches; 16 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to www.axiomlaw.com, not axiom.trade: a namesake company; 16 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: circle-bitcoin
   name: Circle Bitcoin
   industry: Web3
@@ -2232,7 +2236,7 @@ companies:
   ats_slug: circle
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: coinbase-bridge
   name: Coinbase Bridge
   industry: Web3
@@ -2242,7 +2246,7 @@ companies:
   ats_slug: help
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 12 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 12 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: current
   name: Current
   industry: Web3
@@ -2250,9 +2254,10 @@ companies:
   website: https://www.current.finance/
   ats: greenhouse
   ats_slug: current
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (high): Greenhouse company_name matches; 4 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; Greenhouse company_name matches; 0% read like Web3; no domain
+    evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: doppler-finance
   name: Doppler Finance
   industry: Web3
@@ -2262,7 +2267,7 @@ companies:
   ats_slug: doppler
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 4 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: ember
   name: Ember
   industry: Web3
@@ -2270,9 +2275,9 @@ companies:
   website: https://ember.so/
   ats: recruitee
   ats_slug: ember
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 14 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like Web3; no domain evidence; 14 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: flex
   name: Flex
   industry: Web3
@@ -2280,9 +2285,10 @@ companies:
   website: https://flexmeow.com/
   ats: greenhouse
   ats_slug: flex
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (high): Greenhouse company_name matches; 43 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; Greenhouse company_name matches; 7% read like Web3; no domain
+    evidence; 43 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: grove-finance
   name: Grove Finance
   industry: Web3
@@ -2292,7 +2298,7 @@ companies:
   ats_slug: data
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: legion
   name: Legion
   industry: Web3
@@ -2300,9 +2306,9 @@ companies:
   website: https://legion.cc
   ats: greenhouse
   ats_slug: legion
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (high): Greenhouse company_name matches; 26 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to legion.co, not legion.cc: a namesake company; 26 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: lightning-network
   name: Lightning Network
   industry: Web3
@@ -2312,7 +2318,7 @@ companies:
   ats_slug: lightning
   enabled: true
   discovered_via: defillama
-  note: 'auto-discovered (medium): slug from domain; 79% of jobs mention the name; 14 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 79% of jobs mention the name; 100% read like Web3; 14 jobs at probe time'
 - slug: makina
   name: Makina
   industry: Web3
@@ -2320,9 +2326,10 @@ companies:
   website: https://app.makina.finance/
   ats: greenhouse
   ats_slug: makina
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (high): Greenhouse company_name matches; 1 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; Greenhouse company_name matches; 100% read like Web3; no domain
+    evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: manifest-trade
   name: Manifest Trade
   industry: Web3
@@ -2332,7 +2339,7 @@ companies:
   ats_slug: manifest
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 7 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: nemo-trading
   name: NEMO Trading
   industry: Web3
@@ -2342,7 +2349,7 @@ companies:
   ats_slug: nemo
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: reserve-protocol
   name: Reserve Protocol
   industry: Web3
@@ -2352,7 +2359,7 @@ companies:
   ats_slug: reserve
   enabled: true
   discovered_via: defillama
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 1 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like Web3; 1 jobs at probe time'
 - slug: reservoir-protocol
   name: Reservoir Protocol
   industry: Web3
@@ -2362,7 +2369,7 @@ companies:
   ats_slug: reservoir
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: risex
   name: RISEx
   industry: Web3
@@ -2372,7 +2379,7 @@ companies:
   ats_slug: rise
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 24 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 0% read like Web3; no domain evidence; 24 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: solstice
   name: Solstice
   industry: Web3
@@ -2380,9 +2387,9 @@ companies:
   website: https://solstice.finance/
   ats: ashby
   ats_slug: solstice
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 16 jobs at probe time'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like Web3; no domain evidence; 16 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: spruceid
   name: SpruceID
   industry: Web3
@@ -2394,7 +2401,7 @@ companies:
   discovered_via: yc
   team_size: 25
   stage: YC Winter 2021 · Early
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 8 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 62% read like Web3; 8 jobs at probe time'
 - slug: symbiotic
   name: Symbiotic
   industry: Web3
@@ -2404,7 +2411,7 @@ companies:
   ats_slug: symbiotic
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 100% read like Web3; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: tau-labs
   name: TAU Labs
   industry: Web3
@@ -2412,9 +2419,9 @@ companies:
   website: https://www.628labs.xyz/
   ats: greenhouse
   ats_slug: tau
-  enabled: true
+  enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (high): Greenhouse company_name matches; 2 jobs at probe time'
+  note: 'auto-discovered (low): jobs point to www.taumotors.com, not 628labs.xyz: a namesake company; 2 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: thera
   name: Thera
   industry: Web3
@@ -2436,7 +2443,7 @@ companies:
   ats_slug: unit
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 100% of jobs mention the name; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 100% of jobs mention the name; 0% read like Web3; no domain evidence; 1 jobs at probe time；身份存疑，需人工复核后再启用'
 - slug: veda
   name: Veda
   industry: Web3
@@ -2446,7 +2453,7 @@ companies:
   ats_slug: veda
   enabled: true
   discovered_via: defillama
-  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 3 jobs at probe time'
+  note: 'auto-discovered (medium): slug from domain; 100% of jobs mention the name; 100% read like Web3; 3 jobs at probe time'
 - slug: wan-bridge
   name: Wan Bridge
   industry: Web3
@@ -2456,7 +2463,8 @@ companies:
   ats_slug: wanbridge
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 67% of jobs mention the name; no domain evidence; 3 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): jobs point to wanbridgegroup.com, not bridge.wanchain.org: a namesake company; 3 jobs at probe
+    time；身份存疑，需人工复核后再启用'
 - slug: wing-finance
   name: Wing Finance
   industry: Web3
@@ -2466,4 +2474,4 @@ companies:
   ats_slug: wing
   enabled: false
   discovered_via: defillama
-  note: 'auto-discovered (low): 0% of jobs mention the name; no domain evidence; 40 jobs at probe time；身份存疑，需人工复核后再启用'
+  note: 'auto-discovered (low): 0% of jobs mention the name; 2% read like Web3; no domain evidence; 40 jobs at probe time；身份存疑，需人工复核后再启用'
