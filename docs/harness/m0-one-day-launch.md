@@ -160,10 +160,10 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 状态 | 数量 |
 |---|---|
-| 未开始 `todo` | 7 |
+| 未开始 `todo` | 6 |
 | 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 0 |
+| 待验证 `verifying` | 1 |
 | 已完成 `done` | 1 |
 | 已取消 `dropped` | 0 |
 
@@ -188,7 +188,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-无
+| 任务 | 标题 | 负责人 | 提交 |
+|---|---|---|---|
+| M0-COL-01 | 定义采集器接口并实现 Greenhouse 采集器 | agent-a | 8749192 |
 
 ### 阻塞
 
@@ -315,13 +317,13 @@ id: M0-COL-01
 priority: P0
 milestone: G1
 deps: [M0-BASE-01]
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: verifying
+owner: agent-a
+lease_until: 2026-12-09T06:29:50Z
+attempts: 1
 max_attempts: 3
 timebox: 4.5h
-commit: -
+commit: 8749192
 verified_by: -
 ```
 
@@ -660,6 +662,8 @@ verified_by: -
 - 2026-12-09 11:27 · agent-verify · M0-BASE-01 · verifying → doing · verify failed: tests/sql/unique_and_readonly_check.sql never tries INSERT INTO jobs as career_readonly (only companies); with INSERT on jobs granted it still exits 0, so it does not cover criterion 4 as claimed. Criteria 1-6 otherwise pass in fresh clone
 - 2026-12-09 11:28 · agent-a · M0-BASE-01 · doing → verifying · 返工：检查脚本改为逐表校验 SELECT/INSERT/UPDATE/DELETE/TRUNCATE 与 schema CREATE，并以只读角色实际 INSERT jobs；分别对三张表授予 INSERT 时脚本均失败；Makefile 不再自动加载 .env · commit=[ac11cb9, b7144ab, 83f2709]
 - 2026-12-09 11:29 · agent-verify · M0-BASE-01 · verifying → done · re-verified at 4b7d884 in fresh clone: all 6 criteria pass; readonly check now catches INSERT/UPDATE/DELETE/TRUNCATE/CREATE grants and missing SELECT; .env no longer overrides DATABASE_URL · verified_by=agent-verify
+- 2026-12-09 11:29 · agent-a · M0-COL-01 · todo → doing · 认领，租约 3 小时
+- 2026-12-09 11:29 · agent-a · M0-COL-01 · doing → verifying · 自测：test_greenhouse + test_http_client 共 15 passed；实测 anthropic 看板 681 个岗位、is_full_sync=True，不存在的看板返回 404 不重试 · commit=8749192
 <!-- harness:log:end -->
 
 ---
