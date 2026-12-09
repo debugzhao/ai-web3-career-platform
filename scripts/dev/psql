@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# psql shim: uses the local psql client when installed, otherwise runs psql inside
+# the docker compose `db` container. A leading postgres:// URL argument is dropped
+# in the container case because the container connects to its own database.
+set -euo pipefail
+if command -v psql >/dev/null 2>&1; then
+  exec psql "$@"
+fi
+if [[ $# -gt 0 && ( -z "$1" || "$1" == postgres://* || "$1" == postgresql://* ) ]]; then
+  shift
+fi
+cd "$(dirname "$0")/../.."
+exec docker compose exec -T db psql -U career -d career -v ON_ERROR_STOP=1 "$@"

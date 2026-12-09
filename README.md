@@ -1,0 +1,28 @@
+# AI & Web3 Career Platform
+
+Aggregates AI and Web3 job postings from official company ATS job boards (Greenhouse, Lever, Ashby) into one searchable site.
+
+- Design: [technical-design.md](technical-design.md)
+- Execution plans: [M0 one-day launch](docs/harness/m0-one-day-launch.md) · [4-week MVP](docs/harness/mvp-4-weeks.md)
+
+## Local setup
+
+Requirements: Docker, [uv](https://docs.astral.sh/uv/), Node.js 20+ and pnpm.
+
+```bash
+cp .env.example .env        # optional; Makefile has local defaults
+make db-up                  # start PostgreSQL 16 in Docker
+make migrate                # apply database/schema.sql (idempotent)
+make test                   # run Python tests
+```
+
+| Command | What it does |
+|---|---|
+| `make db-up` / `make db-down` | Start / stop the local database |
+| `make migrate` | Create tables and the `career_readonly` role |
+| `make test` | Run all Python tests |
+| `make sql FILE=<file>` | Run a SQL file against `DATABASE_URL` |
+| `make collect` | Sync jobs for every enabled company |
+| `make web-dev` | Start the website on http://localhost:3000 |
+
+No local `psql`? Use `scripts/dev/psql "$DATABASE_URL" -c '...'`, which falls back to the client inside the database container.
