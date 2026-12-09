@@ -30,6 +30,10 @@ img { display: block; }
 .cmd input::-webkit-search-cancel-button { filter: invert(.6); }
 .cmd button { height: 26px; padding: 0 10px; border-radius: 4px; font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); flex: none; }
 .cmd button:hover { color: var(--tx); border-color: #34403a; }
+.nav { display: flex; gap: 4px; flex: none; }
+.nav a { height: 28px; padding: 0 10px; border-radius: 4px; display: inline-flex; align-items: center; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.nav a:hover { color: var(--tx); }
+.nav a[aria-current="page"] { color: var(--tx); background: var(--raised); }
 .clock { margin-left: auto; font: 12.5px var(--mono); color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .clock b { color: var(--tx); font-weight: 500; }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--open); animation: pulse 2.4s infinite; }
@@ -146,6 +150,28 @@ table.jobs { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .pager span.off { color: var(--faint); border-color: var(--line2); }
 .foot { padding: 0 20px 32px; font-size: 12px; color: var(--faint); text-align: center; }
 
+/* ---------- 技能画像 ---------- */
+.to-jobs { margin-left: auto; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.to-jobs:hover { color: var(--open); }
+.skill-alert { margin: 14px 20px 0; }
+table.skills { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.skills th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); height: 38px; padding: 0 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.skills td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--line2); vertical-align: middle; }
+.skills th:first-child, .skills td:first-child { padding-left: 20px; }
+.skills .c-rank { width: 56px; font: 12.5px var(--mono); color: var(--faint); }
+.skills .c-skill { width: 180px; font: 500 13.5px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share-cell { display: flex; align-items: center; gap: 12px; }
+.sbar { flex: 1; height: 8px; background: #1c2220; border-radius: 2px; overflow: hidden; }
+.sbar i { display: block; height: 100%; background: var(--open); border-radius: 2px; }
+.sval { width: 120px; flex: none; font: 13px var(--mono); color: var(--tx); white-space: nowrap; }
+.sval small { margin-left: 8px; font-size: 11.5px; color: var(--faint); }
+.skills .c-site, .skills .c-lift { width: 96px; font: 12.5px var(--mono); color: var(--tx2); text-align: right; }
+.skills td.c-lift.hi { color: var(--open); }
+.method { padding: 20px 20px 48px; font-size: 12.5px; color: var(--muted); }
+.method h5 { margin: 0 0 8px; font-size: 12.5px; font-weight: 500; color: var(--tx2); }
+.method ul { margin: 0; padding-left: 18px; line-height: 1.8; }
+.method b { color: var(--unv); font-weight: 500; }
+
 /* ---------- 抽屉 ---------- */
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(540px, 100vw); background: var(--panel); border-left: 1px solid var(--line); z-index: 21; transform: translateX(100%); visibility: hidden; transition: transform .24s cubic-bezier(.2,.8,.2,1), visibility 0s .24s; overflow-y: auto; }
@@ -223,6 +249,12 @@ table.jobs { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .track.empty { display: none; } .payv.na { margin-top: 0; }
   .bar { padding: 10px 14px; flex-wrap: wrap; }
   .kv { grid-template-columns: 1fr 1fr; } .dh { padding: 16px 18px; } .db { padding: 4px 18px 30px; }
+  .nav a { padding: 0 6px; }
+  .cmd { min-width: 0; }
+  .bar .n { white-space: normal; }
+  .skills .c-rank, .skills .c-site { display: none; }
+  .skills .c-skill { width: 110px; } .skills .c-lift { width: 64px; } .sval { width: 64px; } .sval small { display: none; }
+  .skills th:nth-child(2), .skills td:nth-child(2) { padding-left: 14px; }
 }
 @media (max-width: 480px) {
   .stat { padding: 14px 14px 12px; }

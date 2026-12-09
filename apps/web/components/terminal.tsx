@@ -43,6 +43,20 @@ function Hidden({ filters, omit }: { filters: SearchFilters; omit: string[] }) {
   );
 }
 
+/** Links between the site's pages; `current` is marked for assistive tech and styled as active. */
+export function Nav({ current }: { current: "jobs" | "skills" }) {
+  return (
+    <nav className="nav" aria-label="页面">
+      <a href="/" aria-current={current === "jobs" ? "page" : undefined}>
+        职位
+      </a>
+      <a href="/skills" data-testid="nav-skills" aria-current={current === "skills" ? "page" : undefined}>
+        技能画像
+      </a>
+    </nav>
+  );
+}
+
 export function TopBar({ filters, lastSyncAt }: { filters: SearchFilters; lastSyncAt: Date | null }) {
   return (
     <header className="top">
@@ -50,6 +64,7 @@ export function TopBar({ filters, lastSyncAt }: { filters: SearchFilters; lastSy
         <i />
         <span>AI×WEB3 / JOBS</span>
       </a>
+      <Nav current="jobs" />
       <form className="cmd" action="/" method="get" role="search">
         <span aria-hidden>›</span>
         <input
