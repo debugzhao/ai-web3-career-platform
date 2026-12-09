@@ -31,7 +31,7 @@ export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)"
 
 ```bash
 export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)" CAREER_READONLY_PASSWORD="$(sed -n 's/^CAREER_READONLY_PASSWORD=//p' .env.prod)"
-uv run python -m database.migrate        # 加列：职能、职级、签证、远程范围、技能、JD 纯文本；新表 job_sources
+uv run python -m database.migrate        # 加列：职能、职级、签证、远程范围、技能、JD 纯文本、国家；新表 job_sources；放宽 ATS 取值
 uv run python -m pipelines.enrich        # 回填存量职位（约 1～3 分钟，跨洋写入更久）
 uv run python -m workers.community       # 首次抓取 Hacker News，之后由定时任务每 6 小时跑一次
 ```
@@ -69,7 +69,7 @@ uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md
 
 | 日志里的原因 | 含义 | 处理 |
 |---|---|---|
-| `HTTP 404` | 企业换了 ATS 或改了看板标识 | 在 `configs/companies.yaml` 中修正 `ats_slug`，或设为 `enabled: false` 并写明 `note` |
+| `HTTP 404` | 企业换了 ATS 或改了看板标识 | 在 `configs/companies.yaml` 中修正 `ats` 和 `ats_slug`（旧 ATS 下的岗位会在新 ATS 连续两次完整同步后自动关闭），或设为 `enabled: false` 并写明 `note` |
 | `HTTP 403` | 来源限制访问 | 不要绕过；把该企业设为 `enabled: false`，记录原因，等 MVP 的授权评估 |
 | `HTTP 429 ... gave up` | 被限流且重试后仍失败 | 偶发可忽略，下一轮会自动重试；连续出现时降低频率 |
 | `Timeout` / `ConnectError` | 来源或网络暂时不可用 | 偶发可忽略；同一来源大面积超时时查看对方状态页 |
