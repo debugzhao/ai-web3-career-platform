@@ -163,17 +163,17 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 未开始 `todo` | 6 |
 | 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 1 |
-| 已完成 `done` | 1 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 2 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：1 / 10（10%，不含已取消任务）
+**任务完成率**：2 / 10（20%，不含已取消任务）
 
 ### 里程碑
 
 | 里程碑 | 权重 | 任务数 | 已完成 | 达成 |
 |---|---|---|---|---|
-| G1 | 40 | 6 | 1 | — |
+| G1 | 40 | 6 | 2 | — |
 | G2 | 20 | 1 | 0 | — |
 | G3 | 40 | 3 | 0 | — |
 
@@ -188,9 +188,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-| 任务 | 标题 | 负责人 | 提交 |
-|---|---|---|---|
-| M0-COL-01 | 定义采集器接口并实现 Greenhouse 采集器 | agent-a | 8749192 |
+无
 
 ### 阻塞
 
@@ -317,14 +315,14 @@ id: M0-COL-01
 priority: P0
 milestone: G1
 deps: [M0-BASE-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T06:29:50Z
 attempts: 1
 max_attempts: 3
 timebox: 4.5h
 commit: 8749192
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：定下所有采集器共用的接口、HTTP 客户端和统一岗位结构，并用 Greenhouse 跑通第一个实现，让 Lever、Ashby 可以照着并行开发。
@@ -348,7 +346,7 @@ verified_by: -
   ```bash
   uv run pytest tests/collectors/test_greenhouse.py tests/collectors/test_http_client.py -v
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 在 HEAD 4ea4d66 验收（相关文件自 8749192 起无改动）：上述 pytest 15 passed、退出 0。另用仓库外的 respx 脚本补测 11 项全部通过：429+`Retry-After: 1` 按真实时钟约 1.004 秒后重试成功；连续 4 次 503 共请求 4 次、退避 2/4/8 秒，`FetchResult.succeeded=False`，无异常抛出；403 和 404 都只请求 1 次、不 sleep，`error` 含状态码；无 `Retry-After` 的 429 走指数退避，HTTP-date 格式的 `Retry-After` 能正确解析；同一域名 4 个并发请求间隔约 1.00 秒；6 个域名并发时峰值 3；超时 20 秒；请求带 `content=true`。实网请求 2 次：anthropic 返回 681 条，succeeded=True、is_full_sync=True；不存在的企业标识返回 404，succeeded=False。`verify_job` 返回 `unknown`，fixture 中发布时间为空的岗位 `published_at` 为 None。非阻塞问题：`TooManyRedirects`/`DecodingError` 和岗位结构异常（如 `location` 为字符串）会从 `fetch_jobs` 抛出，需由同步层按企业捕获；`Retry-After` 被截断在 300 秒；在全局并发信号量上排队时，同一域名请求间隔可能小于 1 秒。
 
 #### M0-COL-02 实现 Lever 采集器
 
@@ -664,6 +662,7 @@ verified_by: -
 - 2026-12-09 11:29 · agent-verify · M0-BASE-01 · verifying → done · re-verified at 4b7d884 in fresh clone: all 6 criteria pass; readonly check now catches INSERT/UPDATE/DELETE/TRUNCATE/CREATE grants and missing SELECT; .env no longer overrides DATABASE_URL · verified_by=agent-verify
 - 2026-12-09 11:29 · agent-a · M0-COL-01 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 11:29 · agent-a · M0-COL-01 · doing → verifying · 自测：test_greenhouse + test_http_client 共 15 passed；实测 anthropic 看板 681 个岗位、is_full_sync=True，不存在的看板返回 404 不重试 · commit=8749192
+- 2026-12-09 11:31 · agent-verify · M0-COL-01 · verifying → done · all 7 criteria pass (15 card tests + 11 extra respx scenarios + 2 live requests); non-blocking: TooManyRedirects/malformed job shape can escape fetch_jobs, Retry-After capped at 300s · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
