@@ -341,7 +341,7 @@ export function Rail({ filters, o }: { filters: SearchFilters; o: Overview | nul
   );
 }
 
-export function ResultBar({ filters, total }: { filters: SearchFilters; total: number }) {
+export function ResultBar({ filters, total, postings }: { filters: SearchFilters; total: number; postings: number }) {
   const chips: { label: string; href: string }[] = [];
   if (filters.q) chips.push({ label: `“${filters.q}”`, href: buildHref(filters, { q: "" }) });
   if (filters.industry) chips.push({ label: filters.industry, href: buildHref(filters, { industry: null }) });
@@ -356,9 +356,15 @@ export function ResultBar({ filters, total }: { filters: SearchFilters; total: n
   if (statusChanged) chips.push({ label: `状态：${filters.statuses.map((s) => STATUS_LABELS[s]).join(" / ")}`, href: buildHref(filters, { statuses: [...DEFAULT_STATUSES] }) });
   return (
     <div className="bar">
-      <div className="n" data-testid="result-count" data-total={total}>
+      <div
+        className="n"
+        data-testid="result-count"
+        data-total={total}
+        data-postings={postings}
+        title={postings > total ? "同一家公司用同一个标题发布的多条招聘已合并成一行" : undefined}
+      >
         {formatNumber(total)}
-        <small>个职位</small>
+        <small>个职位{postings > total ? ` · 合并自 ${formatNumber(postings)} 条招聘` : ""}</small>
       </div>
       <div className="chips">
         {chips.map((c) => (

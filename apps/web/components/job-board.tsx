@@ -18,7 +18,7 @@ import {
   safeExternalUrl,
   workModeLabel,
 } from "@/lib/format";
-import type { JobDetail, JobListItem, PayBand } from "@/lib/jobs";
+import type { JobDetail, JobListItem, JobVariant, PayBand } from "@/lib/jobs";
 import { STATUS_LABELS, VISA_LABELS, isOfficialSource, sourceLabel } from "@/lib/taxonomy";
 
 import { JobDescription } from "./job-description";
@@ -44,8 +44,19 @@ function bandLabel(job: JobListItem): string {
   return `${job.industry} · ${job.sub_industry ?? "其他"}`;
 }
 
-function modeText(job: JobListItem): string {
+function modeText(job: Pick<JobListItem, "work_mode" | "remote_scope">): string {
   return `${workModeLabel(job.work_mode)}${job.remote_scope ? ` · ${job.remote_scope}` : ""}`;
+}
+
+/** Distinct locations across the postings merged into a row, in list order. */
+function variantLocations(variants: JobVariant[]): string[] {
+  return [...new Set(variants.map((v) => formatLocation(v)))];
+}
+
+/** Location cell text: the single location, or the first one plus how many more there are. */
+function locationText(job: JobListItem): string {
+  const places = job.variants ? variantLocations(job.variants) : [];
+  return places.length > 1 ? `${places[0]} 等 ${places.length} 个地点` : formatLocation(job);
 }
 
 function Logo({ job }: { job: JobListItem }) {
@@ -168,6 +179,7 @@ export function JobBoard({
                 data-testid="job-item"
                 data-job-id={j.job_id}
                 data-industry={j.industry}
+                data-variants={j.variant_count}
                 data-work-mode={j.work_mode}
                 data-countries={(j.countries ?? []).join(",")}
                 data-status={j.status}
@@ -190,6 +202,11 @@ export function JobBoard({
                       <span className="role-s">
                         <span data-testid="job-company">{j.company_name}</span>
                         {subline(j)}
+                        {j.variant_count > 1 && (
+                          <b className="merged" title="这家公司用同一个标题发布了多条招聘，已合并显示">
+                            {j.variant_count} 条招聘
+                          </b>
+                        )}
                       </span>
                     </div>
                   </div>
@@ -201,8 +218,8 @@ export function JobBoard({
                   </div>
                 </td>
                 <td className="c-loc">
-                  <div className="loc">
-                    {formatLocation(j)}
+                  <div className="loc" title={j.variants ? variantLocations(j.variants).join("\n") : undefined}>
+                    {locationText(j)}
                     <small className={j.work_mode === "remote" ? "rm" : ""}>{modeText(j)}</small>
                   </div>
                 </td>
@@ -385,6 +402,40 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
             ))}
           </dl>
         </div>
+        {job.variants && job.variants.length > 1 && (
+          <div className="blk">
+            <h5>
+              同名招聘
+              <span>{job.company_name} 用这个标题发布了 {job.variants.length} 条，各有独立的申请页</span>
+            </h5>
+            <ul className="variants" data-testid="job-variants">
+              {job.variants.map((v) => {
+                const vHref = job.status !== "closed" ? safeExternalUrl(v.apply_url) : null;
+                const body = (
+                  <>
+                    <span className="v-loc">{formatLocation(v)}</span>
+                    <small className={v.work_mode === "remote" ? "rm" : ""}>{modeText(v)}</small>
+                    <time title={v.published_at ? formatDate(new Date(v.published_at)) : undefined}>
+                      {ageShort(v.published_at, now)}
+                    </time>
+                  </>
+                );
+                return (
+                  <li key={v.job_id} className={v.job_id === job.job_id ? "cur" : ""}>
+                    {vHref ? (
+                      <a data-testid="variant-link" href={vHref} target="_blank" rel="noopener noreferrer">
+                        {body}
+                        <i aria-hidden>↗</i>
+                      </a>
+                    ) : (
+                      <span>{body}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
         <div className="blk">
           <h5>
             来源与状态记录

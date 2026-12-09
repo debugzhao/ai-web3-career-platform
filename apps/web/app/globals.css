@@ -109,6 +109,17 @@ table.jobs { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .role-t:focus-visible { outline: 1px solid var(--open); outline-offset: 2px; border-radius: 2px; }
 .role-s { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .role-s em { font-style: normal; color: var(--unv); }
+.role-s .merged { margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: var(--raised); color: var(--tx2); font: 11.5px var(--mono); font-weight: 400; }
+.variants { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; max-height: 264px; overflow-y: auto; }
+.variants li + li { border-top: 1px solid var(--line); }
+.variants li > * { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px 14px; gap: 12px; align-items: center; padding: 8px 12px; font-size: 13px; color: var(--tx2); text-decoration: none; }
+.variants li.cur > * { background: var(--raised); }
+.variants a:hover { color: var(--tx); background: var(--raised); }
+.variants .v-loc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.variants small { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.variants small.rm { color: var(--open); }
+.variants time { font: 12px var(--mono); color: var(--faint); text-align: right; }
+.variants i { font-style: normal; color: var(--faint); }
 .jobs tr.closed .role-t { color: var(--faint); text-decoration: line-through; }
 .jobs tr.closed .lg { opacity: .4; }
 .sec { font-size: 13px; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

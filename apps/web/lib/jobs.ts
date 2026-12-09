@@ -4,7 +4,23 @@ import { getSql } from "./db";
 import { PAGE_SIZE, type Industry, type SearchFilters } from "./search-params";
 import { CATEGORIES, SENIORITIES } from "./taxonomy";
 
+/** One posting inside a merged row: same company, title and status, but its own location and apply page. */
+export interface JobVariant {
+  job_id: string;
+  location_raw: string | null;
+  city: string | null;
+  country: string | null;
+  work_mode: JobListItem["work_mode"];
+  remote_scope: string | null;
+  apply_url: string;
+  /** ISO timestamp (the list comes from a JSON aggregate). */
+  published_at: string | null;
+}
+
 // List rows carry structured fields only; the JD text is loaded per job by getJobDetail().
+// Companies often post one opening per location or headcount under the same title, each with its own
+// posting id. Those are merged into one row: the row shows the posting that sorts first, and
+// `variants` lists every posting in the group (including the shown one).
 export interface JobListItem {
   job_id: string;
   title: string;
@@ -37,11 +53,18 @@ export interface JobListItem {
   industry: Industry;
   sub_industry: string | null;
   company_open: number;
+  /** Postings merged into this row that match the current filters; 1 when nothing was merged. */
+  variant_count: number;
+  /** Every posting in the group, newest first; null when variant_count is 1. */
+  variants: JobVariant[] | null;
 }
 
 export interface JobSearchResult {
   jobs: JobListItem[];
+  /** Rows after merging same-title postings; drives pagination. */
   total: number;
+  /** Individual postings behind those rows. */
+  postings: number;
 }
 
 export interface SourceHealth {
@@ -163,6 +186,8 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
   const where = conditions.reduce((acc, cond) => sql`${acc} AND ${cond}`);
   const offset = (filters.page - 1) * PAGE_SIZE;
 
+  // `j` is the `matched` CTE below, so the same ordering picks the posting shown for each merged
+  // group and then orders the groups.
   const dir = filters.dir === "asc" ? sql`ASC` : sql`DESC`;
   const orderBy =
     filters.sort === "seen"
@@ -170,32 +195,61 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
       : filters.sort === "pay"
         ? sql`${annualPayMax(sql)} ${dir} NULLS LAST, j.published_at DESC NULLS LAST, j.job_id`
         : filters.sort === "company"
-          ? sql`c.name ${dir}, j.published_at DESC NULLS LAST, j.job_id`
+          ? sql`j.company_name ${dir}, j.published_at DESC NULLS LAST, j.job_id`
           : sql`j.published_at ${dir} NULLS LAST, j.job_id`;
+  // Same company, same title (ignoring case and spacing) and same status = one row.
+  const titleKey = sql`lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))`;
+  const matched = sql`
+    SELECT j.job_id, j.company_id, j.title, j.source, j.department, j.location_raw, j.city, j.country, j.countries,
+           j.work_mode, j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period,
+           j.apply_url, j.status, j.published_at, j.first_seen_at, j.last_seen_at, j.updated_at,
+           j.job_category, j.seniority, j.visa_sponsorship, j.remote_scope,
+           c.name AS company_name, c.website AS company_website, c.industry, c.sub_industry,
+           ${titleKey} AS title_key
+    FROM jobs j
+    JOIN companies c ON c.id = j.company_id
+    WHERE ${where}
+  `;
 
   const [rows, countRows] = await Promise.all([
     sql<JobListItem[]>`
+      WITH matched AS (${matched}),
+      ranked AS (
+        SELECT j.*,
+               row_number() OVER (PARTITION BY j.company_id, j.status, j.title_key ORDER BY ${orderBy}) AS rn,
+               count(*) OVER (PARTITION BY j.company_id, j.status, j.title_key)::int AS variant_count
+        FROM matched j
+      )
       SELECT j.job_id, j.title, j.source, j.department, j.location_raw, j.city, j.country, j.countries, j.work_mode,
              j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period,
              j.apply_url, j.status, j.published_at, j.first_seen_at, j.last_seen_at, j.updated_at,
              j.job_category, j.seniority, j.visa_sponsorship, j.remote_scope,
-             c.name AS company_name, c.website AS company_website, c.industry, c.sub_industry,
-             (SELECT count(*)::int FROM jobs o WHERE o.company_id = c.id AND o.status = 'open') AS company_open
-      FROM jobs j
-      JOIN companies c ON c.id = j.company_id
-      WHERE ${where}
+             j.company_name, j.company_website, j.industry, j.sub_industry,
+             (SELECT count(*)::int FROM jobs o WHERE o.company_id = j.company_id AND o.status = 'open') AS company_open,
+             j.variant_count,
+             CASE WHEN j.variant_count > 1 THEN (
+               SELECT jsonb_agg(jsonb_build_object(
+                        'job_id', v.job_id, 'location_raw', v.location_raw, 'city', v.city, 'country', v.country,
+                        'work_mode', v.work_mode, 'remote_scope', v.remote_scope, 'apply_url', v.apply_url,
+                        'published_at', v.published_at)
+                      ORDER BY v.published_at DESC NULLS LAST, v.job_id)
+               FROM matched v
+               WHERE v.company_id = j.company_id AND v.status = j.status AND v.title_key = j.title_key
+             ) END AS variants
+      FROM ranked j
+      WHERE j.rn = 1
       ORDER BY ${orderBy}
       LIMIT ${PAGE_SIZE} OFFSET ${offset}
     `,
-    sql<{ total: number }[]>`
-      SELECT count(*)::int AS total
+    sql<{ total: number; postings: number }[]>`
+      SELECT count(DISTINCT (j.company_id, j.status, ${titleKey}))::int AS total, count(*)::int AS postings
       FROM jobs j
       JOIN companies c ON c.id = j.company_id
       WHERE ${where}
     `,
   ]);
 
-  return { jobs: rows, total: countRows[0]?.total ?? 0 };
+  return { jobs: rows, total: countRows[0]?.total ?? 0, postings: countRows[0]?.postings ?? 0 };
 }
 
 /** Site-wide numbers for the ticker tape, stats band, filter counts and salary comparison. */

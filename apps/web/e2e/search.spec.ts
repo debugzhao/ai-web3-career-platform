@@ -249,12 +249,48 @@ test.describe("job search page", () => {
     expect(await totalOnPage(page)).toBe(all);
   });
 
+  test("postings with the same company and title are merged into one row", async ({ page }) => {
+    for (const path of ["/", qs({ sort: "company", dir: "asc" }), qs({ page: "2" })]) {
+      const items = await open(page, path);
+      const keys = items.map((i) => `${i.company}|${i.status}|${i.title.trim().replace(/\s+/g, " ").toLowerCase()}`);
+      expect(new Set(keys).size, `duplicate rows on ${path}`).toBe(keys.length);
+    }
+
+    // A merged row lists every posting in the drawer, each with its own apply link.
+    test.skip(!DB_URL, "DATABASE_URL_READONLY is not set; cannot look up a merged group");
+    const sql = postgres(DB_URL!, { max: 1, connect_timeout: 5 });
+    let group: { title: string; n: number } | undefined;
+    try {
+      [group] = await sql<{ title: string; n: number }[]>`
+        SELECT min(j.title) AS title, count(*)::int AS n FROM jobs j
+        WHERE j.status = 'open' GROUP BY j.company_id, lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))
+        HAVING count(*) BETWEEN 2 AND 10 ORDER BY count(*) DESC, min(j.title) LIMIT 1`;
+    } finally {
+      await sql.end();
+    }
+    test.skip(!group, "no company posts the same title twice");
+    await open(page, qs({ q: group!.title }));
+    const merged = page.locator('[data-testid="job-item"]:not([data-variants="1"])').first();
+    await expect(merged).toHaveCount(1);
+    const n = Number(await merged.getAttribute("data-variants"));
+    const done = page.waitForResponse((r) => r.url().includes("/api/jobs/"));
+    await merged.getByTestId("job-title").click();
+    await done;
+    const links = page.getByTestId("job-variants").locator("li");
+    await expect(links).toHaveCount(n);
+    const hrefs = await page.getByTestId("variant-link").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+    for (const href of hrefs) expect(href).toMatch(/^https?:\/\//);
+    expect(await page.getByTestId("variant-link").first().getAttribute("rel")).toContain("noopener");
+  });
+
   test("closed jobs never appear in results", async ({ page }) => {
     test.skip(!DB_URL, "DATABASE_URL_READONLY is not set; cannot look up closed jobs");
     const sql = postgres(DB_URL!, { max: 1, connect_timeout: 5 });
     try {
+      // Same company + title + status postings are merged into one row (lib/jobs.ts).
       const [{ open_total }] = await sql<{ open_total: number }[]>`
-        SELECT count(*)::int AS open_total FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.status IN ('open', 'unverified')`;
+        SELECT count(DISTINCT (j.company_id, j.status, lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))))::int AS open_total
+        FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.status IN ('open', 'unverified')`;
       // Closed jobs whose title matches the fewest open jobs, so all result pages can be walked.
       const closed = await sql<{ title: string; apply_url: string; open_matches: number }[]>`
         WITH recent_closed AS (
@@ -269,7 +305,7 @@ test.describe("job search page", () => {
         ORDER BY open_matches, rc.title
         LIMIT 3`;
 
-      // The unfiltered total equals the number of open plus unverified jobs.
+      // The unfiltered total equals the number of merged open plus unverified rows.
       await open(page, "/");
       expect(await totalOnPage(page)).toBe(open_total);
 

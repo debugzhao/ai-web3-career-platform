@@ -55,7 +55,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           ) : (
             <>
-              <ResultBar filters={filters} total={result.total} />
+              <ResultBar filters={filters} total={result.total} postings={result.postings} />
               {result.jobs.length === 0 ? (
                 <div data-testid="empty-state" className="notice">
                   {result.total > 0 ? (
