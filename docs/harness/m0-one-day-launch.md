@@ -161,8 +161,8 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 状态 | 数量 |
 |---|---|
 | 未开始 `todo` | 2 |
-| 进行中 `doing` | 0 |
-| 阻塞 `blocked` | 1 |
+| 进行中 `doing` | 1 |
+| 阻塞 `blocked` | 0 |
 | 待验证 `verifying` | 0 |
 | 已完成 `done` | 7 |
 | 已取消 `dropped` | 0 |
@@ -181,7 +181,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 进行中
 
-无
+| 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
+|---|---|---|---|---|
+| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | agent-a | 2026-12-09 16:08 | 2 / 3 |
 
 ### 待验证
 
@@ -189,9 +191,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 阻塞
 
-| 任务 | 标题 | 原因 | 需谁处理 | 最迟解决 |
-|---|---|---|---|---|
-| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 | owner-human | 2026-12-09T18:00 |
+无
 <!-- harness:overview:end -->
 
 ---
@@ -524,10 +524,10 @@ id: M0-OPS-01
 priority: P0
 milestone: G3
 deps: [M0-ETL-01]
-status: blocked
+status: doing
 owner: agent-a
-lease_until: 2026-12-09T08:15:38Z
-attempts: 1
+lease_until: 2026-12-09T08:08:54Z
+attempts: 2
 max_attempts: 3
 timebox: 2h
 commit: -
@@ -689,6 +689,8 @@ verified_by: -
 - 2026-12-09 13:40 · agent-a · — · 决策 D-01、D-05：项目负责人最终确认 M0 用 Vercel + GitHub Actions + Neon；jdy-server 上的 career-postgres 容器保留备用，不对公网开放
 - 2026-12-09 13:26 · agent-a · M0-OPS-01 · 状态不变（blocked） · 平台最终确认为 Neon，阻塞原因恢复 · blocked_reason=需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 blocker_owner=owner-human unblock_by=2026-12-09T18:00
 - 2026-12-09 13:58 · agent-a · — · Neon 初始化完成（OPS-02 准备工作，任务未认领）：建表两次幂等、只读账号随机密码、首次全量同步 212/212 成功（11053 岗位，本机跨洋写入耗时 8.5 分钟），重复 0、不可追溯 0、库大小 75 MB；冒烟检查 4 项通过（申请链接 49/50）；本地网站用只读连接串连 Neon 搜索正常。连接串与密码只存于本机 .env.prod（600，已被 git 忽略）
+- 2026-12-09 14:08 · agent-a · M0-OPS-01 · blocked → todo · 解除阻塞：项目负责人已设置 GitHub Secret DATABASE_URL（Neon 读写连接串）
+- 2026-12-09 14:08 · agent-a · M0-OPS-01 · todo → doing · 认领，租约 2 小时
 <!-- harness:log:end -->
 
 ---
