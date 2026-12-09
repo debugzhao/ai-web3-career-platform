@@ -189,7 +189,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
-| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | ac11cb9 |
+| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | ac11cb9, b7144ab |
 
 ### 阻塞
 
@@ -235,7 +235,7 @@ lease_until: 2026-12-09T06:21:24Z
 attempts: 1
 max_attempts: 2
 timebox: 2h
-commit: ac11cb9
+commit: [ac11cb9, b7144ab]
 verified_by: -
 ```
 
@@ -656,6 +656,7 @@ verified_by: -
 - 2026-12-09 11:21 · agent-a · M0-BASE-01 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 11:21 · agent-data · M0-DATA-01 · todo → doing · 认领，租约 4 小时
 - 2026-12-09 11:24 · agent-a · M0-BASE-01 · doing → verifying · 自测：migrate 两次成功；唯一约束与只读检查通过（授予 INSERT 后检查脚本按预期失败）；make test 2 passed；新增 scripts/dev/psql 与 make sql 以应对本机无 psql · commit=ac11cb9
+- 2026-12-09 11:24 · agent-a · M0-BASE-01 · 状态不变（verifying） · 补充：数据库端口可用 DB_PORT 覆盖，便于在全新克隆中并行验收 · commit=[ac11cb9, b7144ab]
 <!-- harness:log:end -->
 
 ---
