@@ -66,7 +66,7 @@ def test_matching_official_job_gets_platform_source(conn):
                              apply_url="https://jobs.ashbyhq.com/x/1")
     apply_result(conn, cid, "ashby", FetchResult(jobs=[official], succeeded=True, is_full_sync=True), T0)
 
-    stats = load_posts(conn, [_post(conn, "2", company.name, "Solidity Engineer")], T0, WEB3_CAREER)
+    stats = load_posts(conn, [_post(conn, "2", company.name, "Sr. Solidity Engineer (100% Remote)")], T0, WEB3_CAREER)
     assert (stats.linked, stats.unverified, stats.new_companies) == (1, 0, 0)
     kind, label, url = conn.execute(
         "SELECT kind, label, url FROM job_sources WHERE source = 'web3career' AND external_id = %s",
@@ -84,3 +84,39 @@ def test_platform_posts_expire_after_ttl_without_touching_other_sources(conn):
     assert stats.expired >= 1
     assert conn.execute("SELECT status FROM jobs WHERE source = 'web3career' AND external_job_id = %s",
                         (post.external_id,)).fetchone()[0] == "closed"
+
+
+def _official(conn, cid, ext, title):
+    job = NormalizedJob(source="ashby", external_job_id=f"{conn.tag}-{ext}", title=title,
+                        apply_url=f"https://jobs.ashbyhq.com/x/{ext}")
+    return job
+
+
+def test_different_roles_are_never_merged(conn):
+    """Counterexamples found in review (2026-12-09): each post is a different job from the official one."""
+    company = CompanyEntry(slug=f"nu-{conn.tag}", name=f"Nu {conn.tag}", industry="Web3",
+                           ats="ashby", ats_slug=f"nu-{conn.tag}")
+    cid = upsert_companies(conn, [company])[company.slug]
+    officials = ["Senior Devops Engineer", "Product Marketing Manager", "Inside Sales Representative (L2)",
+                 "Backend Engineer (Java) - Trading", "Research Data Analyst", "Staff Backend Engineer"]
+    jobs = [_official(conn, cid, f"o{i}", t) for i, t in enumerate(officials)]
+    apply_result(conn, cid, "ashby", FetchResult(jobs=jobs, succeeded=True, is_full_sync=True), T0)
+    posts = ["Senior Fullstack Engineer", "Senior Product Manager", "Inside Sales Representative (L1)",
+             "Backend Engineer - Payment (Java)", "Research Data Scientist", "Senior Backend Engineer, Markets"]
+    stats = load_posts(conn, [_post(conn, f"p{i}", company.name, t) for i, t in enumerate(posts)], T0, WEB3_CAREER)
+    assert (stats.linked, stats.unverified) == (0, len(posts))
+
+
+def test_one_post_per_official_job(conn):
+    """Several posts with the same title only claim one official job; the rest stay visible."""
+    company = CompanyEntry(slug=f"xi-{conn.tag}", name=f"Xi {conn.tag}", industry="Web3",
+                           ats="ashby", ats_slug=f"xi-{conn.tag}")
+    cid = upsert_companies(conn, [company])[company.slug]
+    apply_result(conn, cid, "ashby", FetchResult(jobs=[_official(conn, cid, "o", "Staff Backend Engineer")],
+                                                 succeeded=True, is_full_sync=True), T0)
+    posts = [_post(conn, f"q{i}", company.name, "Staff Backend Engineer") for i in range(3)]
+    stats = load_posts(conn, posts, T0, WEB3_CAREER)
+    assert (stats.linked, stats.unverified) == (1, 2)
+    # Re-running keeps the same single link instead of moving it between posts.
+    again = load_posts(conn, posts, T0, WEB3_CAREER)
+    assert (again.linked, again.unverified) == (1, 2)

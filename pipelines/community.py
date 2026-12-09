@@ -47,10 +47,17 @@ def _hn_label(post: CommunityPost) -> str:
 
 
 HACKER_NEWS = Channel(SOURCE, "community", "hn-", "社区来源", UNVERIFIED_TTL, _hn_label)
-TITLE_MATCH_THRESHOLD = 0.6
+# A post is merged into an official job only when the titles say the same thing. A false
+# merge hides a real, different job, which is worse than keeping a duplicate.
+TITLE_MATCH_THRESHOLD = 0.85
 
 _COMPANY_SUFFIX = re.compile(r"\b(inc|llc|ltd|corp|corporation|co|gmbh|labs?|technologies|technology|hq|the)\b")
-_STOPWORDS = {"senior", "sr", "staff", "principal", "lead", "junior", "the", "and", "of", "for", "a", "an", "to", "in", "at", "remote", "i", "ii", "iii"}
+# Only filler and work-mode words are ignored: level words (senior, staff, ii, l2) and
+# specialisations (payments, trading) distinguish different roles.
+_STOPWORDS = {"the", "and", "of", "for", "a", "an", "to", "in", "at", "remote", "hybrid", "onsite"}
+_ALIASES = {"sr": "senior", "jr": "junior", "eng": "engineer", "mgr": "manager"}
+# Only asides about where/how you work are dropped; "(L1)" vs "(L2)" must stay different roles.
+_WORK_MODE_ASIDE = re.compile(r"[(\[][^)\]]*\b(remote|hybrid|on-?site|anywhere|worldwide)\b[^)\]]*[)\]]", re.I)
 
 
 def normalize_company(name: str) -> str:
@@ -59,7 +66,8 @@ def normalize_company(name: str) -> str:
 
 
 def title_tokens(title: str) -> set[str]:
-    return {t for t in re.findall(r"[a-z0-9+#]+", title.lower()) if t not in _STOPWORDS}
+    text = _WORK_MODE_ASIDE.sub(" ", title.lower())  # e.g. "(100% REMOTE)"
+    return {_ALIASES.get(t, t) for t in re.findall(r"[a-z0-9+#]+", text) if t not in _STOPWORDS}
 
 
 def title_similarity(a: str, b: str) -> float:
@@ -106,15 +114,22 @@ def _ensure_company(
     return row[0]
 
 
-def _best_official_match(conn: Connection, company_id: Any, title: str) -> Any | None:
+def _best_official_match(
+    conn: Connection, company_id: Any, title: str, channel: Channel, external_id: str, claimed: set[Any]
+) -> Any | None:
+    """The open official job this post duplicates, matched one-to-one; None when unsure."""
     rows = conn.execute(
-        "SELECT job_id, title FROM jobs WHERE company_id = %s AND status = 'open' AND source = ANY(%s)",
-        (company_id, list(OFFICIAL_SOURCES)),
+        """
+        SELECT j.job_id, j.title FROM jobs j
+        WHERE j.company_id = %s AND j.status = 'open' AND j.source = ANY(%s)
+          AND NOT EXISTS (SELECT 1 FROM job_sources s
+                          WHERE s.job_id = j.job_id AND s.source = %s AND s.external_id <> %s)
+        """,
+        (company_id, list(OFFICIAL_SOURCES), channel.source, external_id),
     ).fetchall()
-    best = max(rows, key=lambda r: title_similarity(title, r[1]), default=None)
-    if best and title_similarity(title, best[1]) >= TITLE_MATCH_THRESHOLD:
-        return best[0]
-    return None
+    scored = [(title_similarity(title, t), job_id) for job_id, t in rows if job_id not in claimed]
+    score, best = max(scored, key=lambda x: x[0], default=(0.0, None))
+    return best if score >= TITLE_MATCH_THRESHOLD else None
 
 
 UPSERT_UNVERIFIED = """
@@ -149,10 +164,12 @@ def load_posts(
 ) -> CommunityStats:
     stats = CommunityStats()
     index = _company_index(conn)
+    claimed: set[Any] = set()  # official jobs already matched in this batch (one post per job)
     for post in {p.external_id: p for p in posts}.values():
         company_id = _ensure_company(conn, post, index, stats, channel)
-        official = _best_official_match(conn, company_id, post.title)
+        official = _best_official_match(conn, company_id, post.title, channel, post.external_id, claimed)
         if official is not None:
+            claimed.add(official)
             conn.execute(
                 """
                 INSERT INTO job_sources (job_id, kind, source, external_id, label, url, first_seen_at, last_seen_at)

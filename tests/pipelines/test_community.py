@@ -8,7 +8,7 @@ import pytest
 
 from collectors.community.hackernews import CommunityPost
 from collectors.core.base import FetchResult, NormalizedJob
-from pipelines.community import UNVERIFIED_TTL, load_posts, normalize_company, title_similarity
+from pipelines.community import TITLE_MATCH_THRESHOLD, UNVERIFIED_TTL, load_posts, normalize_company, title_similarity
 from pipelines.load import CompanyEntry, apply_result, upsert_companies
 
 T0 = datetime(2026, 12, 9, tzinfo=timezone.utc)
@@ -16,8 +16,11 @@ T0 = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
 def test_normalize_and_similarity():
     assert normalize_company("Acme Labs, Inc.") == normalize_company("acme")
-    assert title_similarity("Senior Backend Engineer", "Backend Engineer") == 1.0
+    assert title_similarity("Sr. Backend Engineer", "Senior Backend Engineer") == 1.0
+    assert title_similarity("Backend Engineer (Remote, US)", "Backend Engineer") == 1.0
     assert title_similarity("Designer", "Backend Engineer") == 0.0
+    # Level words distinguish roles: a senior post is not the same job as a mid-level one.
+    assert title_similarity("Senior Backend Engineer", "Backend Engineer") < TITLE_MATCH_THRESHOLD
 
 
 @pytest.fixture
@@ -64,7 +67,7 @@ def test_unknown_company_post_is_unverified_then_merged_when_official_appears(co
     # The same company now publishes the job on its official ATS.
     slug = f"hn-zeta-{conn.tag}"
     ids = upsert_companies(conn, [CompanyEntry(slug=slug, name=company, industry="AI", ats="ashby", ats_slug=slug)])
-    official = NormalizedJob(source="ashby", external_job_id=f"{conn.tag}-off", title="Backend Engineer", apply_url="https://jobs.ashbyhq.com/z/1")
+    official = NormalizedJob(source="ashby", external_job_id=f"{conn.tag}-off", title="Sr. Backend Engineer", apply_url="https://jobs.ashbyhq.com/z/1")
     apply_result(conn, ids[slug], "ashby", FetchResult(jobs=[official], succeeded=True, is_full_sync=True), T0)
 
     stats = load_posts(conn, [post], T0 + timedelta(hours=6))
@@ -74,7 +77,7 @@ def test_unknown_company_post_is_unverified_then_merged_when_official_appears(co
         "SELECT s.label, j.title FROM job_sources s JOIN jobs j USING (job_id) WHERE s.external_id = %s", (post.external_id,)
     ).fetchone()
     assert label == "Hacker News · Who is hiring (December 2026)"
-    assert title == "Backend Engineer"
+    assert title == "Sr. Backend Engineer"
 
 
 def test_stale_unverified_posts_are_closed(conn):
