@@ -729,7 +729,7 @@ verified_by: agent-verify
 | D-04 | Python 依赖管理工具使用 `uv`（本文假设，技术方案未指定） | 技术方案 §11 未指定 | M0-BASE-01 | 项目负责人 | 2026-12-09 12:00 | 待决策 | | 按 `uv` 执行；改用其他工具时只需替换 `pyproject.toml` 和 Makefile 中的命令 |
 | D-05 | 自建数据库如何被网站和定时同步访问。实测：服务器在中国大陆，访问三家 ATS 接口可用但偏慢（Ashby 单次 12.8 秒），访问 GitHub 超时 | 会话中 13:10 的平台变更 | M0-OPS-01、M0-OPS-02、M0-QA-01 | 项目负责人 | 2026-12-09 17:00 | 已决策 | M0 不使用自建数据库。jdy-server 上的 `career-postgres` 容器保留（空库、只监听本机、不对公网开放），留给 4 周 MVP 的生产部署（MVP-OPS-01）评估使用
 | D-06 | 能否用 YC 公司目录发现初创企业。YC 使用条款禁止抓取与再分发其网站内容；yc-oss 是第三方每日镜像 | 技术方案 §2.4「获准使用的 YC 名录」 | M0-DATA-02 | 项目负责人 | 2026-12-09 | 已决策 | 只用于内部发现：保存名称、官网、团队人数、批次与阶段，用于反查企业官方 ATS；网站不展示任何 YC 内容。法律风险由项目负责人判断 | 不使用 YC，只用 DefiLlama 与 HN 社区公司 |
-| D-07 | 生产库结构变更：`companies` 新增 `team_size`、`stage`、`discovered_via` 三列（只新增，不改动已有数据） | 本次追加任务 | M0-DATA-02、M0-COL-04 | 项目负责人 | 合并到 master 之前 | 待决策 | | 在项目负责人批准并完成生产库迁移前，不把 `feat/startup-sources` 合并到 master，避免 Vercel 和定时同步先用上新代码 |
+| D-07 | 生产库结构变更：`companies` 新增 `team_size`、`stage`、`discovered_via` 三列（只新增，不改动已有数据） | 本次追加任务 | M0-DATA-02、M0-COL-04 | 项目负责人 | 合并到 master 之前 | 已决策 | 项目负责人批准；2026-12-09 只执行了 4 条新增语句（三列 + 索引），未重跑完整建表脚本，生产库计数迁移前后一致
 
 ---
 
@@ -790,6 +790,7 @@ verified_by: agent-verify
 - 2026-12-09 17:12 · agent-verify · M0-DATA-02 · verifying → doing · criterion 3 intent fails: seed-20261209 sample 19/20 (tempo wrong) but the 'Greenhouse company_name matches' high rule enables same-name strangers: >=9 of its 18 enabled entries are other companies (axiom=Axiom Law, aura=Aura frames, legion=Legion workforce, tempo=energy storage, osmosis=Elsevier, whitespace=IT consultancy, axle=bioscience, hn-cortex=cortex.io, current=staffing) so >=6.6% of 137 enabled are wrong. Also 3 HN companies duplicated by YC rows (thunder-compute, reducto, spade). Criteria 1,2,4,5,6 pass
 - 2026-12-09 17:29 · agent-a · M0-DATA-02 · doing → verifying · 返工：Greenhouse 同名不再单独判高可信；中可信需 slug 来自官网域名 + 多数岗位提到公司名（或 Greenhouse 同名）+ ≥25% 岗位像该行业；岗位指向同名但非官网的域名一律判低（axleinfo.com、osmosis.org、tempoenergy.com、axiomlaw.com 等）；HN 社区公司先处理，同名复用 hn- 记录（reducto、spade、thunder-compute 已改回 hn- slug）；同名冲突时社区/平台合并优先官方公司；新增 --reassess 按新规则复核全部条目：启用 137→113，禁用 100；验收方列出的 9 家错配与 5 家存疑全部禁用；本地库清理旧错配后重同步 339/339 成功；全量测试 205 passed · commit=[07aa426, 6bb7edc, 8b72732, b8e6ff7]
 - 2026-12-09 17:31 · agent-verify · M0-DATA-02 · verifying → done · all 6 criteria pass on rework: verifier 113/113 enabled live; seed-20261210 sample 20/20 boards correct; 9 wrong + 5 doubtful boards now disabled; namesake rule ~15/18 correct rejections (limrun, hightouch, hazel likely false negatives, acceptable); HN rows deduped; no YC content stored · verified_by=agent-verify
+- 2026-12-09 17:36 · agent-a · — · 决策 D-07：项目负责人批准生产库迁移；已在 Neon 新增 companies.team_size/stage/discovered_via 与索引，企业 380、开放岗位 14296、未确认 164 迁移前后一致；随后合并 feat/startup-sources
 <!-- harness:log:end -->
 
 ---
