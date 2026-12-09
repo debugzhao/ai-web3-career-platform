@@ -189,7 +189,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
-| M0-DATA-02 | 从创业公司目录批量发现初创企业并接入其官方看板 | agent-a | 07aa426, 6bb7edc |
+| M0-DATA-02 | 从创业公司目录批量发现初创企业并接入其官方看板 | agent-a | 07aa426, 6bb7edc, 8b72732, b8e6ff7 |
 
 ### 阻塞
 
@@ -650,7 +650,7 @@ lease_until: 2026-12-09T11:53:34Z
 attempts: 1
 max_attempts: 3
 timebox: 6h
-commit: [07aa426, 6bb7edc]
+commit: [07aa426, 6bb7edc, 8b72732, b8e6ff7]
 verified_by: -
 ```
 
@@ -789,6 +789,8 @@ verified_by: agent-verify
 - 2026-12-09 16:11 · agent-a · M0-COL-04 · doing → verifying · 二次返工：整批先算全部候选对，按（标题相同优先、相似度降序）一对一分配，与处理顺序无关；职级词不一致一律不合并；本批帖子留下的旧链接可被更好的帖子替换；仅标题完全相同的城市重复帖可共享同一官方岗位。Kraken 案例、旧链接纠正、近似标题不共享均有测试；全量 204 passed；本地连续两次重跑一致：200 条合并到 191 个官方岗位，1087 未确认，同标题重复 0 · commit=[73f2254, d08d4d4, fc24a79, a9ab5f9]
 - 2026-12-09 16:15 · agent-verify · M0-COL-04 · verifying → done · all 6 criteria pass: 200 links/191 official jobs, 197 token-identical + 3 Keyrock suffix variants, no false merges; reruns identical; token never in output; skip without token; web build and e2e pass · verified_by=agent-verify
 - 2026-12-09 17:09 · agent-a · M0-DATA-02 · doing → verifying · 全量发现：候选 1027（YC 585、DefiLlama 277、HN 85 去重后待探测 947），找到看板 213 家，启用 137 家（high 62/medium 75 中启用者；low 76 家禁用待复核）；verify_companies 退出 0：启用 137/137 实测成功，岗位 1884；本地 sync 两份名录 363/363 成功，新增 1896 岗位，其中团队 ≤50 人的 YC 公司开放岗位 1175；HN 社区公司 24 家复用原记录未重复建企业；全量测试 204 passed · commit=[07aa426, 6bb7edc]
+- 2026-12-09 17:12 · agent-verify · M0-DATA-02 · verifying → doing · criterion 3 intent fails: seed-20261209 sample 19/20 (tempo wrong) but the 'Greenhouse company_name matches' high rule enables same-name strangers: >=9 of its 18 enabled entries are other companies (axiom=Axiom Law, aura=Aura frames, legion=Legion workforce, tempo=energy storage, osmosis=Elsevier, whitespace=IT consultancy, axle=bioscience, hn-cortex=cortex.io, current=staffing) so >=6.6% of 137 enabled are wrong. Also 3 HN companies duplicated by YC rows (thunder-compute, reducto, spade). Criteria 1,2,4,5,6 pass
+- 2026-12-09 17:29 · agent-a · M0-DATA-02 · doing → verifying · 返工：Greenhouse 同名不再单独判高可信；中可信需 slug 来自官网域名 + 多数岗位提到公司名（或 Greenhouse 同名）+ ≥25% 岗位像该行业；岗位指向同名但非官网的域名一律判低（axleinfo.com、osmosis.org、tempoenergy.com、axiomlaw.com 等）；HN 社区公司先处理，同名复用 hn- 记录（reducto、spade、thunder-compute 已改回 hn- slug）；同名冲突时社区/平台合并优先官方公司；新增 --reassess 按新规则复核全部条目：启用 137→113，禁用 100；验收方列出的 9 家错配与 5 家存疑全部禁用；本地库清理旧错配后重同步 339/339 成功；全量测试 205 passed · commit=[07aa426, 6bb7edc, 8b72732, b8e6ff7]
 <!-- harness:log:end -->
 
 ---
