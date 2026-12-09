@@ -163,11 +163,11 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 未开始 `todo` | 1 |
 | 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 1 |
-| 已完成 `done` | 8 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 9 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：8 / 12（67%，不含已取消任务）
+**任务完成率**：9 / 12（75%，不含已取消任务）
 
 ### 里程碑
 
@@ -188,9 +188,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-| 任务 | 标题 | 负责人 | 提交 |
-|---|---|---|---|
-| M0-COL-04 | 接入 Web3.career 官方 API | agent-a | 73f2254, d08d4d4, fc24a79, a9ab5f9 |
+无
 
 ### 阻塞
 
@@ -685,14 +683,14 @@ verified_by: -
 id: M0-COL-04
 priority: P1
 deps: [M0-ETL-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T10:53:34Z
 attempts: 1
 max_attempts: 3
 timebox: 4.5h
 commit: [73f2254, d08d4d4, fc24a79, a9ab5f9]
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：Web3.career 上的岗位进入岗位库；与官方 ATS 是同一岗位的合并为额外来源，其余作为「未确认」的平台岗位展示。
@@ -716,7 +714,7 @@ verified_by: -
   uv run pytest tests/collectors/test_web3career.py tests/pipelines/test_platform_load.py -v
   WEB3_CAREER_TOKEN="$(sed -n 's/^WEB3_CAREER_TOKEN=//p' .env.prod)" DATABASE_URL=postgresql://career:career@localhost:5432/career uv run python -m workers.web3career
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 在 worktree `feat/startup-sources`（HEAD 9a94d61）验收，经三轮完成，只用本地 5432 库，token 始终未打印。测试：web3career、平台入库、社区三组测试 21 passed，全量 204 passed。真实运行连续两次退出 0，结果完全相同：1287 条帖子、200 条关联到 191 个官方岗位、1087 条未确认、0 家新公司、0 过期；岗位无重复，同一条帖子不会同时出现在 jobs 表和来源表；输出中 token 出现 0 次。配对审计（第 1 条）：200 对中 197 对标题词集合相同，另 3 对是 Keyrock 实习岗、只差地点后缀，没有错误合并。前两轮发现的错并都已消除，包括 Polymarket、Tether 全栈与 DevOps、Matter Labs、CoinGecko L1 与 L2，以及 Kraken「Senior」帖抢占完全同名帖的问题；这些都有测试覆盖。多对一分组只有 4 组，都是同标题按城市重复发帖，如 Tether Executive Assistant ×5、Senior DevOps ×4、CoinGecko L3 ×2、Crypto.com Sales Director ×2，判定合理。只剩 2 条因职级词不同而保守地未合并（Kraken Senior、Binance Senior Specialist/Lead），属于漏并而非错并。第 2 条：未匹配帖子以 unverified、source=web3career 入库，平台独有的 319 家公司 ats 为空、enabled=false。第 3 条：来源显示为「Web3.career」、标为第三方未验证；平台链接 rel 为 noopener，不带 nofollow、保留 referrer；被合并的帖子在时间线上可点击链回原帖；1287 个 apply_url 经网站链接处理后与原值逐字节相同；网站构建退出 0、静态产物干净；端到端测试 17 passed、1 skipped。第 4 条：错误 token 时 API 返回 HTTP 406，退出 1，不入库，前后快照相同；30 天过期只作用于 web3career，有测试覆盖。第 5 条：token 为空时打印 skip 并退出 0，工作流步骤会跳过而不失败。第 6 条：错误 token 运行的输出和 crawl_runs.error 里 token 均出现 0 次。HN 路径默认参数与重构前一致；本地库里的 HN 帖子没有可合并的官方候选，规则收紧只体现在测试中。
 
 ---
 
@@ -788,6 +786,7 @@ verified_by: -
 - 2026-12-09 16:00 · agent-a · M0-COL-04 · doing → verifying · 返工：标题匹配改为一对一、保留职级词、阈值 0.85，只忽略写办公方式的括号；验收方列出的反例均已写成测试；重跑本地 Web3.career：合并 281→181（一对一，181 个不同官方岗位），未确认 1106；平台链接保留 referrer、不带 nofollow，合并来源可点击回链；平台文案改为 30 天；全量测试 200 passed，本地 e2e 17 passed 1 skipped · commit=[73f2254, d08d4d4, fc24a79]
 - 2026-12-09 16:05 · agent-verify · M0-COL-04 · verifying → doing · much improved (192 links, 179 exact titles, 12/13 others same role) but matching is greedy in batch order: Kraken 'Senior Full Stack Engineer, Growth & Experimentation' (0.86) claimed the only official 'Full Stack Engineer - Growth & Experimentation' first, so the exact-title Web3.career post stays unverified as a duplicate; the link persists across runs. Assign best score first (exact wins, better match can replace a worse link). Also 1st rerun not idempotent (181 -> 192) before settling
 - 2026-12-09 16:11 · agent-a · M0-COL-04 · doing → verifying · 二次返工：整批先算全部候选对，按（标题相同优先、相似度降序）一对一分配，与处理顺序无关；职级词不一致一律不合并；本批帖子留下的旧链接可被更好的帖子替换；仅标题完全相同的城市重复帖可共享同一官方岗位。Kraken 案例、旧链接纠正、近似标题不共享均有测试；全量 204 passed；本地连续两次重跑一致：200 条合并到 191 个官方岗位，1087 未确认，同标题重复 0 · commit=[73f2254, d08d4d4, fc24a79, a9ab5f9]
+- 2026-12-09 16:15 · agent-verify · M0-COL-04 · verifying → done · all 6 criteria pass: 200 links/191 official jobs, 197 token-identical + 3 Keyrock suffix variants, no false merges; reruns identical; token never in output; skip without token; web build and e2e pass · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
