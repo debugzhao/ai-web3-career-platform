@@ -163,17 +163,17 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 未开始 `todo` | 7 |
 | 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 1 |
-| 已完成 `done` | 0 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 1 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：0 / 10（0%，不含已取消任务）
+**任务完成率**：1 / 10（10%，不含已取消任务）
 
 ### 里程碑
 
 | 里程碑 | 权重 | 任务数 | 已完成 | 达成 |
 |---|---|---|---|---|
-| G1 | 40 | 6 | 0 | — |
+| G1 | 40 | 6 | 1 | — |
 | G2 | 20 | 1 | 0 | — |
 | G3 | 40 | 3 | 0 | — |
 
@@ -188,9 +188,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-| 任务 | 标题 | 负责人 | 提交 |
-|---|---|---|---|
-| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | ac11cb9, b7144ab, 83f2709 |
+无
 
 ### 阻塞
 
@@ -230,14 +228,14 @@ id: M0-BASE-01
 priority: P0
 milestone: G1
 deps: []
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T06:21:24Z
 attempts: 1
 max_attempts: 2
 timebox: 2h
 commit: [ac11cb9, b7144ab, 83f2709]
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：任何 Agent 拉下仓库后，用 3 条命令就能得到一个有表结构的本地数据库和可运行的测试。
@@ -268,7 +266,7 @@ verified_by: -
   make test
   git check-ignore .env
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 于 HEAD 4b7d884 全新克隆（DB_PORT=5433、COMPOSE_PROJECT_NAME=m0verify）复验：`make db-up` 退出 0（Healthy）；`make migrate` 连续两次均退出 0（schema applied，无「已存在」报错）；`\dt` 列出 companies、crawl_runs、jobs 三张表；`make sql FILE=tests/sql/unique_and_readonly_check.sql` 退出 0；`make test` 2 passed、退出 0；`git check-ignore .env` 输出 `.env`。另以 career_readonly 实际登录：SELECT jobs 成功，INSERT INTO jobs 报 permission denied；重复 (source, external_job_id) 报 UniqueViolation；schema 字段与卡片清单逐一核对无缺。对抗检查：分别授予 INSERT ON jobs、UPDATE ON crawl_runs、DELETE ON companies、TRUNCATE ON jobs、schema CREATE，或撤销 SELECT ON jobs、删除唯一约束，检查脚本均报错退出（exit 2），恢复后退出 0；非法 industry 被 CHECK 拒绝；数据库不可达时 `make test` 失败；存在 `.env` 时命令行 DATABASE_URL 不再被覆盖。验后已 `docker compose down -v` 并删除克隆。
 
 ### 5.2 数据采集
 
@@ -661,6 +659,7 @@ verified_by: -
 - 2026-12-09 11:25 · agent-web · M0-WEB-01 · todo → doing · 认领，租约 6 小时
 - 2026-12-09 11:27 · agent-verify · M0-BASE-01 · verifying → doing · verify failed: tests/sql/unique_and_readonly_check.sql never tries INSERT INTO jobs as career_readonly (only companies); with INSERT on jobs granted it still exits 0, so it does not cover criterion 4 as claimed. Criteria 1-6 otherwise pass in fresh clone
 - 2026-12-09 11:28 · agent-a · M0-BASE-01 · doing → verifying · 返工：检查脚本改为逐表校验 SELECT/INSERT/UPDATE/DELETE/TRUNCATE 与 schema CREATE，并以只读角色实际 INSERT jobs；分别对三张表授予 INSERT 时脚本均失败；Makefile 不再自动加载 .env · commit=[ac11cb9, b7144ab, 83f2709]
+- 2026-12-09 11:29 · agent-verify · M0-BASE-01 · verifying → done · re-verified at 4b7d884 in fresh clone: all 6 criteria pass; readonly check now catches INSERT/UPDATE/DELETE/TRUNCATE/CREATE grants and missing SELECT; .env no longer overrides DATABASE_URL · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
