@@ -118,7 +118,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 |---|---|---|
 | 技术 | 后端与采集用 Python ≥ 3.11，依赖用 `uv` 管理；前端用 Next.js（App Router）+ TypeScript + Tailwind CSS；数据库只用 PostgreSQL | 技术方案 §11；`uv` 为本文假设，可在第 6 节改 |
 | 技术 | 目录结构按技术方案 §12：`collectors/`、`pipelines/`、`workers/`、`database/`、`configs/`、`apps/web/`、`tests/`。M0 不建 `apps/api/`、`apps/admin/` | 技术方案 §12 |
-| 技术 | 本阶段不引入 Celery、Redis、LLM、向量检索、Playwright | 一天版裁剪 |
+| 技术 | 本阶段不引入 Celery、Redis、LLM、向量检索；采集不使用 Playwright 动态渲染（Playwright 只用于网站的端到端测试） | 一天版裁剪 |
 | 合规 | 只调用 ATS 公开岗位接口；每个 ATS 域名请求速率 ≤ 1 次/秒，并发 ≤ 3；遇到 429 遵守 `Retry-After`；遇到 403 或验证码立即停止该来源，不换 IP 绕过 | 技术方案 §5 |
 | 数据 | 缺失字段存 `null`，不能用首次发现时间冒充 `published_at` | 技术方案 §7.1 |
 | 数据 | 采集失败不等于岗位关闭：某企业本次请求失败时，不改动它名下任何岗位的状态 | 技术方案 §9 |
@@ -161,9 +161,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 状态 | 数量 |
 |---|---|
 | 未开始 `todo` | 3 |
-| 进行中 `doing` | 2 |
+| 进行中 `doing` | 1 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 1 |
+| 待验证 `verifying` | 2 |
 | 已完成 `done` | 4 |
 | 已取消 `dropped` | 0 |
 
@@ -184,13 +184,13 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
 |---|---|---|---|---|
 | M0-DATA-01 | 整理并实测 100 家种子企业名录 | agent-data | 2026-12-09 15:21 | 1 / 4 |
-| M0-WEB-01 | 实现岗位列表、关键词搜索与筛选页面 | agent-web | 2026-12-09 17:25 | 1 / 3 |
 
 ### 待验证
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
 | M0-ETL-01 | 实现岗位入库、状态更新和一键全量同步 | agent-a | bb4b977 |
+| M0-WEB-01 | 实现岗位列表、关键词搜索与筛选页面 | agent-web | 1c3d619, af5aab4, 91191c5 |
 
 ### 阻塞
 
@@ -477,13 +477,13 @@ priority: P0
 milestone: G2
 deps: [M0-BASE-01]
 start_with_mock: true # 表结构合入后即可用假数据开发；验收需连真实采集数据
-status: doing
+status: verifying
 owner: agent-web
 lease_until: 2026-12-09T09:25:05Z
 attempts: 1
 max_attempts: 3
 timebox: 6h
-commit: -
+commit: [1c3d619, af5aab4, 91191c5]
 verified_by: -
 ```
 
@@ -673,6 +673,7 @@ verified_by: -
 - 2026-12-09 11:32 · agent-a · M0-ETL-01 · doing → verifying · 自测：test_load 9 passed；真实接口冒烟 4 家（含 1 家不存在）：764 岗位入库、重跑 0 新增、无重复、失败企业记 failed、成功率 75% 时退出码 1。第 7 条待 M0-DATA-01 名录合入后补测 · commit=bb4b977
 - 2026-12-09 11:34 · agent-verify · M0-COL-02 · verifying → done · all 4 criteria pass (7 card tests + extra respx scenarios + live leverdemo and US->EU 404 fallback) · verified_by=agent-verify
 - 2026-12-09 11:34 · agent-verify · M0-COL-03 · verifying → done · all 4 criteria pass (6 card tests + extra respx scenarios + live ashby board with structured salary) · verified_by=agent-verify
+- 2026-12-09 11:36 · agent-a · M0-WEB-01 · doing → verifying · 代 agent-web 提交（合并 453cbb2）：pnpm build 通过；静态产物无连接串；seed 数据上 Playwright 14/14 通过（含变异测试：去掉 status 过滤后测试失败）。第 2、9 条待真实采集数据补测 · commit=[1c3d619, af5aab4, 91191c5]
 <!-- harness:log:end -->
 
 ---
