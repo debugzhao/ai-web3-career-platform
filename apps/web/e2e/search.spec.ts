@@ -433,8 +433,12 @@ test.describe("job search page", () => {
       const link = links.nth(i);
       await expect(link).toHaveAttribute("target", "_blank");
       const rel = (await link.getAttribute("rel")) ?? "";
-      expect(rel.split(/\s+/)).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
-      expect(await link.getAttribute("href")).toMatch(/^https?:\/\//);
+      const href = (await link.getAttribute("href")) ?? "";
+      expect(rel.split(/\s+/)).toContain("noopener");
+      expect(rel).not.toContain("nofollow");
+      // Web3.career's API terms ask for a followed link that keeps the referrer; every other source hides it.
+      if (!href.startsWith("https://web3.career/")) expect(rel.split(/\s+/)).toContain("noreferrer");
+      expect(href).toMatch(/^https?:\/\//);
     }
 
     // Stub every off-site request so the test never depends on third-party pages.

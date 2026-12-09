@@ -19,14 +19,18 @@ import {
   workModeLabel,
 } from "@/lib/format";
 import type { JobDetail, JobListItem, JobVariant, PayBand } from "@/lib/jobs";
-import { STATUS_LABELS, VISA_LABELS, isOfficialSource, sourceLabel } from "@/lib/taxonomy";
+import { STATUS_LABELS, VISA_LABELS, isOfficialSource, outboundRel, sourceKind, sourceLabel } from "@/lib/taxonomy";
 
 import { JobDescription } from "./job-description";
 
 const MAX_PAY = 600000;
 const GRID = [100000, 200000, 300000, 400000, 500000];
 const FRESH_HOURS = 12;
-const SOURCE_KIND_LABELS: Record<string, string> = { official: "官方来源", platform: "招聘平台", community: "社区 · 第三方未验证" };
+const SOURCE_KIND_LABELS: Record<string, string> = {
+  official: "官方来源",
+  platform: "招聘平台 · 第三方未验证",
+  community: "社区 · 第三方未验证",
+};
 
 export interface SortHeader {
   key: string;
@@ -270,6 +274,8 @@ function useJobDetail(jobId: string): DetailState {
 function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; band?: PayBand; onClose: () => void }) {
   const detail = useJobDetail(job.job_id);
   const official = isOfficialSource(job.source);
+  const kind = sourceKind(job.source);
+  const rel = outboundRel(job.source);
   const srcName = sourceLabel(job.source);
   const href = safeExternalUrl(job.apply_url);
   const me = annualUSD(job);
@@ -280,19 +286,31 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
   const events = [
     job.published_at && {
       at: job.published_at,
-      cls: official ? "" : "community",
+      cls: official ? "" : kind,
       t: official ? `发布在 ${srcName} 官方招聘页` : `发布在 ${srcName}`,
-      d: official ? "官方来源" : "社区 · 第三方未验证",
+      d: SOURCE_KIND_LABELS[kind],
     },
-    ...extra.map((s) => ({ at: s.first_seen_at, cls: s.kind, t: `出现在 ${s.label}`, d: SOURCE_KIND_LABELS[s.kind] })),
-    { at: job.first_seen_at, cls: "seen", t: "首次被本站采集", d: official ? "官方来源每 6 小时完整同步一次" : "社区来源每 6 小时同步一次" },
+    ...extra.map((s) => ({
+      at: s.first_seen_at,
+      cls: s.kind,
+      t: `出现在 ${s.label}`,
+      d: SOURCE_KIND_LABELS[s.kind],
+      href: (s.url && safeExternalUrl(s.url)) || undefined,
+      rel: outboundRel(s.source),
+    })),
+    { at: job.first_seen_at, cls: "seen", t: "首次被本站采集", d: official ? "官方来源每 6 小时完整同步一次" : kind === "platform" ? "招聘平台每 6 小时同步一次" : "社区来源每 6 小时同步一次" },
     job.status === "open"
       ? { at: job.last_seen_at, cls: "", t: "官方页面确认仍在招", d: "最近一次完整同步" }
       : job.status === "unverified"
         ? { at: job.last_seen_at, cls: "community", t: "仍未找到官方来源", d: "官方页面出现后会自动合并" }
-        : { at: job.updated_at, cls: "gone", t: official ? "官方页面下架" : "社区帖子长期未更新", d: official ? "连续两次完整同步缺失" : "超过 60 天未再出现" },
+        : {
+            at: job.updated_at,
+            cls: "gone",
+            t: official ? "官方页面下架" : kind === "platform" ? "平台岗位长期未更新" : "社区帖子长期未更新",
+            d: official ? "连续两次完整同步缺失" : kind === "platform" ? "超过 30 天未再出现" : "超过 60 天未再出现",
+          },
   ]
-    .filter((e): e is { at: Date; cls: string; t: string; d: string } => Boolean(e))
+    .filter((e): e is { at: Date; cls: string; t: string; d: string; href?: string; rel?: string } => Boolean(e))
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 
   const applyLabel = official ? `去 ${srcName} 官方页面申请` : "查看原帖";
@@ -327,7 +345,7 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
         </div>
         <div className="apply">
           {job.status !== "closed" && href ? (
-            <a className="go" data-testid="apply-link" href={href} target="_blank" rel="noopener noreferrer">
+            <a className="go" data-testid="apply-link" href={href} target="_blank" rel={rel}>
               {applyLabel}
             </a>
           ) : (
@@ -449,7 +467,13 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
                 <time>{ageShort(e.at, now)} 前</time>
                 <i className="n" />
                 <div>
-                  {e.t}
+                  {e.href ? (
+                    <a href={e.href} target="_blank" rel={e.rel}>
+                      {e.t}
+                    </a>
+                  ) : (
+                    e.t
+                  )}
                   <small>{e.d}</small>
                 </div>
               </div>
@@ -487,7 +511,7 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
                 {href && job.status !== "closed" ? (
                   <>
                     ，请到{" "}
-                    <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: "var(--open)" }}>
+                    <a href={href} target="_blank" rel={rel} style={{ color: "var(--open)" }}>
                       {official ? `${srcName} 官方页面` : "原帖"}
                     </a>{" "}
                     查看。

@@ -65,6 +65,19 @@ const SOURCE_LABELS: Record<string, string> = {
 
 /** Third-party sources (community posts and job platforms): never shown as official. */
 export const THIRD_PARTY_SOURCES = ["hackernews", "web3career"] as const;
+/** Job platforms whose API terms ask for a followed link back (referrer kept). */
+const PLATFORM_SOURCES = new Set<string>(["web3career"]);
+
+/** How a source is shown: official ATS, job platform or community post. */
+export function sourceKind(source: string): "official" | "platform" | "community" {
+  if (PLATFORM_SOURCES.has(source)) return "platform";
+  return isOfficialSource(source) ? "official" : "community";
+}
+
+/** rel for outbound links: platforms keep the referrer so they see the traffic their terms ask for. */
+export function outboundRel(source: string): string {
+  return PLATFORM_SOURCES.has(source) ? "noopener" : "noopener noreferrer";
+}
 
 /** Display name of a job source. */
 export function sourceLabel(source: string): string {
