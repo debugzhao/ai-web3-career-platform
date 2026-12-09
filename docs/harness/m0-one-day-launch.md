@@ -158,8 +158,8 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 状态 | 数量 |
 |---|---|
-| 未开始 `todo` | 10 |
-| 进行中 `doing` | 0 |
+| 未开始 `todo` | 8 |
+| 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
 | 待验证 `verifying` | 0 |
 | 已完成 `done` | 0 |
@@ -179,7 +179,10 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 进行中
 
-无
+| 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
+|---|---|---|---|---|
+| M0-BASE-01 | 搭建仓库骨架、本地数据库与建表脚本 | agent-a | 2026-12-09 14:21 | 1 / 2 |
+| M0-DATA-01 | 整理并实测 100 家种子企业名录 | agent-data | 2026-12-09 15:21 | 1 / 4 |
 
 ### 待验证
 
@@ -223,10 +226,10 @@ id: M0-BASE-01
 priority: P0
 milestone: G1
 deps: []
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: doing
+owner: agent-a
+lease_until: 2026-12-09T06:21:24Z
+attempts: 1
 max_attempts: 2
 timebox: 2h
 commit: -
@@ -272,10 +275,10 @@ id: M0-DATA-01
 priority: P0
 milestone: G1
 deps: []
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: doing
+owner: agent-data
+lease_until: 2026-12-09T07:21:24Z
+attempts: 1
 max_attempts: 4
 timebox: 4.5h
 commit: -
@@ -647,6 +650,8 @@ verified_by: -
 格式：`- 时间 · 执行者 · 任务ID · 状态变化 · 说明`。`claim` 和 `set` 会自动追加；手工记录的决策、范围变化也写在这里，并写明决策人。
 
 - 2026-12-09 11:30 · claude · — · 创建本文档，10 个任务均为 todo
+- 2026-12-09 11:21 · agent-a · M0-BASE-01 · todo → doing · 认领，租约 3 小时
+- 2026-12-09 11:21 · agent-data · M0-DATA-01 · todo → doing · 认领，租约 4 小时
 <!-- harness:log:end -->
 
 ---
