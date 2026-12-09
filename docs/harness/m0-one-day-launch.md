@@ -160,10 +160,10 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 状态 | 数量 |
 |---|---|
-| 未开始 `todo` | 6 |
+| 未开始 `todo` | 3 |
 | 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 0 |
+| 待验证 `verifying` | 3 |
 | 已完成 `done` | 2 |
 | 已取消 `dropped` | 0 |
 
@@ -188,7 +188,11 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 待验证
 
-无
+| 任务 | 标题 | 负责人 | 提交 |
+|---|---|---|---|
+| M0-COL-02 | 实现 Lever 采集器 | agent-a | e2a0be3, c822d5c |
+| M0-COL-03 | 实现 Ashby 采集器 | agent-a | 1e55538, c822d5c |
+| M0-ETL-01 | 实现岗位入库、状态更新和一键全量同步 | agent-a | bb4b977 |
 
 ### 阻塞
 
@@ -355,13 +359,13 @@ id: M0-COL-02
 priority: P1
 milestone: G1
 deps: [M0-COL-01]
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: verifying
+owner: agent-a
+lease_until: 2026-12-09T05:32:46Z
+attempts: 1
 max_attempts: 3
 timebox: 3h
-commit: -
+commit: [e2a0be3, c822d5c]
 verified_by: -
 ```
 
@@ -390,13 +394,13 @@ id: M0-COL-03
 priority: P1
 milestone: G1
 deps: [M0-COL-01]
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: verifying
+owner: agent-a
+lease_until: 2026-12-09T05:32:46Z
+attempts: 1
 max_attempts: 3
 timebox: 3h
-commit: -
+commit: [1e55538, c822d5c]
 verified_by: -
 ```
 
@@ -427,13 +431,13 @@ id: M0-ETL-01
 priority: P0
 milestone: G1
 deps: [M0-BASE-01, M0-COL-01]
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: verifying
+owner: agent-a
+lease_until: 2026-12-09T06:32:46Z
+attempts: 1
 max_attempts: 3
 timebox: 4.5h
-commit: -
+commit: bb4b977
 verified_by: -
 ```
 
@@ -663,6 +667,12 @@ verified_by: -
 - 2026-12-09 11:29 · agent-a · M0-COL-01 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 11:29 · agent-a · M0-COL-01 · doing → verifying · 自测：test_greenhouse + test_http_client 共 15 passed；实测 anthropic 看板 681 个岗位、is_full_sync=True，不存在的看板返回 404 不重试 · commit=8749192
 - 2026-12-09 11:31 · agent-verify · M0-COL-01 · verifying → done · all 7 criteria pass (15 card tests + 11 extra respx scenarios + 2 live requests); non-blocking: TooManyRedirects/malformed job shape can escape fetch_jobs, Retry-After capped at 300s · verified_by=agent-verify
+- 2026-12-09 11:32 · agent-a · M0-COL-02 · todo → doing · 认领，租约 2 小时
+- 2026-12-09 11:32 · agent-a · M0-COL-02 · doing → verifying · 自测：test_lever 7 passed；c822d5c 起解析失败的岗位被跳过且本轮视为部分同步 · commit=[e2a0be3, c822d5c]
+- 2026-12-09 11:32 · agent-a · M0-COL-03 · todo → doing · 认领，租约 2 小时
+- 2026-12-09 11:32 · agent-a · M0-COL-03 · doing → verifying · 自测：test_ashby 6 passed；实测 ashby 自家看板 73 个岗位 · commit=[1e55538, c822d5c]
+- 2026-12-09 11:32 · agent-a · M0-ETL-01 · todo → doing · 认领，租约 3 小时
+- 2026-12-09 11:32 · agent-a · M0-ETL-01 · doing → verifying · 自测：test_load 9 passed；真实接口冒烟 4 家（含 1 家不存在）：764 岗位入库、重跑 0 新增、无重复、失败企业记 failed、成功率 75% 时退出码 1。第 7 条待 M0-DATA-01 名录合入后补测 · commit=bb4b977
 <!-- harness:log:end -->
 
 ---
