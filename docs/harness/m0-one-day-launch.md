@@ -688,6 +688,7 @@ verified_by: -
 - 2026-12-09 13:20 · agent-a · M0-OPS-01 · 状态不变（blocked） · Neon 方案取消，阻塞原因更新 · blocked_reason=数据库已改为 jdy-server 自建，需先确定访问方式（D-05）才能配置定时同步 blocker_owner=owner-human unblock_by=2026-12-09T17:00
 - 2026-12-09 13:40 · agent-a · — · 决策 D-01、D-05：项目负责人最终确认 M0 用 Vercel + GitHub Actions + Neon；jdy-server 上的 career-postgres 容器保留备用，不对公网开放
 - 2026-12-09 13:26 · agent-a · M0-OPS-01 · 状态不变（blocked） · 平台最终确认为 Neon，阻塞原因恢复 · blocked_reason=需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 blocker_owner=owner-human unblock_by=2026-12-09T18:00
+- 2026-12-09 13:58 · agent-a · — · Neon 初始化完成（OPS-02 准备工作，任务未认领）：建表两次幂等、只读账号随机密码、首次全量同步 212/212 成功（11053 岗位，本机跨洋写入耗时 8.5 分钟），重复 0、不可追溯 0、库大小 75 MB；冒烟检查 4 项通过（申请链接 49/50）；本地网站用只读连接串连 Neon 搜索正常。连接串与密码只存于本机 .env.prod（600，已被 git 忽略）
 <!-- harness:log:end -->
 
 ---
