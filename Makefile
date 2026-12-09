@@ -6,7 +6,7 @@ DATABASE_URL ?= postgresql://career:career@localhost:5432/career
 DATABASE_URL_READONLY ?= postgresql://career_readonly:career_readonly@localhost:5432/career
 export DATABASE_URL DATABASE_URL_READONLY
 
-.PHONY: db-up db-down migrate test collect web-dev sql
+.PHONY: db-up db-down migrate test collect sql seed-dev web-install web-dev web-build web-e2e
 
 db-up:  ## Start local PostgreSQL and wait until healthy
 	docker compose up -d --wait db
@@ -26,5 +26,18 @@ sql:  ## Run a SQL file: make sql FILE=path/to/file.sql
 collect:  ## Full sync of all enabled companies in configs/companies.yaml
 	uv run python -m workers.sync --all
 
-web-dev:  ## Start the Next.js dev server
-	@echo "web-dev: not implemented yet (M0-WEB-01)"
+seed-dev:  ## Load fake dev companies/jobs (idempotent, only touches `dev-` slugs)
+	uv run python -m database.run_sql database/seed_dev.sql
+
+web-install:  ## Install web dependencies
+	pnpm --dir apps/web install --frozen-lockfile
+
+web-dev:  ## Start the Next.js dev server on :3000 (reads DATABASE_URL_READONLY)
+	@test -d apps/web/node_modules || pnpm --dir apps/web install --frozen-lockfile
+	pnpm --dir apps/web dev
+
+web-build:  ## Production build of the website
+	pnpm --dir apps/web build
+
+web-e2e:  ## Run Playwright e2e tests against $$WEB_URL (default http://localhost:3000)
+	pnpm --dir apps/web exec playwright test
