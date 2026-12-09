@@ -160,9 +160,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 状态 | 数量 |
 |---|---|
-| 未开始 `todo` | 3 |
+| 未开始 `todo` | 2 |
 | 进行中 `doing` | 0 |
-| 阻塞 `blocked` | 0 |
+| 阻塞 `blocked` | 1 |
 | 待验证 `verifying` | 0 |
 | 已完成 `done` | 7 |
 | 已取消 `dropped` | 0 |
@@ -189,7 +189,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 ### 阻塞
 
-无
+| 任务 | 标题 | 原因 | 需谁处理 | 最迟解决 |
+|---|---|---|---|---|
+| M0-OPS-01 | 配置每 6 小时自动同步的定时任务 | 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 | owner-human | 2026-12-09T18:00 |
 <!-- harness:overview:end -->
 
 ---
@@ -522,14 +524,17 @@ id: M0-OPS-01
 priority: P0
 milestone: G3
 deps: [M0-ETL-01]
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: blocked
+owner: agent-a
+lease_until: 2026-12-09T08:15:38Z
+attempts: 1
 max_attempts: 3
 timebox: 2h
 commit: -
 verified_by: -
+blocked_reason: 需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证
+blocker_owner: owner-human
+unblock_by: 2026-12-09T18:00
 ```
 
 - **目标**：上线后岗位数据无需人工干预，每 6 小时自动更新一次。
@@ -675,6 +680,8 @@ verified_by: -
 - 2026-12-09 12:14 · agent-verify · M0-DATA-01 · verifying → done · all 5 criteria pass: rerun 212/212 (AI 116, Web3 96) identical, jobs 11052 vs 11053 (0.01%); 9 bad-YAML variants exit 2; 15 boards identity-checked incl. artisan and codex · verified_by=agent-verify
 - 2026-12-09 12:14 · agent-verify · M0-ETL-01 · verifying → done · criterion 7 on real list: make collect 212/212 (100%), 0 new/11052 updated/0 closed, 11052 open, 0 duplicates; criteria 1-6 passed earlier · verified_by=agent-verify
 - 2026-12-09 12:14 · agent-verify · M0-WEB-01 · verifying → done · all 9 criteria pass: seed-data round (14 e2e + 4 adversarial specs) and real data (13 passed/1 skipped no closed jobs, engineer 4217/4217 match, manual search-filter-paginate-apply walk, /api/health 503 on db down) · verified_by=agent-verify
+- 2026-12-09 12:15 · agent-a · M0-OPS-01 · todo → doing · 认领，租约 4 小时
+- 2026-12-09 12:15 · agent-a · M0-OPS-01 · doing → blocked · 工作流已提交 206c57f（每 6 小时 + 手动触发，同一时间只跑一个）；等待 Neon 账号 · blocked_reason=需要 Neon 读写连接串配置为 GitHub Secret DATABASE_URL 后才能手动触发验证 blocker_owner=owner-human unblock_by=2026-12-09T18:00
 <!-- harness:log:end -->
 
 ---
