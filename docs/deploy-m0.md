@@ -1,13 +1,13 @@
 # M0 部署手册（Vercel + Neon + GitHub Actions）
 
-> ⚠️ **本手册待更新**：2026-12-09 13:10 起数据库改为 jdy-server 上自建的 Docker 容器（见 `deploy/jdy-server/docker-compose.yml`），不再使用 Neon。下文与 Neon 相关的步骤已作废；网站和定时同步的部署方式取决于 harness 待决策 D-05，确定后重写本手册。
+> 平台已由项目负责人确认（harness D-01）：网站放 Vercel，数据库用 Neon 免费版 Postgres，定时同步用 GitHub Actions。jdy-server 上另有一个备用的自建数据库容器（`deploy/jdy-server/docker-compose.yml`），M0 不使用，留给 4 周 MVP 评估。
 
 ## 谁来做什么
 
 | 步骤 | 操作者 | 说明 |
 |---|---|---|
-| 0. 创建 GitHub 仓库并推送代码 | 👤 人工 | Actions 与 Vercel 都从 GitHub 拉代码 |
-| 1. 创建 Neon 项目与数据库 | 👤 人工 | 需要注册账号；拿到连接串（含 `sslmode=require`） |
+| 0. 创建 GitHub 仓库并推送代码 | ✅ 已完成 | `debugzhao/ai-web3-career-platform`（私有），Actions 与 Vercel 都从这里拉代码 |
+| 1. 创建 Neon 项目与数据库 | 👤 人工 | 在 https://console.neon.tech 注册并新建项目；拿到连接串（含 `sslmode=require`） |
 | 2. 生成只读账号密码并建表 | 🤖 Agent 或人工 | 本机执行，见下文 |
 | 3. 首次全量同步 | 🤖 Agent 或人工 | 本机执行，约 2～3 分钟 |
 | 4. 配置 GitHub Secret 与 Vercel 项目 | 👤 人工 | 填写密钥属于人工操作 |

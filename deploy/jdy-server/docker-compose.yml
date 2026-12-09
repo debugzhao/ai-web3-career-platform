@@ -1,7 +1,7 @@
-# AI & Web3 career platform — production database (M0).
+# AI & Web3 career platform — standby self-hosted database (not used by M0, which runs on Neon).
 # Deployed at /opt/career-platform on jdy-server; passwords live in /opt/career-platform/.env
 # (POSTGRES_PASSWORD, CAREER_READONLY_PASSWORD; mode 600, never committed).
-# Bound to localhost only; reach it through an SSH tunnel until public access is decided (harness D-05).
+# Bound to localhost only and kept for the 4-week MVP deployment (MVP-OPS-01); never exposed publicly.
 name: career-platform
 services:
   db:
