@@ -25,6 +25,17 @@
 export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)"
 ```
 
+## 表结构变更上线（先迁移，再推代码）
+
+网站代码依赖新字段时，必须先迁移生产库，再推送触发 Vercel 部署，否则新页面查询会报错。迁移只做加列、加表、放宽约束，可重复执行。
+
+```bash
+export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)" CAREER_READONLY_PASSWORD="$(sed -n 's/^CAREER_READONLY_PASSWORD=//p' .env.prod)"
+uv run python -m database.migrate        # 加列：职能、职级、签证、远程范围、技能、JD 纯文本；新表 job_sources
+uv run python -m pipelines.enrich        # 回填存量职位（约 1～3 分钟，跨洋写入更久）
+uv run python -m workers.community       # 首次抓取 Hacker News，之后由定时任务每 6 小时跑一次
+```
+
 ## 从零搭建（灾备或换账号时）
 
 1. 在 https://console.neon.tech 新建项目，把读写连接串写入 `.env.prod`：`umask 077 && printf 'DATABASE_URL=%s\n' "$DATABASE_URL" > .env.prod`
