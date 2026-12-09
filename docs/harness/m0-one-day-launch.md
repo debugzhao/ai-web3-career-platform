@@ -1,0 +1,686 @@
+# AI & Web3 求职聚合平台｜M0 一天上线版 执行 Harness
+
+```harness
+project: AI & Web3 求职聚合平台
+phase: M0 一天上线版
+timezone: Asia/Shanghai
+allow_self_verify: false        # 多个 Agent 会话互为验收方
+milestones: [G1:40, G2:20, G3:40]
+```
+
+| 项目 | 内容 |
+|---|---|
+| 周期 | 2026-12-09（单日）；12:00 前数据链路可本地跑通，18:00 前完成数据链路和页面，22:00 前上线 |
+| 依据 | [技术方案 V1.0](../../technical-design.md)（§2.2、§4.1、§7.1、§8 L1、§9、§12、§15 第 1 周）· 会话中确定的「一天版」裁剪方案 |
+| 执行者 | 多个 AI 编码 Agent 会话并行认领、互为验收方；1 名人工（项目负责人）负责待决策事项、账号开通和密钥配置 |
+| 已定约束 | 只接 ATS 公开岗位接口；不用 LLM、Celery、Redis；数据库用 PostgreSQL；上线后由定时任务自动更新 |
+
+> **一句话结论**：用 10 个任务，在一天内上线一个能检索 AI 和 Web3 企业官方岗位的网站。数据来自 Greenhouse、Lever、Ashby 三家 ATS 的公开接口，覆盖 ≥100 家企业，每 6 小时自动同步一次。完成度按 3 个里程碑的权重计算。**最大风险是托管平台还没定（D-01），这一项需要项目负责人在 2026-12-09 14:00 前拍板并开通账号**，否则 G3 上线无法开始。
+
+---
+
+## 1. 执行协议（人和 Agent 都必须遵守）
+
+本文档是本阶段进度的**唯一事实来源**。任务状态只存在每张任务卡的 ```` ```task ```` 块里；第 3 节「进度总览」由脚本生成。不要另建看板，也不要手改总览。
+
+### 1.1 冷启动流程（每次新会话都从这里开始）
+
+Agent 不记得上一次会话做过什么，所以每次都按同一流程重建上下文：
+
+1. 运行 `node scripts/harness/harness.mjs check docs/harness/m0-one-day-launch.md`，确认文档处于一致状态。有错误先修错误：修正任务块，或在第 6 节登记问题。
+2. 读第 2 节（目标、约束、不做清单）和第 7 节日志最近 20 行，了解当前进展。
+3. 如果有自己名下 `doing` 且租约未过期的任务，继续做它；否则运行 `next` 挑第一个可认领任务。**有 `verifying` 状态且负责人不是自己的任务时，优先去验收它**，因为一天的周期里待验任务积压会直接拖慢关键路径。
+4. 用 `claim` 认领任务，再读该任务卡的全部字段，以及卡片「来源」指向的技术方案原文。
+5. 执行任务，然后按 1.4 节提交待验。
+6. 会话结束前，把未完成的发现写进任务卡或日志，不要只留在对话里。
+
+执行者名字统一用 `agent-<会话短名>`，例如 `agent-a`；人工用 `owner-human`。同一会话全程使用同一个名字。
+
+### 1.2 状态机
+
+| 状态 | 含义 | 进入条件 |
+|---|---|---|
+| `todo` | 未开始 | 初始状态 |
+| `doing` | 进行中 | 用 `claim` 认领：依赖全部 `done`（或卡片标了 `start_with_mock: true`），且尝试次数未超出预算 |
+| `verifying` | 待验证 | 交付物已提交，填好 `commit`，等待独立验收 |
+| `done` | 已完成 | 见 1.4 节完成门槛，由验收方设置 |
+| `blocked` | 阻塞 | 填好 `blocked_reason`、`blocker_owner`、`unblock_by`，并在第 6 节登记 |
+| `dropped` | 已取消 | 范围变化；填 `drop_reason`，任务卡不删除 |
+
+允许的流转：`todo → doing → verifying → done`；任何未完成状态都可以 `→ blocked`；`blocked → todo`（解除阻塞后重新排队）；`verifying → doing`（验收不通过，打回返工）；`todo / blocked → dropped`（需要项目负责人同意）。
+
+### 1.3 认领与并发
+
+- 认领用 `claim`，脚本会写入 `owner`、`lease_until`，并把 `attempts` 加 1。本阶段任务都在一天内完成，默认租约用 `--hours 3`。
+- 租约过期且没有续期的任务，其他执行者可以重新认领。要续期就重新 `set` 一次 `lease_until`。
+- 不同执行者同时改本文件时，提交前先 `git pull`。冲突只会出现在各自的任务块和日志末尾，保留双方内容后重新 `sync` 即可。
+- 多个 Agent 在同一仓库并行时，各自在独立的 git worktree 和分支上开发，完成后合并到主分支再提交待验，避免互相覆盖文件。
+
+### 1.4 完成门槛与独立验收
+
+标记 `done` 必须同时满足以下条件，`set` 命令会自动检查，缺一项就拒绝写入：
+
+1. 「验收标准」逐条通过。
+2. 「验证方式」里的命令由**验收方**实际执行过：验收方是执行者以外的另一个 Agent 会话或人工。
+3. 填好 `commit`（提交哈希）和 `verified_by`（验收方）。
+4. 「完成证据」写明执行的命令、退出码、关键输出摘要（通过条数、岗位数、截图位置等）。
+5. 依赖任务全部 `done`。
+
+执行者最多只能把任务推进到 `verifying`。原因是：执行者自己验收，容易对未覆盖的情况视而不见。
+
+### 1.5 预算与停止条件
+
+- 每个任务有 `max_attempts`（默认 3）和 `timebox`（预估工时的 1.5 倍）。
+- 满足以下任一条件时，停止重试，把任务转为 `blocked` 并上报：尝试次数用完；超出时间盒；同一个错误连续出现两次且没有新思路。
+- 遇到文档没有定义的产品规则或技术决策，**停下来登记到第 6 节**，不要自行发明。能安全降级的，按第 6 节「未决时的降级方案」先推进。
+- 需要注册账号、开通付费服务、填写密钥、绑定域名的步骤，一律交给人工：把任务转为 `blocked`，`blocker_owner` 填 `owner-human`。
+
+### 1.6 命令速查
+
+```bash
+node scripts/harness/harness.mjs check docs/harness/m0-one-day-launch.md [--git]
+node scripts/harness/harness.mjs next  docs/harness/m0-one-day-launch.md
+node scripts/harness/harness.mjs claim docs/harness/m0-one-day-launch.md <任务ID> --owner agent-a --hours 3
+node scripts/harness/harness.mjs set   docs/harness/m0-one-day-launch.md <任务ID> status=verifying commit=<哈希> --actor agent-a --note "说明"
+node scripts/harness/harness.mjs set   docs/harness/m0-one-day-launch.md <任务ID> status=done verified_by=agent-b --actor agent-b --note "验收结论"
+node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
+```
+
+`claim` 和 `set` 会自动追加日志、重新生成总览。回写本文档的提交使用 `docs(harness): <说明>`；代码提交遵循 Conventional Commits，只用英文。
+
+---
+
+## 2. 目标、约束与范围
+
+### 2.1 目标与完成度定义
+
+| 目标 | 判定口径（可量化） |
+|---|---|
+| O1：公网可访问的岗位检索网站 | 公网 HTTPS 地址返回 200；能按关键词、行业（AI / Web3）、远程筛选岗位，点击后跳转到企业官方申请页 |
+| O2：数据真实、自动更新 | 数据全部来自企业官方 ATS；`status=open` 的岗位 ≥ 1000 条；定时任务每 6 小时运行一次，最近一次成功同步距今 ≤ 6 小时 |
+| O3：为 4 周 MVP 打底 | 目录结构、`BaseCollector` 接口、岗位字段命名与技术方案 §7.1、§12 一致，MVP 阶段直接沿用而不是推倒重写 |
+
+阶段完成 = 里程碑完成度 100 / 100。
+
+### 2.2 里程碑
+
+里程碑下的任务**全部** `done` 才计入该里程碑权重，不计部分分。
+
+| 里程碑 | 内容 | 权重 | 对应任务 | 对应方案条目 |
+|---|---|---|---|---|
+| G1 | 数据链路：名录 → 采集 → 入库，本地一条命令跑通 | 40 | M0-BASE-01、M0-DATA-01、M0-COL-01、M0-COL-02、M0-COL-03、M0-ETL-01 | §2.2、§4.1、§7.1、§8 L1、§9、§15 第 1 周 |
+| G2 | 检索页面：列表、搜索、筛选、跳转 | 20 | M0-WEB-01 | §15 第 3 周（裁剪） |
+| G3 | 上线：定时同步、公网部署、冒烟验收 | 40 | M0-OPS-01、M0-OPS-02、M0-QA-01 | §6、§15 第 4 周（裁剪） |
+
+### 2.3 全局约束（红线）
+
+| 类别 | 约束 | 来源 |
+|---|---|---|
+| 技术 | 后端与采集用 Python ≥ 3.11，依赖用 `uv` 管理；前端用 Next.js（App Router）+ TypeScript + Tailwind CSS；数据库只用 PostgreSQL | 技术方案 §11；`uv` 为本文假设，可在第 6 节改 |
+| 技术 | 目录结构按技术方案 §12：`collectors/`、`pipelines/`、`workers/`、`database/`、`configs/`、`apps/web/`、`tests/`。M0 不建 `apps/api/`、`apps/admin/` | 技术方案 §12 |
+| 技术 | 本阶段不引入 Celery、Redis、LLM、向量检索、Playwright | 一天版裁剪 |
+| 合规 | 只调用 ATS 公开岗位接口；每个 ATS 域名请求速率 ≤ 1 次/秒，并发 ≤ 3；遇到 429 遵守 `Retry-After`；遇到 403 或验证码立即停止该来源，不换 IP 绕过 | 技术方案 §5 |
+| 数据 | 缺失字段存 `null`，不能用首次发现时间冒充 `published_at` | 技术方案 §7.1 |
+| 数据 | 采集失败不等于岗位关闭：某企业本次请求失败时，不改动它名下任何岗位的状态 | 技术方案 §9 |
+| 安全 | `DATABASE_URL` 等密钥只放环境变量和平台 Secret，不写入仓库、日志和前端产物；`.env` 必须在 `.gitignore` 中 | 通用安全要求 |
+| 安全 | 网站读取数据库使用只读账号（仅 `SELECT` 权限） | 通用安全要求 |
+| 质量 | 每个采集器和入库逻辑都要有基于本地 fixture 的单元测试，`make test` 不通过不得提交待验；测试不访问外网 | 通用质量要求 |
+| 流程 | 改动用户可见页面的任务，须在真实浏览器里连真实数据库走通主流程 | 编写指南 §3 |
+| 流程 | 提交信息遵循 Conventional Commits，只用英文；不提交 `.env` 和密钥 | 仓库协作规范 |
+
+**统一的环境变量与命令**（M0-BASE-01 负责落地，之后所有任务的「验证方式」都基于它们）：
+
+| 名称 | 含义 |
+|---|---|
+| `DATABASE_URL` | 读写库连接串，本地默认 `postgresql://career:career@localhost:5432/career` |
+| `DATABASE_URL_READONLY` | 网站使用的只读连接串 |
+| `WEB_URL` | 网站地址，本地 `http://localhost:3000`，线上为部署地址 |
+| `make db-up` / `make migrate` / `make test` / `make collect` / `make web-dev` | 启动本地库 / 建表 / 跑测试 / 全量同步 / 启动前端 |
+
+### 2.4 本阶段不做
+
+| 内容 | 原因 / 计划时间 |
+|---|---|
+| FastAPI 接口层、管理后台、订阅推送 | 一天内做不完；4 周 MVP 再做 |
+| SmartRecruiters 及 P1、P2 级 ATS（Personio、Recruitee、Workday 等） | 4 周 MVP 再做 |
+| 招聘平台（Web3.career、CryptoJobsList 等）和社区来源 | 需要先核实授权，4 周 MVP 调研 |
+| LLM 增强、Embedding 去重（L2–L5 去重） | M0 只有官方 ATS 单一来源，L1 去重已足够 |
+| 岗位详情页、JD 正文展示 | 再分发范围未定（D-03），M0 只链接回官方申请页 |
+| 职能、职级、技能分类 | 需要分类体系（taxonomy），4 周 MVP 再做；M0 的行业标签取自企业名录 |
+| Celery 调度、Docker Compose 生产部署 | M0 用托管平台的定时任务代替 |
+
+---
+
+## 3. 进度总览
+
+<!-- harness:overview:start -->
+> 本节由 `harness.mjs sync` 根据任务卡的 task 块生成，不要手改。状态以任务卡为准。
+
+| 状态 | 数量 |
+|---|---|
+| 未开始 `todo` | 10 |
+| 进行中 `doing` | 0 |
+| 阻塞 `blocked` | 0 |
+| 待验证 `verifying` | 0 |
+| 已完成 `done` | 0 |
+| 已取消 `dropped` | 0 |
+
+**任务完成率**：0 / 10（0%，不含已取消任务）
+
+### 里程碑
+
+| 里程碑 | 权重 | 任务数 | 已完成 | 达成 |
+|---|---|---|---|---|
+| G1 | 40 | 6 | 0 | — |
+| G2 | 20 | 1 | 0 | — |
+| G3 | 40 | 3 | 0 | — |
+
+**里程碑完成度**：0 / 100（里程碑下任务全部完成才计入权重，不计部分分）
+
+### 进行中
+
+无
+
+### 待验证
+
+无
+
+### 阻塞
+
+无
+<!-- harness:overview:end -->
+
+---
+
+## 4. 关键路径与依赖
+
+| 序 | 节点 | 计划时间 | 说明 |
+|---|---|---|---|
+| 1 | M0-BASE-01 | 09-12-09 11:30–13:00 | 所有代码任务的共同前提：目录、依赖、建表、Makefile |
+| 2 | M0-COL-01 | 13:00–16:00 | 定下 `BaseCollector` 接口和统一岗位结构，Lever、Ashby 采集器都依赖它 |
+| 3 | M0-ETL-01 | 15:00–18:00 | 把采集结果写进数据库，有了真实数据页面和部署才有意义 |
+| 4 | M0-OPS-01 → M0-OPS-02 | 18:00–21:00 | 依赖 D-01 托管平台决策和人工开通账号 |
+| 5 | M0-QA-01 | 21:00–22:00 | 线上冒烟和数据抽查，通过即宣告上线 |
+
+可并行的任务线：
+
+- **线 A（数据）**：M0-DATA-01 不依赖任何任务，可以和 M0-BASE-01 同时开工。
+- **线 B（采集）**：M0-COL-01 完成后，M0-COL-02 和 M0-COL-03 可由两个 Agent 同时认领。
+- **线 C（页面）**：M0-WEB-01 标了 `start_with_mock: true`，M0-BASE-01 的表结构合入后即可用假数据开发，不必等采集完成。
+
+---
+
+## 5. 任务清单
+
+优先级：`P0` 关键路径，延误会推迟整体交付；`P1` 本阶段必须完成；`P2` 应该完成，资源紧张时可以顺延；`P3` 加分项，不计入完成度。
+
+### 5.1 共用基础
+
+#### M0-BASE-01 搭建仓库骨架、本地数据库与建表脚本
+
+```task
+id: M0-BASE-01
+priority: P0
+milestone: G1
+deps: []
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 2
+timebox: 2h
+commit: -
+verified_by: -
+```
+
+- **目标**：任何 Agent 拉下仓库后，用 3 条命令就能得到一个有表结构的本地数据库和可运行的测试。
+- **来源**：技术方案 §10（表设计）、§11（技术栈）、§12（工程目录）
+- **输入与依赖**：无前置任务。表结构只建 M0 需要的子集，字段命名必须与技术方案 §7.1 一致，方便 MVP 阶段用迁移扩展。
+- **交付物**：
+  1. 目录骨架：`collectors/core/`、`collectors/ats/`、`pipelines/`、`workers/`、`database/`、`configs/`、`apps/web/`（空目录放 `.gitkeep`）、`tests/`
+  2. `pyproject.toml`（`uv` 管理，含 `httpx`、`psycopg[binary]`、`pyyaml`、`pytest`、`respx`）
+  3. `docker-compose.yml`：只含 `db` 服务（PostgreSQL 16，带健康检查）
+  4. `database/schema.sql`：`companies`（id、slug 唯一、name、industry、sub_industry、website、ats、ats_slug、enabled）、`jobs`（job_id UUID、company_id、source、external_job_id、title、department、country、city、location_raw、work_mode、employment_type、salary_min、salary_max、currency、salary_period、description、apply_url、published_at、first_seen_at、last_seen_at、status、missing_count、raw JSONB；`(source, external_job_id)` 唯一）、`crawl_runs`（id、company_id、source、started_at、finished_at、status、jobs_count、error）
+  5. 只读角色 `career_readonly`：建表脚本中授予它对上述三张表的 `SELECT` 权限
+  6. `Makefile`：`db-up`、`migrate`、`test`、`collect`、`web-dev` 五个目标（`collect`、`web-dev` 可先输出「未实现」并返回 0）
+  7. `.env.example`、`.gitignore`（含 `.env`、`.venv/`、`node_modules/`、`.next/`）、`README.md`（本地启动步骤）
+  8. `tests/sql/unique_and_readonly_check.sql`：验证唯一约束和只读角色权限的检查脚本，任一检查不符合预期时报错退出
+- **约束**：同全局约束
+- **验收标准**：
+  1. 全新克隆后执行 `make db-up && make migrate`，退出码为 0，`\dt` 能看到 `companies`、`jobs`、`crawl_runs` 三张表
+  2. 再执行一次 `make migrate`，退出码仍为 0，不报「表已存在」错误（脚本幂等）
+  3. 向 `jobs` 插入两条 `source` 与 `external_job_id` 都相同的记录，第二条因唯一约束失败
+  4. 用 `career_readonly` 角色执行 `INSERT INTO jobs ...` 返回权限错误，执行 `SELECT` 成功
+  5. `make test` 退出码为 0（此时至少有 1 条冒烟测试：能连上数据库）
+  6. `git check-ignore .env` 输出 `.env`
+- **验证方式**：
+  ```bash
+  make db-up && make migrate && make migrate
+  psql "$DATABASE_URL" -c '\dt'
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/unique_and_readonly_check.sql   # 覆盖验收第 3、4 条，退出码应为 0
+  make test
+  git check-ignore .env
+  ```
+- **完成证据**：-
+
+### 5.2 数据采集
+
+#### M0-DATA-01 整理并实测 100 家种子企业名录
+
+```task
+id: M0-DATA-01
+priority: P0
+milestone: G1
+deps: []
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 4
+timebox: 4.5h
+commit: -
+verified_by: -
+```
+
+- **目标**：得到一份经过实测、能直接用来采集的企业名录：每家企业都确认了用哪家 ATS、在 ATS 里的标识是什么，而且接口确实能返回岗位。
+- **来源**：技术方案 §2.2（ATS 列表）、§2.4（企业名录示例）、§4.1（接口示例）、§15 第 1 周（100 家企业）
+- **输入与依赖**：无前置任务，可与 M0-BASE-01 并行。字段格式需与 M0-BASE-01 的 `companies` 表一致；如果那边还没合入，按本卡列出的字段先写。
+- **交付物**：
+  1. `configs/companies.yaml`：每条含 `slug`、`name`、`industry`（`AI` 或 `Web3`）、`sub_industry`（取技术方案 §2.4 的赛道名，如「基础模型」「DeFi」）、`website`、`ats`（`greenhouse` / `lever` / `ashby`）、`ats_slug`、`enabled`
+  2. `collectors/tools/verify_companies.py`：逐条请求 §4.1 的公开接口，输出每家企业的 HTTP 状态码和岗位数
+  3. `docs/data/company-verification-m0.md`：实测报告，含实测时间、每家企业的结果、被禁用企业及原因、AI 与 Web3 的数量统计
+- **约束**：只通过企业官网 Careers 页面和 ATS 公开接口确认标识；请求速率按全局约束执行；不使用任何需要登录或付费的数据源。
+- **验收标准**：
+  1. `enabled: true` 的企业 ≥ 100 家，其中 AI ≥ 30 家、Web3 ≥ 30 家
+  2. 每家 `enabled: true` 的企业，实测时接口返回 HTTP 200 且岗位数 ≥ 1；不满足的必须设为 `enabled: false` 并在报告里写明原因
+  3. `slug` 无重复，`(ats, ats_slug)` 组合无重复
+  4. 每条记录的 `industry` 只能是 `AI` 或 `Web3`，`ats` 只能是三种取值之一（脚本校验，不合法时退出码非 0）
+  5. 报告中的企业数、岗位数与脚本最新一次运行输出一致
+- **验证方式**：
+  ```bash
+  uv run python collectors/tools/verify_companies.py configs/companies.yaml --report /tmp/verify.md
+  diff <(grep -E '^\| (合计|AI|Web3) ' /tmp/verify.md) <(grep -E '^\| (合计|AI|Web3) ' docs/data/company-verification-m0.md)
+  ```
+- **完成证据**：-
+
+#### M0-COL-01 定义采集器接口并实现 Greenhouse 采集器
+
+```task
+id: M0-COL-01
+priority: P0
+milestone: G1
+deps: [M0-BASE-01]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 4.5h
+commit: -
+verified_by: -
+```
+
+- **目标**：定下所有采集器共用的接口、HTTP 客户端和统一岗位结构，并用 Greenhouse 跑通第一个实现，让 Lever、Ashby 可以照着并行开发。
+- **来源**：技术方案 §4.1、§5（限流退避）、§7.1（统一岗位结构）、§12（`BaseCollector`）
+- **输入与依赖**：前置 M0-BASE-01。技术方案 §12 要求返回结果包含「完整同步、分页结束、成功状态」等元数据，本任务必须实现。
+- **交付物**：
+  1. `collectors/core/base.py`：`BaseCollector`（`fetch_jobs`、`parse_job`、`verify_job`；M0 的 `verify_job` 直接返回 `unknown`）、`NormalizedJob` 数据类（字段与 `jobs` 表一致）、`FetchResult`（`jobs`、`is_full_sync`、`succeeded`、`error`）
+  2. `collectors/core/http_client.py`：基于 `httpx` 的异步客户端，按域名限速 1 次/秒，超时 20 秒，对 429、5xx 和超时最多重试 3 次（指数退避，429 优先使用 `Retry-After`），403 不重试
+  3. `collectors/ats/greenhouse.py`：请求 `boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true`，解析为 `NormalizedJob`
+  4. `tests/fixtures/greenhouse/*.json`（来自真实响应的脱敏样本）与 `tests/collectors/test_greenhouse.py`、`tests/collectors/test_http_client.py`
+- **约束**：同全局约束；测试用 `respx` 模拟网络，不访问外网。
+- **验收标准**：
+  1. 用 fixture 解析出的岗位，`title`、`external_job_id`、`apply_url`、`location_raw`、`description` 与 fixture 原值一致
+  2. fixture 里没有发布时间的岗位，`published_at` 为 `None`，不会被填成当前时间
+  3. 模拟一次 429（`Retry-After: 1`）后再返回 200：客户端在约 1 秒后重试并成功
+  4. 模拟连续 4 次 503：客户端重试 3 次后放弃，`FetchResult.succeeded` 为 `False`，不抛出未捕获的异常
+  5. 模拟 404（企业标识不存在）：`succeeded` 为 `False`，`error` 中含状态码，不重试
+  6. 模拟 403：立即放弃，不重试
+  7. 成功拉取全部岗位时 `is_full_sync` 为 `True`
+- **验证方式**：
+  ```bash
+  uv run pytest tests/collectors/test_greenhouse.py tests/collectors/test_http_client.py -v
+  ```
+- **完成证据**：-
+
+#### M0-COL-02 实现 Lever 采集器
+
+```task
+id: M0-COL-02
+priority: P1
+milestone: G1
+deps: [M0-COL-01]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 3h
+commit: -
+verified_by: -
+```
+
+- **目标**：名录里使用 Lever 的企业能被采集。
+- **来源**：技术方案 §4.1（`api.lever.co/v0/postings/{company}?mode=json`）
+- **输入与依赖**：前置 M0-COL-01（复用 `BaseCollector`、`http_client`、`NormalizedJob`）。Lever 有美国和欧盟两个区域域名，技术方案 §4.1 要求处理区域部署：先请求默认域名，返回 404 时再试 `api.eu.lever.co`。
+- **交付物**：
+  1. `collectors/ats/lever.py`
+  2. `tests/fixtures/lever/*.json` 与 `tests/collectors/test_lever.py`
+- **约束**：同全局约束
+- **验收标准**：
+  1. 用 fixture 解析出的 `title`、`external_job_id`、`apply_url`、`location_raw`、`work_mode`、`employment_type` 与 fixture 原值一致
+  2. Lever 的毫秒时间戳 `createdAt` 正确转换为带时区的 `published_at`
+  3. 默认域名返回 404、欧盟域名返回 200 时，能成功拉取岗位；两个域名都返回 404 时 `succeeded` 为 `False`
+  4. 返回空数组时 `succeeded` 为 `True`、岗位数为 0、`is_full_sync` 为 `True`
+- **验证方式**：
+  ```bash
+  uv run pytest tests/collectors/test_lever.py -v
+  ```
+- **完成证据**：-
+
+#### M0-COL-03 实现 Ashby 采集器
+
+```task
+id: M0-COL-03
+priority: P1
+milestone: G1
+deps: [M0-COL-01]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 3h
+commit: -
+verified_by: -
+```
+
+- **目标**：名录里使用 Ashby 的企业能被采集，并带上 Ashby 公开的薪资信息。
+- **来源**：技术方案 §4.1（`api.ashbyhq.com/posting-api/job-board/{company}?includeCompensation=true`）
+- **输入与依赖**：前置 M0-COL-01。
+- **交付物**：
+  1. `collectors/ats/ashby.py`
+  2. `tests/fixtures/ashby/*.json`（至少一份含薪资、一份不含薪资）与 `tests/collectors/test_ashby.py`
+- **约束**：同全局约束；薪资只取接口给出的结构化字段，不从 JD 文本里猜。
+- **验收标准**：
+  1. 用 fixture 解析出的 `title`、`external_job_id`、`apply_url`、`location_raw`、`work_mode` 与 fixture 原值一致
+  2. 含薪资的岗位正确填入 `salary_min`、`salary_max`、`currency`、`salary_period`
+  3. 不含薪资的岗位，四个薪资字段全部为 `None`
+  4. 接口返回的未公开岗位（`isListed` 为 false）不出现在结果中
+- **验证方式**：
+  ```bash
+  uv run pytest tests/collectors/test_ashby.py -v
+  ```
+- **完成证据**：-
+
+### 5.3 入库与同步
+
+#### M0-ETL-01 实现岗位入库、状态更新和一键全量同步
+
+```task
+id: M0-ETL-01
+priority: P0
+milestone: G1
+deps: [M0-BASE-01, M0-COL-01]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 4.5h
+commit: -
+verified_by: -
+```
+
+- **目标**：`make collect` 一条命令把名录里所有企业的岗位同步进数据库，重复运行不产生重复数据，下架岗位被正确关闭。
+- **来源**：技术方案 §7.1、§8（L1 去重）、§9（生命周期规则：「完整同步连续两次缺失」「采集失败保留原状态」「关闭岗位再次出现则重新开放」）
+- **输入与依赖**：前置 M0-BASE-01、M0-COL-01。Lever、Ashby 采集器（M0-COL-02、M0-COL-03）完成前，同步脚本先只跑 Greenhouse 企业，它们合入后自动纳入，无需改本任务代码。真实数据验收需要 M0-DATA-01 的名录：名录未完成时，先用名录里已有的条目验收第 1～6 条，第 7 条等名录完成后补测。
+- **交付物**：
+  1. `pipelines/load.py`：按 `(source, external_job_id)` upsert；新岗位写 `first_seen_at`；每次见到更新 `last_seen_at` 并把 `missing_count` 置 0
+  2. 生命周期规则：某企业本次 `succeeded` 且 `is_full_sync` 时，其名下未出现的 `open` 岗位 `missing_count` 加 1，达到 2 时改为 `closed`；`closed` 岗位再次出现时改回 `open`；本次失败时不改动该企业任何岗位
+  3. `workers/sync.py`：命令行 `--all` / `--company <slug>`，从 `configs/companies.yaml` 同步企业表，按企业逐个采集，每个企业写一条 `crawl_runs`；结束时打印成功企业数、失败企业数、新增、更新、关闭岗位数；成功率低于 90% 时退出码为 1
+  4. `make collect` 指向 `workers/sync.py --all`
+  5. `tests/pipelines/test_load.py`
+- **约束**：同全局约束；行业标签直接取企业名录的 `industry`、`sub_industry`，不做岗位级分类。
+- **验收标准**：
+  1. 同一批 fixture 连续入库两次，`jobs` 行数不变，第二次只更新 `last_seen_at`
+  2. 岗位 A 在第 2 次完整同步中缺失：仍为 `open`、`missing_count=1`；第 3 次仍缺失：变为 `closed`
+  3. 岗位 A 关闭后在第 4 次同步中再次出现：变回 `open`、`missing_count=0`，`first_seen_at` 不变
+  4. 某企业本次采集失败：其名下所有岗位的 `status`、`missing_count` 与同步前完全一致，`crawl_runs` 记录 `status=failed` 和错误信息
+  5. 单个企业失败不中断整批同步，其余企业正常入库
+  6. 名录中的 `industry` 正确写入 `companies` 表，岗位可通过 `company_id` 关联到行业
+  7. 对 M0-DATA-01 的真实名录执行 `make collect`：企业成功率 ≥ 95%，`status='open'` 的岗位 ≥ 1000 条（不足时在完成证据中记录实际值，并在第 6 节登记）
+- **验证方式**：
+  ```bash
+  uv run pytest tests/pipelines/test_load.py -v
+  make collect
+  psql "$DATABASE_URL" -c "select status, count(*) from jobs group by status;"
+  psql "$DATABASE_URL" -c "select status, count(*) from crawl_runs group by status;"
+  psql "$DATABASE_URL" -c "select source, external_job_id, count(*) from jobs group by 1,2 having count(*) > 1;"   # 应返回 0 行
+  ```
+- **完成证据**：-
+
+### 5.4 检索页面
+
+#### M0-WEB-01 实现岗位列表、关键词搜索与筛选页面
+
+```task
+id: M0-WEB-01
+priority: P0
+milestone: G2
+deps: [M0-BASE-01]
+start_with_mock: true # 表结构合入后即可用假数据开发；验收需连真实采集数据
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 6h
+commit: -
+verified_by: -
+```
+
+- **目标**：求职者打开首页就能搜到岗位、按行业和远程筛选，并一键跳到企业官方申请页。
+- **来源**：技术方案 §11（Next.js、TypeScript、Tailwind CSS、shadcn/ui）、§15 第 3 周「列表、检索筛选、申请跳转」（裁剪版）
+- **输入与依赖**：前置 M0-BASE-01（表结构）。开发时可用 `database/seed_dev.sql` 假数据；验收时必须连接 M0-ETL-01 同步的真实数据。
+- **交付物**：
+  1. `apps/web/`：Next.js 项目，首页 `/` 在服务端用 `DATABASE_URL_READONLY` 查询数据库
+  2. 搜索与筛选：关键词（匹配岗位标题和企业名）、行业（全部 / AI / Web3）、仅远程、地点关键词；条件写在 URL 查询参数里，刷新和分享链接后保持
+  3. 列表项：岗位标题、企业名、行业与细分赛道、地点、办公方式、薪资（有才显示）、发布时间（`published_at` 为空时显示「—」）、最近同步时间；整项点击后在新标签页打开 `apply_url`（`rel="noopener noreferrer"`）
+  4. 分页：每页 20 条；只显示 `status='open'` 的岗位，按 `published_at` 倒序，空值排在最后
+  5. 空结果提示、数据库不可用时的错误提示
+  6. `database/seed_dev.sql`（开发用假数据，含 `closed` 岗位和缺失发布时间的岗位）
+  7. `apps/web/e2e/search.spec.ts`：Playwright 端到端测试
+- **约束**：同全局约束；页面不展示 JD 正文（见 D-03）；所有查询使用参数化，不拼接 SQL 字符串。
+- **验收标准**：
+  1. `pnpm --dir apps/web build` 退出码为 0
+  2. 连接真实数据时，搜索 `engineer` 返回结果，且每条结果的标题或企业名包含该词（不区分大小写）
+  3. 行业选 Web3 时，结果全部为 Web3 企业；勾选「仅远程」时，结果全部为 `work_mode='remote'`
+  4. `closed` 状态的岗位不出现在任何搜索结果中
+  5. 输入 `'%;--` 和 500 个字符的超长关键词，页面返回 200 并正常显示空结果或结果，不报服务端错误
+  6. 翻到第 2 页的结果与第 1 页无重叠；带筛选条件的 URL 刷新后条件和结果不变
+  7. 前端构建产物中搜不到数据库连接串（`grep -r "postgres" apps/web/.next/static` 无结果）
+  8. 390×844 与 1440×900 两个视口下无页面级横向滚动
+  9. 在真实浏览器中连真实数据库走通：搜索 → 筛选 → 翻页 → 点击跳转到官方申请页
+- **验证方式**：
+  ```bash
+  pnpm --dir apps/web install && pnpm --dir apps/web build
+  ! grep -rq "postgres" apps/web/.next/static
+  make web-dev &   # 另开终端亦可
+  WEB_URL=http://localhost:3000 pnpm --dir apps/web exec playwright test
+  ```
+- **完成证据**：-
+
+### 5.5 上线
+
+#### M0-OPS-01 配置每 6 小时自动同步的定时任务
+
+```task
+id: M0-OPS-01
+priority: P0
+milestone: G3
+deps: [M0-ETL-01]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 2h
+commit: -
+verified_by: -
+```
+
+- **目标**：上线后岗位数据无需人工干预，每 6 小时自动更新一次。
+- **来源**：技术方案 §6（企业岗位同步 4–12 小时一次）
+- **输入与依赖**：前置 M0-ETL-01；需要 D-01（托管平台）有结论，以及人工在平台上配置 `DATABASE_URL` Secret。下面按 D-01 的降级方案（GitHub Actions）描述，D-01 结论不同时按结论调整交付物，验收标准不变。
+- **交付物**：
+  1. `.github/workflows/sync.yml`：`cron` 每 6 小时一次，并支持 `workflow_dispatch` 手动触发；安装依赖后执行 `make collect`
+  2. `README.md` 中新增「定时同步」一节：Secret 名称、手动触发方法、失败排查步骤
+- **约束**：同全局约束；工作流日志中不得打印连接串。
+- **验收标准**：
+  1. 手动触发一次工作流，运行成功（绿色），`crawl_runs` 新增本次运行的记录
+  2. 工作流日志中搜不到 `DATABASE_URL` 的值（GitHub 会显示为 `***`）
+  3. 工作流文件中的 cron 表达式为每 6 小时一次
+  4. 企业成功率低于 90% 时工作流以失败结束（用一个故意填错标识的临时名录验证一次，验证后恢复）
+- **验证方式**：
+  ```bash
+  gh workflow run sync.yml && sleep 10 && gh run watch "$(gh run list --workflow=sync.yml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
+  psql "$DATABASE_URL" -c "select max(finished_at), count(*) from crawl_runs where started_at > now() - interval '1 hour';"
+  grep -n "cron" .github/workflows/sync.yml
+  ```
+- **完成证据**：-
+
+#### M0-OPS-02 部署网站与线上数据库
+
+```task
+id: M0-OPS-02
+priority: P0
+milestone: G3
+deps: [M0-WEB-01, M0-ETL-01]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 3
+timebox: 3h
+commit: -
+verified_by: -
+```
+
+- **目标**：网站在公网 HTTPS 地址可访问，数据来自线上数据库。
+- **来源**：技术方案 §11（部署）、§15 第 4 周「上线」（裁剪版）
+- **输入与依赖**：前置 M0-WEB-01、M0-ETL-01；需要 D-01（托管平台）、D-02（域名）有结论，并由人工完成账号开通与环境变量配置。Agent 负责准备部署配置和操作清单，需要账号操作的步骤交给人工。
+- **交付物**：
+  1. 线上数据库：执行建表脚本，创建只读账号，完成首次全量同步
+  2. 网站部署配置（按 D-01 结论，例如 `apps/web/vercel.json`）与部署说明 `docs/deploy-m0.md`：每一步由谁操作、需要哪些环境变量、如何回滚
+  3. 线上地址记录在 `README.md` 顶部
+- **约束**：同全局约束；网站只配置 `DATABASE_URL_READONLY`，不配置读写连接串。
+- **验收标准**：
+  1. `curl -sI "$WEB_URL"` 返回 `HTTP/2 200`，证书有效
+  2. 线上搜索 `engineer` 有结果；行业筛选生效；点击岗位跳转到官方申请页
+  3. 网站运行环境中只有只读连接串：在部署平台的环境变量列表中不存在读写连接串（人工截图或命令输出为证）
+  4. 线上数据库 `status='open'` 的岗位 ≥ 1000 条，最近一次成功同步距今 ≤ 6 小时
+  5. `docs/deploy-m0.md` 中的回滚步骤已实际演练一次（回滚到上一版本后恢复）
+- **验证方式**：
+  ```bash
+  curl -sI "$WEB_URL" | head -1
+  WEB_URL="$WEB_URL" pnpm --dir apps/web exec playwright test
+  psql "$DATABASE_URL" -c "select count(*) from jobs where status='open';"
+  psql "$DATABASE_URL" -c "select now() - max(finished_at) from crawl_runs where status='succeeded';"
+  ```
+- **完成证据**：-
+
+#### M0-QA-01 线上冒烟验收与数据质量抽查
+
+```task
+id: M0-QA-01
+priority: P1
+milestone: G3
+deps: [M0-OPS-01, M0-OPS-02]
+status: todo
+owner: -
+lease_until: -
+attempts: 0
+max_attempts: 2
+timebox: 1.5h
+commit: -
+verified_by: -
+```
+
+- **目标**：用抽样数据证明线上岗位是真实、有效、不重复的，可以对外宣布上线。
+- **来源**：技术方案 §15 验收指标（来源可追溯、重复率）的 M0 裁剪版、§17「一期目标：真实、有效、不重复的岗位库」
+- **输入与依赖**：前置 M0-OPS-01、M0-OPS-02。
+- **交付物**：
+  1. `collectors/tools/smoke_check.py`：随机抽取 50 条 `open` 岗位，请求 `apply_url` 并记录状态码；核对重复和字段完整性
+  2. `docs/reports/m0-smoke.md`：抽查结果、发现的问题、对 MVP 的建议
+- **约束**：抽查请求同样遵守全局速率限制。
+- **验收标准**：
+  1. 抽样 50 条中，`apply_url` 返回 HTTP 状态码 < 400 的 ≥ 90%（低于时在报告中逐条列出原因）
+  2. `(source, external_job_id)` 重复数为 0
+  3. 100% 的 `open` 岗位有非空的 `apply_url`、`source`、`company_id`（来源可追溯）
+  4. 抽样岗位中，页面上显示的行业与 `configs/companies.yaml` 中该企业的行业一致
+  5. 报告列出 M0 已知问题，每条都标明是否转入 4 周 MVP 的某个任务
+- **验证方式**：
+  ```bash
+  uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md
+  psql "$DATABASE_URL" -c "select count(*) from jobs where status='open' and (apply_url is null or source is null or company_id is null);"   # 应为 0
+  ```
+- **完成证据**：-
+
+---
+
+## 6. 待决策事项
+
+到「最迟解决」日期仍无结论时，受影响任务转为 `blocked`。
+
+| ID | 事项 | 来源 | 受影响任务 | 需谁决策 | 最迟解决 | 状态 | 结论 | 未决时的降级方案 |
+|---|---|---|---|---|---|---|---|---|
+| D-01 | M0 托管平台：网站、数据库、定时任务分别放在哪里。技术方案 §11 的 Docker Compose 自建服务器方案一天内来不及搭 | 技术方案 §11、§14 | M0-OPS-01、M0-OPS-02 | 项目负责人（含账号开通） | 2026-12-09 14:00 | 待决策 | | 按「Vercel（网站）+ Neon 免费 Postgres（数据库）+ GitHub Actions（定时任务）」准备配置；在本地 Docker 数据库上先完成全部开发与验收；14:00 仍无结论时 OPS 两个任务转 `blocked` |
+| D-02 | 是否绑定自有域名 | 会话中「一天版」方案 | M0-OPS-02 | 项目负责人 | 2026-12-09 17:00 | 待决策 | | 先用托管平台分配的默认子域名上线，之后再绑定 |
+| D-03 | 数据再分发与展示范围：ATS 公开接口的数据能否在本站展示全文 JD。技术方案 §2.1 要求核实再分发授权，尚未核实 | 技术方案 §2.1、§17 | M0-WEB-01 | 项目负责人 | 2026-12-09 17:00 | 待决策 | | M0 只展示标题、企业、地点、薪资等结构化字段，不展示 JD 正文，所有岗位链接回企业官方申请页 |
+| D-04 | Python 依赖管理工具使用 `uv`（本文假设，技术方案未指定） | 技术方案 §11 未指定 | M0-BASE-01 | 项目负责人 | 2026-12-09 12:00 | 待决策 | | 按 `uv` 执行；改用其他工具时只需替换 `pyproject.toml` 和 Makefile 中的命令 |
+
+---
+
+## 7. 执行日志（只追加，不修改）
+
+格式：`- 时间 · 执行者 · 任务ID · 状态变化 · 说明`。`claim` 和 `set` 会自动追加；手工记录的决策、范围变化也写在这里，并写明决策人。
+
+- 2026-12-09 11:30 · claude · — · 创建本文档，10 个任务均为 todo
+<!-- harness:log:end -->
+
+---
+
+## 附：来源覆盖与自检
+
+### 来源覆盖矩阵
+
+| 来源条目（技术方案章节） | 承接任务 | 本阶段是否覆盖 |
+|---|---|---|
+| §2.2 ATS P0：Greenhouse、Lever、Ashby | M0-COL-01、M0-COL-02、M0-COL-03 | ✅ |
+| §2.2 ATS P0：SmartRecruiters | — | ❌ 列入「本阶段不做」，转 4 周 MVP |
+| §2.1 招聘平台、§2.3 招聘社区 | — | ❌ 列入「本阶段不做」，需先核实授权 |
+| §2.4 企业名录 | M0-DATA-01 | ✅（100 家，部分覆盖 §15 的 500–1000 家目标） |
+| §4.1 ATS 接口、分页与区域部署 | M0-COL-01、M0-COL-02、M0-COL-03 | ✅ |
+| §5 限流、退避、Retry-After、403 停止 | M0-COL-01 | ✅（熔断留给 MVP） |
+| §6 企业岗位同步 4–12 小时 | M0-OPS-01 | ✅ |
+| §7.1 统一岗位结构 | M0-BASE-01、M0-COL-01 | ✅（分类类字段留给 MVP） |
+| §7.2 AI 数据增强 | — | ❌ 列入「本阶段不做」 |
+| §8 L1 去重 | M0-BASE-01、M0-ETL-01 | ✅ |
+| §8 L2–L5 去重 | — | ❌ 列入「本阶段不做」 |
+| §9 生命周期：连续两次缺失、采集失败保留状态、重新开放 | M0-ETL-01 | ✅ |
+| §10 数据库设计 | M0-BASE-01 | ✅（子集：companies、jobs、crawl_runs） |
+| §12 工程目录与 `BaseCollector` | M0-BASE-01、M0-COL-01 | ✅ |
+| §13 管理后台 | — | ❌ 列入「本阶段不做」 |
+| §15 验收：来源可追溯 100%、重复率 | M0-QA-01 | ✅（M0 口径） |
+| §15 验收：分类准确率、状态准确率、搜索 P95 | — | ❌ 转 4 周 MVP |
+
+### 编写自查
+
+| 检查项 | 结果 |
+|---|---|
+| `harness.mjs check` 零错误 | 通过 |
+| 每条来源验收条目都有承接任务，或已列入「本阶段不做」 | 通过 |
+| 每张卡的交付物都至少被一条验收标准覆盖 | 通过 |
+| 来源里的未定事项都已列入第 6 节，没有被默认解决 | 通过（D-01～D-04） |
+| 初始状态全部为 todo，完成证据均为空 | 通过 |
