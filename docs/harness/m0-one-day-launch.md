@@ -161,9 +161,9 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 状态 | 数量 |
 |---|---|
 | 未开始 `todo` | 1 |
-| 进行中 `doing` | 2 |
+| 进行中 `doing` | 1 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 0 |
+| 待验证 `verifying` | 1 |
 | 已完成 `done` | 9 |
 | 已取消 `dropped` | 0 |
 
@@ -184,11 +184,12 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
 |---|---|---|---|---|
 | M0-OPS-02 | 部署网站与线上数据库 | agent-a | 2026-12-09 17:17 | 1 / 3 |
-| M0-DATA-02 | 从创业公司目录批量发现初创企业并接入其官方看板 | agent-a | 2026-12-09 19:53 | 1 / 3 |
 
 ### 待验证
 
-无
+| 任务 | 标题 | 负责人 | 提交 |
+|---|---|---|---|
+| M0-DATA-02 | 从创业公司目录批量发现初创企业并接入其官方看板 | agent-a | 07aa426, 6bb7edc |
 
 ### 阻塞
 
@@ -643,13 +644,13 @@ verified_by: -
 id: M0-DATA-02
 priority: P1
 deps: [M0-ETL-01]
-status: doing
+status: verifying
 owner: agent-a
 lease_until: 2026-12-09T11:53:34Z
 attempts: 1
 max_attempts: 3
 timebox: 6h
-commit: -
+commit: [07aa426, 6bb7edc]
 verified_by: -
 ```
 
@@ -787,6 +788,7 @@ verified_by: agent-verify
 - 2026-12-09 16:05 · agent-verify · M0-COL-04 · verifying → doing · much improved (192 links, 179 exact titles, 12/13 others same role) but matching is greedy in batch order: Kraken 'Senior Full Stack Engineer, Growth & Experimentation' (0.86) claimed the only official 'Full Stack Engineer - Growth & Experimentation' first, so the exact-title Web3.career post stays unverified as a duplicate; the link persists across runs. Assign best score first (exact wins, better match can replace a worse link). Also 1st rerun not idempotent (181 -> 192) before settling
 - 2026-12-09 16:11 · agent-a · M0-COL-04 · doing → verifying · 二次返工：整批先算全部候选对，按（标题相同优先、相似度降序）一对一分配，与处理顺序无关；职级词不一致一律不合并；本批帖子留下的旧链接可被更好的帖子替换；仅标题完全相同的城市重复帖可共享同一官方岗位。Kraken 案例、旧链接纠正、近似标题不共享均有测试；全量 204 passed；本地连续两次重跑一致：200 条合并到 191 个官方岗位，1087 未确认，同标题重复 0 · commit=[73f2254, d08d4d4, fc24a79, a9ab5f9]
 - 2026-12-09 16:15 · agent-verify · M0-COL-04 · verifying → done · all 6 criteria pass: 200 links/191 official jobs, 197 token-identical + 3 Keyrock suffix variants, no false merges; reruns identical; token never in output; skip without token; web build and e2e pass · verified_by=agent-verify
+- 2026-12-09 17:09 · agent-a · M0-DATA-02 · doing → verifying · 全量发现：候选 1027（YC 585、DefiLlama 277、HN 85 去重后待探测 947），找到看板 213 家，启用 137 家（high 62/medium 75 中启用者；low 76 家禁用待复核）；verify_companies 退出 0：启用 137/137 实测成功，岗位 1884；本地 sync 两份名录 363/363 成功，新增 1896 岗位，其中团队 ≤50 人的 YC 公司开放岗位 1175；HN 社区公司 24 家复用原记录未重复建企业；全量测试 204 passed · commit=[07aa426, 6bb7edc]
 <!-- harness:log:end -->
 
 ---
