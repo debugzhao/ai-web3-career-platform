@@ -1,0 +1,1885 @@
+# M0 种子企业名录：AI 与 Web3 企业及其公开 ATS 岗位看板标识。
+# 字段说明见 docs/harness/m0-one-day-launch.md M0-DATA-01；实测结果见 docs/data/company-verification-m0.md。
+# 校验与实测：uv run collectors/tools/verify_companies.py configs/companies.yaml --report /tmp/verify.md
+# ats_slug 均通过公开接口探测确认（Greenhouse boards-api / Lever postings / Ashby posting-api）。
+
+companies:
+  # ---------------- AI ----------------
+  - slug: 1x-technologies
+    name: 1X Technologies
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.1x.tech
+    ats: ashby
+    ats_slug: 1x
+    enabled: true
+  - slug: abridge
+    name: Abridge
+    industry: AI
+    sub_industry: 应用
+    website: https://www.abridge.com
+    ats: ashby
+    ats_slug: abridge
+    enabled: true
+  - slug: aleph-alpha
+    name: Aleph Alpha
+    industry: AI
+    sub_industry: 基础模型
+    website: https://aleph-alpha.com
+    ats: ashby
+    ats_slug: alephalpha
+    enabled: true
+  - slug: ambience-healthcare
+    name: Ambience Healthcare
+    industry: AI
+    sub_industry: 应用
+    website: https://www.ambiencehealthcare.com
+    ats: ashby
+    ats_slug: ambiencehealthcare
+    enabled: true
+  - slug: anthropic
+    name: Anthropic
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.anthropic.com
+    ats: greenhouse
+    ats_slug: anthropic
+    enabled: true
+  - slug: anyscale
+    name: Anyscale
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.anyscale.com
+    ats: ashby
+    ats_slug: anyscale
+    enabled: true
+  - slug: arize-ai
+    name: Arize AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://arize.com
+    ats: greenhouse
+    ats_slug: arizeai
+    enabled: true
+  - slug: artisan
+    name: Artisan
+    industry: AI
+    sub_industry: Agent
+    website: https://www.artisan.co
+    ats: ashby
+    ats_slug: artisan
+    enabled: true
+  - slug: assemblyai
+    name: AssemblyAI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.assemblyai.com
+    ats: greenhouse
+    ats_slug: assemblyai
+    enabled: true
+  - slug: augment-code
+    name: Augment Code
+    industry: AI
+    sub_industry: Coding
+    website: https://www.augmentcode.com
+    ats: greenhouse
+    ats_slug: augmentcomputing
+    enabled: false
+    note: greenhouse 看板 `augmentcomputing` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: baseten
+    name: Baseten
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.baseten.co
+    ats: ashby
+    ats_slug: baseten
+    enabled: true
+  - slug: black-forest-labs
+    name: Black Forest Labs
+    industry: AI
+    sub_industry: 基础模型
+    website: https://bfl.ai
+    ats: ashby
+    ats_slug: black-forest-labs
+    enabled: true
+  - slug: bland-ai
+    name: Bland AI
+    industry: AI
+    sub_industry: Agent
+    website: https://www.bland.ai
+    ats: ashby
+    ats_slug: bland
+    enabled: true
+  - slug: braintrust
+    name: Braintrust
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.braintrust.dev
+    ats: ashby
+    ats_slug: braintrust
+    enabled: true
+  - slug: cartesia
+    name: Cartesia
+    industry: AI
+    sub_industry: 基础模型
+    website: https://cartesia.ai
+    ats: ashby
+    ats_slug: cartesia
+    enabled: true
+  - slug: cerebras
+    name: Cerebras
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.cerebras.ai
+    ats: ashby
+    ats_slug: cerebras
+    enabled: true
+  - slug: character-ai
+    name: Character.AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://character.ai
+    ats: ashby
+    ats_slug: character
+    enabled: true
+  - slug: clay
+    name: Clay
+    industry: AI
+    sub_industry: 应用
+    website: https://www.clay.com
+    ats: ashby
+    ats_slug: claylabs
+    enabled: true
+  - slug: coderabbit
+    name: CodeRabbit
+    industry: AI
+    sub_industry: Coding
+    website: https://www.coderabbit.ai
+    ats: ashby
+    ats_slug: coderabbit
+    enabled: true
+  - slug: cognition
+    name: Cognition
+    industry: AI
+    sub_industry: Coding
+    website: https://cognition.ai
+    ats: ashby
+    ats_slug: cognition
+    enabled: true
+  - slug: cohere
+    name: Cohere
+    industry: AI
+    sub_industry: 基础模型
+    website: https://cohere.com
+    ats: ashby
+    ats_slug: cohere
+    enabled: true
+  - slug: coreweave
+    name: CoreWeave
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.coreweave.com
+    ats: greenhouse
+    ats_slug: coreweave
+    enabled: true
+  - slug: cresta
+    name: Cresta
+    industry: AI
+    sub_industry: Agent
+    website: https://cresta.com
+    ats: greenhouse
+    ats_slug: cresta
+    enabled: true
+  - slug: crusoe
+    name: Crusoe
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.crusoe.ai
+    ats: ashby
+    ats_slug: crusoe
+    enabled: true
+  - slug: d-matrix
+    name: d-Matrix
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.d-matrix.ai
+    ats: ashby
+    ats_slug: d-matrix
+    enabled: true
+  - slug: databricks
+    name: Databricks
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.databricks.com
+    ats: greenhouse
+    ats_slug: databricks
+    enabled: true
+  - slug: decagon
+    name: Decagon
+    industry: AI
+    sub_industry: Agent
+    website: https://decagon.ai
+    ats: ashby
+    ats_slug: decagon
+    enabled: true
+  - slug: deepgram
+    name: Deepgram
+    industry: AI
+    sub_industry: 基础设施
+    website: https://deepgram.com
+    ats: ashby
+    ats_slug: deepgram
+    enabled: true
+  - slug: descript
+    name: Descript
+    industry: AI
+    sub_industry: 应用
+    website: https://www.descript.com
+    ats: greenhouse
+    ats_slug: descript
+    enabled: true
+  - slug: e2b
+    name: E2B
+    industry: AI
+    sub_industry: Agent
+    website: https://e2b.dev
+    ats: ashby
+    ats_slug: e2b
+    enabled: true
+  - slug: elevenlabs
+    name: ElevenLabs
+    industry: AI
+    sub_industry: 基础模型
+    website: https://elevenlabs.io
+    ats: ashby
+    ats_slug: elevenlabs
+    enabled: true
+  - slug: elicit
+    name: Elicit
+    industry: AI
+    sub_industry: 应用
+    website: https://elicit.com
+    ats: ashby
+    ats_slug: elicit
+    enabled: true
+  - slug: etched
+    name: Etched
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.etched.com
+    ats: ashby
+    ats_slug: etched
+    enabled: true
+  - slug: exa
+    name: Exa
+    industry: AI
+    sub_industry: 应用
+    website: https://exa.ai
+    ats: ashby
+    ats_slug: exa
+    enabled: true
+  - slug: factory
+    name: Factory
+    industry: AI
+    sub_industry: Coding
+    website: https://www.factory.ai
+    ats: ashby
+    ats_slug: factory
+    enabled: true
+  - slug: fathom-health
+    name: Fathom Health
+    industry: AI
+    sub_industry: 应用
+    website: https://www.fathomhealth.com
+    ats: ashby
+    ats_slug: fathom
+    enabled: true
+  - slug: fiddler-ai
+    name: Fiddler AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.fiddler.ai
+    ats: ashby
+    ats_slug: fiddler-ai
+    enabled: false
+    note: ashby 看板 `fiddler-ai` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: figure-ai
+    name: Figure AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.figure.ai
+    ats: greenhouse
+    ats_slug: figureai
+    enabled: true
+  - slug: fireworks-ai
+    name: Fireworks AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://fireworks.ai
+    ats: ashby
+    ats_slug: fireworks
+    enabled: true
+  - slug: gamma
+    name: Gamma
+    industry: AI
+    sub_industry: 应用
+    website: https://gamma.app
+    ats: ashby
+    ats_slug: gamma
+    enabled: true
+  - slug: glean
+    name: Glean
+    industry: AI
+    sub_industry: Agent
+    website: https://www.glean.com
+    ats: greenhouse
+    ats_slug: gleanwork
+    enabled: true
+  - slug: granola
+    name: Granola
+    industry: AI
+    sub_industry: 应用
+    website: https://www.granola.ai
+    ats: ashby
+    ats_slug: granola
+    enabled: true
+  - slug: greptile
+    name: Greptile
+    industry: AI
+    sub_industry: Coding
+    website: https://www.greptile.com
+    ats: ashby
+    ats_slug: greptile
+    enabled: true
+  - slug: harvey
+    name: Harvey
+    industry: AI
+    sub_industry: Agent
+    website: https://www.harvey.ai
+    ats: ashby
+    ats_slug: harvey
+    enabled: true
+  - slug: hedra
+    name: Hedra
+    industry: AI
+    sub_industry: 应用
+    website: https://www.hedra.com
+    ats: ashby
+    ats_slug: hedra
+    enabled: true
+  - slug: helsing
+    name: Helsing
+    industry: AI
+    sub_industry: 应用
+    website: https://helsing.ai
+    ats: greenhouse
+    ats_slug: helsing
+    enabled: true
+  - slug: hex
+    name: Hex
+    industry: AI
+    sub_industry: 应用
+    website: https://hex.tech
+    ats: ashby
+    ats_slug: hex
+    enabled: true
+  - slug: heygen
+    name: HeyGen
+    industry: AI
+    sub_industry: 应用
+    website: https://www.heygen.com
+    ats: greenhouse
+    ats_slug: heygen
+    enabled: true
+  - slug: hume-ai
+    name: Hume AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.hume.ai
+    ats: ashby
+    ats_slug: hume-ai
+    enabled: true
+  - slug: ideogram
+    name: Ideogram
+    industry: AI
+    sub_industry: 基础模型
+    website: https://ideogram.ai
+    ats: ashby
+    ats_slug: ideogram
+    enabled: true
+  - slug: imbue
+    name: Imbue
+    industry: AI
+    sub_industry: 基础模型
+    website: https://imbue.com
+    ats: greenhouse
+    ats_slug: imbue
+    enabled: true
+  - slug: inflection-ai
+    name: Inflection AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://inflection.ai
+    ats: greenhouse
+    ats_slug: inflectionai
+    enabled: true
+  - slug: invisible-technologies
+    name: Invisible Technologies
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.invisible.co
+    ats: greenhouse
+    ats_slug: invisibletech
+    enabled: true
+  - slug: isomorphic-labs
+    name: Isomorphic Labs
+    industry: AI
+    sub_industry: 应用
+    website: https://www.isomorphiclabs.com
+    ats: greenhouse
+    ats_slug: isomorphiclabs
+    enabled: true
+  - slug: krea
+    name: Krea
+    industry: AI
+    sub_industry: 应用
+    website: https://www.krea.ai
+    ats: ashby
+    ats_slug: krea
+    enabled: true
+  - slug: labelbox
+    name: Labelbox
+    industry: AI
+    sub_industry: 基础设施
+    website: https://labelbox.com
+    ats: greenhouse
+    ats_slug: labelbox
+    enabled: true
+  - slug: lambda
+    name: Lambda
+    industry: AI
+    sub_industry: 基础设施
+    website: https://lambdalabs.com
+    ats: ashby
+    ats_slug: lambda
+    enabled: true
+  - slug: langchain
+    name: LangChain
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.langchain.com
+    ats: ashby
+    ats_slug: langchain
+    enabled: true
+  - slug: lightmatter
+    name: Lightmatter
+    industry: AI
+    sub_industry: 基础设施
+    website: https://lightmatter.co
+    ats: greenhouse
+    ats_slug: lightmatter
+    enabled: true
+  - slug: lightning-ai
+    name: Lightning AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://lightning.ai
+    ats: greenhouse
+    ats_slug: lightningai
+    enabled: true
+  - slug: llamaindex
+    name: LlamaIndex
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.llamaindex.ai
+    ats: ashby
+    ats_slug: llamaindex
+    enabled: true
+  - slug: lovable
+    name: Lovable
+    industry: AI
+    sub_industry: Coding
+    website: https://lovable.dev
+    ats: ashby
+    ats_slug: lovable
+    enabled: true
+  - slug: luma-ai
+    name: Luma AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://lumalabs.ai
+    ats: ashby
+    ats_slug: lumaai
+    enabled: true
+  - slug: mercor
+    name: Mercor
+    industry: AI
+    sub_industry: 基础设施
+    website: https://mercor.com
+    ats: ashby
+    ats_slug: mercor
+    enabled: true
+  - slug: midjourney
+    name: Midjourney
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.midjourney.com
+    ats: ashby
+    ats_slug: midjourney
+    enabled: true
+  - slug: mintlify
+    name: Mintlify
+    industry: AI
+    sub_industry: Coding
+    website: https://mintlify.com
+    ats: ashby
+    ats_slug: mintlify
+    enabled: true
+  - slug: modal
+    name: Modal
+    industry: AI
+    sub_industry: 基础设施
+    website: https://modal.com
+    ats: ashby
+    ats_slug: modal
+    enabled: true
+  - slug: nebius
+    name: Nebius
+    industry: AI
+    sub_industry: 基础设施
+    website: https://nebius.com
+    ats: greenhouse
+    ats_slug: nebius
+    enabled: true
+  - slug: observe-ai
+    name: Observe.AI
+    industry: AI
+    sub_industry: Agent
+    website: https://www.observe.ai
+    ats: greenhouse
+    ats_slug: observeai
+    enabled: true
+  - slug: ollama
+    name: Ollama
+    industry: AI
+    sub_industry: 基础设施
+    website: https://ollama.com
+    ats: ashby
+    ats_slug: ollama
+    enabled: true
+  - slug: openai
+    name: OpenAI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://openai.com
+    ats: ashby
+    ats_slug: openai
+    enabled: true
+  - slug: otter-ai
+    name: Otter.ai
+    industry: AI
+    sub_industry: 应用
+    website: https://otter.ai
+    ats: greenhouse
+    ats_slug: otterai
+    enabled: true
+  - slug: parloa
+    name: Parloa
+    industry: AI
+    sub_industry: Agent
+    website: https://www.parloa.com
+    ats: ashby
+    ats_slug: parloa
+    enabled: true
+  - slug: periodic-labs
+    name: Periodic Labs
+    industry: AI
+    sub_industry: 基础模型
+    website: https://periodic.com
+    ats: ashby
+    ats_slug: periodic-labs
+    enabled: true
+  - slug: perplexity
+    name: Perplexity
+    industry: AI
+    sub_industry: Agent
+    website: https://www.perplexity.ai
+    ats: ashby
+    ats_slug: perplexity
+    enabled: true
+  - slug: physical-intelligence
+    name: Physical Intelligence
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.physicalintelligence.company
+    ats: ashby
+    ats_slug: physicalintelligence
+    enabled: true
+  - slug: pika
+    name: Pika
+    industry: AI
+    sub_industry: 基础模型
+    website: https://pika.art
+    ats: ashby
+    ats_slug: pika
+    enabled: true
+  - slug: pinecone
+    name: Pinecone
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.pinecone.io
+    ats: ashby
+    ats_slug: pinecone
+    enabled: true
+  - slug: polyai
+    name: PolyAI
+    industry: AI
+    sub_industry: Agent
+    website: https://poly.ai
+    ats: greenhouse
+    ats_slug: polyai
+    enabled: true
+  - slug: poolside
+    name: Poolside
+    industry: AI
+    sub_industry: 基础模型
+    website: https://poolside.ai
+    ats: ashby
+    ats_slug: poolside
+    enabled: true
+  - slug: recursion
+    name: Recursion
+    industry: AI
+    sub_industry: 应用
+    website: https://www.recursion.com
+    ats: greenhouse
+    ats_slug: recursionpharmaceuticals
+    enabled: true
+  - slug: reflection-ai
+    name: Reflection AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://reflection.ai
+    ats: ashby
+    ats_slug: reflectionai
+    enabled: true
+  - slug: reka-ai
+    name: Reka AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.reka.ai
+    ats: ashby
+    ats_slug: reka
+    enabled: true
+  - slug: relevance-ai
+    name: Relevance AI
+    industry: AI
+    sub_industry: Agent
+    website: https://relevanceai.com
+    ats: ashby
+    ats_slug: relevanceai
+    enabled: true
+  - slug: replit
+    name: Replit
+    industry: AI
+    sub_industry: Coding
+    website: https://replit.com
+    ats: ashby
+    ats_slug: replit
+    enabled: true
+  - slug: retell-ai
+    name: Retell AI
+    industry: AI
+    sub_industry: Agent
+    website: https://www.retellai.com
+    ats: ashby
+    ats_slug: retell-ai
+    enabled: true
+  - slug: rillet
+    name: Rillet
+    industry: AI
+    sub_industry: Agent
+    website: https://www.rillet.com
+    ats: ashby
+    ats_slug: rillet
+    enabled: true
+  - slug: safe-superintelligence
+    name: Safe Superintelligence
+    industry: AI
+    sub_industry: 基础模型
+    website: https://ssi.inc
+    ats: ashby
+    ats_slug: ssi
+    enabled: false
+    note: ashby 看板 `ssi` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: sambanova
+    name: SambaNova
+    industry: AI
+    sub_industry: 基础设施
+    website: https://sambanova.ai
+    ats: greenhouse
+    ats_slug: sambanovasystems
+    enabled: true
+  - slug: scale-ai
+    name: Scale AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://scale.com
+    ats: greenhouse
+    ats_slug: scaleai
+    enabled: true
+  - slug: sesame
+    name: Sesame
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.sesame.com
+    ats: ashby
+    ats_slug: sesame
+    enabled: true
+  - slug: shield-ai
+    name: Shield AI
+    industry: AI
+    sub_industry: 应用
+    website: https://shield.ai
+    ats: lever
+    ats_slug: shieldai
+    enabled: false
+    note: lever 看板 `shieldai` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: sierra
+    name: Sierra
+    industry: AI
+    sub_industry: Agent
+    website: https://sierra.ai
+    ats: ashby
+    ats_slug: sierra
+    enabled: true
+  - slug: skypilot
+    name: SkyPilot
+    industry: AI
+    sub_industry: 基础设施
+    website: https://skypilot.co
+    ats: ashby
+    ats_slug: skypilot
+    enabled: true
+  - slug: snorkel-ai
+    name: Snorkel AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://snorkel.ai
+    ats: greenhouse
+    ats_slug: snorkelai
+    enabled: true
+  - slug: sourcegraph
+    name: Sourcegraph
+    industry: AI
+    sub_industry: Coding
+    website: https://sourcegraph.com
+    ats: greenhouse
+    ats_slug: sourcegraph91
+    enabled: true
+  - slug: speak
+    name: Speak
+    industry: AI
+    sub_industry: 应用
+    website: https://www.speak.com
+    ats: ashby
+    ats_slug: speak
+    enabled: true
+  - slug: stability-ai
+    name: Stability AI
+    industry: AI
+    sub_industry: 基础模型
+    website: https://stability.ai
+    ats: greenhouse
+    ats_slug: stabilityai
+    enabled: true
+  - slug: stackblitz
+    name: StackBlitz (Bolt.new)
+    industry: AI
+    sub_industry: Coding
+    website: https://stackblitz.com
+    ats: greenhouse
+    ats_slug: stackblitz
+    enabled: true
+  - slug: suno
+    name: Suno
+    industry: AI
+    sub_industry: 基础模型
+    website: https://suno.com
+    ats: ashby
+    ats_slug: suno
+    enabled: true
+  - slug: surge-ai
+    name: Surge AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.surgehq.ai
+    ats: ashby
+    ats_slug: surge-ai
+    enabled: true
+  - slug: sweep
+    name: Sweep
+    industry: AI
+    sub_industry: Agent
+    website: https://www.sweep.io
+    ats: ashby
+    ats_slug: sweep
+    enabled: true
+  - slug: synthesia
+    name: Synthesia
+    industry: AI
+    sub_industry: 应用
+    website: https://www.synthesia.io
+    ats: ashby
+    ats_slug: synthesia
+    enabled: true
+  - slug: tavus
+    name: Tavus
+    industry: AI
+    sub_industry: 应用
+    website: https://www.tavus.io
+    ats: ashby
+    ats_slug: tavus
+    enabled: true
+  - slug: tenstorrent
+    name: Tenstorrent
+    industry: AI
+    sub_industry: 基础设施
+    website: https://tenstorrent.com
+    ats: greenhouse
+    ats_slug: tenstorrent
+    enabled: true
+  - slug: thinking-machines-lab
+    name: Thinking Machines Lab
+    industry: AI
+    sub_industry: 基础模型
+    website: https://thinkingmachines.ai
+    ats: ashby
+    ats_slug: thinkingmachines
+    enabled: true
+  - slug: together-ai
+    name: Together AI
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.together.ai
+    ats: greenhouse
+    ats_slug: togetherai
+    enabled: true
+  - slug: turing
+    name: Turing
+    industry: AI
+    sub_industry: 基础设施
+    website: https://www.turing.com
+    ats: greenhouse
+    ats_slug: turing
+    enabled: true
+  - slug: twelve-labs
+    name: Twelve Labs
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.twelvelabs.io
+    ats: ashby
+    ats_slug: twelve-labs
+    enabled: true
+  - slug: typeface
+    name: Typeface
+    industry: AI
+    sub_industry: 应用
+    website: https://www.typeface.ai
+    ats: greenhouse
+    ats_slug: typeface
+    enabled: true
+  - slug: unstructured
+    name: Unstructured
+    industry: AI
+    sub_industry: 基础设施
+    website: https://unstructured.io
+    ats: ashby
+    ats_slug: unstructured
+    enabled: true
+  - slug: vapi
+    name: Vapi
+    industry: AI
+    sub_industry: Agent
+    website: https://vapi.ai
+    ats: ashby
+    ats_slug: vapi
+    enabled: true
+  - slug: vast-ai
+    name: Vast.ai
+    industry: AI
+    sub_industry: 基础设施
+    website: https://vast.ai
+    ats: ashby
+    ats_slug: vastai
+    enabled: true
+  - slug: vercel
+    name: Vercel
+    industry: AI
+    sub_industry: Coding
+    website: https://vercel.com
+    ats: greenhouse
+    ats_slug: vercel
+    enabled: true
+  - slug: waabi
+    name: Waabi
+    industry: AI
+    sub_industry: 应用
+    website: https://waabi.ai
+    ats: lever
+    ats_slug: waabi
+    enabled: true
+  - slug: wayve
+    name: Wayve
+    industry: AI
+    sub_industry: 应用
+    website: https://wayve.ai
+    ats: ashby
+    ats_slug: wayve
+    enabled: true
+  - slug: weaviate
+    name: Weaviate
+    industry: AI
+    sub_industry: 基础设施
+    website: https://weaviate.io
+    ats: ashby
+    ats_slug: weaviate
+    enabled: true
+  - slug: world-labs
+    name: World Labs
+    industry: AI
+    sub_industry: 基础模型
+    website: https://www.worldlabs.ai
+    ats: ashby
+    ats_slug: worldlabs
+    enabled: true
+  - slug: writer
+    name: Writer
+    industry: AI
+    sub_industry: Agent
+    website: https://writer.com
+    ats: ashby
+    ats_slug: writer
+    enabled: true
+  - slug: you-com
+    name: You.com
+    industry: AI
+    sub_industry: 应用
+    website: https://you.com
+    ats: greenhouse
+    ats_slug: youcom
+    enabled: true
+  # ---------------- Web3 ----------------
+  - slug: 0x
+    name: 0x
+    industry: Web3
+    sub_industry: DeFi
+    website: https://0x.org
+    ats: ashby
+    ats_slug: 0x
+    enabled: true
+  - slug: 1inch
+    name: 1inch
+    industry: Web3
+    sub_industry: DeFi
+    website: https://1inch.io
+    ats: lever
+    ats_slug: 1inch
+    enabled: false
+    note: lever 看板 `1inch` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: a16z-crypto
+    name: a16z crypto
+    industry: Web3
+    sub_industry: 其他
+    website: https://a16zcrypto.com
+    ats: ashby
+    ats_slug: a16z-crypto
+    enabled: true
+  - slug: aave-labs
+    name: Aave Labs
+    industry: Web3
+    sub_industry: DeFi
+    website: https://aave.com
+    ats: lever
+    ats_slug: aavelabs
+    enabled: true
+  - slug: alchemy
+    name: Alchemy
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.alchemy.com
+    ats: ashby
+    ats_slug: alchemy
+    enabled: true
+  - slug: allium
+    name: Allium
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.allium.so
+    ats: ashby
+    ats_slug: allium
+    enabled: true
+  - slug: amber-group
+    name: Amber Group
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.ambergroup.io
+    ats: lever
+    ats_slug: ambergroup
+    enabled: true
+  - slug: anchorage-digital
+    name: Anchorage Digital
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://www.anchorage.com
+    ats: lever
+    ats_slug: anchorage
+    enabled: true
+  - slug: animoca-brands
+    name: Animoca Brands
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.animocabrands.com
+    ats: lever
+    ats_slug: animocabrands
+    enabled: true
+  - slug: aptos-labs
+    name: Aptos Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://aptoslabs.com
+    ats: greenhouse
+    ats_slug: aptoslabs
+    enabled: true
+  - slug: arbitrum-foundation
+    name: Arbitrum Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://arbitrum.foundation
+    ats: lever
+    ats_slug: arbitrumfoundation
+    enabled: true
+  - slug: ava-labs
+    name: Ava Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.avalabs.org
+    ats: ashby
+    ats_slug: ava-labs
+    enabled: true
+  - slug: aztec-labs
+    name: Aztec Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://aztec.network
+    ats: ashby
+    ats_slug: aztec-labs
+    enabled: true
+  - slug: b2c2
+    name: B2C2
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.b2c2.com
+    ats: greenhouse
+    ats_slug: b2c2
+    enabled: true
+  - slug: binance
+    name: Binance
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.binance.com
+    ats: greenhouse
+    ats_slug: binance
+    enabled: true
+  - slug: bitgo
+    name: BitGo
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://www.bitgo.com
+    ats: greenhouse
+    ats_slug: bitgo
+    enabled: true
+  - slug: bitmex
+    name: BitMEX
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.bitmex.com
+    ats: greenhouse
+    ats_slug: bitmex
+    enabled: false
+    note: greenhouse 看板 `bitmex` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: bitpanda
+    name: Bitpanda
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.bitpanda.com
+    ats: greenhouse
+    ats_slug: bitpanda
+    enabled: true
+  - slug: bitvavo
+    name: Bitvavo
+    industry: Web3
+    sub_industry: CEX
+    website: https://bitvavo.com
+    ats: ashby
+    ats_slug: bitvavo
+    enabled: true
+  - slug: blockchain-com
+    name: Blockchain.com
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.blockchain.com
+    ats: greenhouse
+    ats_slug: blockchain
+    enabled: true
+  - slug: blockdaemon
+    name: Blockdaemon
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.blockdaemon.com
+    ats: ashby
+    ats_slug: blockdaemon
+    enabled: true
+  - slug: blockstream
+    name: Blockstream
+    industry: Web3
+    sub_industry: 公链
+    website: https://blockstream.com
+    ats: ashby
+    ats_slug: blockstream
+    enabled: true
+  - slug: blockworks
+    name: Blockworks
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://blockworks.co
+    ats: ashby
+    ats_slug: blockworks
+    enabled: true
+  - slug: brale
+    name: Brale
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://brale.xyz
+    ats: ashby
+    ats_slug: brale
+    enabled: true
+  - slug: bvnk
+    name: BVNK
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.bvnk.com
+    ats: greenhouse
+    ats_slug: bvnk
+    enabled: true
+  - slug: bybit
+    name: Bybit
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.bybit.com
+    ats: greenhouse
+    ats_slug: bybit
+    enabled: true
+  - slug: cantina
+    name: Cantina (Spearbit)
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://cantina.xyz
+    ats: ashby
+    ats_slug: cantina
+    enabled: true
+  - slug: celestia-labs
+    name: Celestia Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://celestia.org
+    ats: lever
+    ats_slug: celestia
+    enabled: false
+    note: lever 看板 `celestia` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: certik
+    name: CertiK
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.certik.com
+    ats: lever
+    ats_slug: certik
+    enabled: true
+  - slug: codex
+    name: Codex (stablecoin)
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.codex.xyz
+    ats: ashby
+    ats_slug: codex
+    enabled: true
+  - slug: coinbase
+    name: Coinbase
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.coinbase.com
+    ats: greenhouse
+    ats_slug: coinbase
+    enabled: true
+  - slug: coinflow
+    name: Coinflow
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://coinflow.cash
+    ats: ashby
+    ats_slug: coinflow
+    enabled: true
+  - slug: coingecko
+    name: CoinGecko
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.coingecko.com
+    ats: lever
+    ats_slug: coingecko
+    enabled: true
+  - slug: coinmarketcap
+    name: CoinMarketCap
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://coinmarketcap.com
+    ats: lever
+    ats_slug: coinmarketcap
+    enabled: true
+  - slug: consensys
+    name: Consensys (MetaMask)
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://consensys.io
+    ats: greenhouse
+    ats_slug: consensys
+    enabled: true
+  - slug: crypto-com
+    name: Crypto.com
+    industry: Web3
+    sub_industry: CEX
+    website: https://crypto.com
+    ats: lever
+    ats_slug: crypto
+    enabled: true
+  - slug: dune
+    name: Dune
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://dune.com
+    ats: ashby
+    ats_slug: dune
+    enabled: true
+  - slug: eigen-labs
+    name: Eigen Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.eigenlabs.org
+    ats: ashby
+    ats_slug: eigen-labs
+    enabled: true
+  - slug: elliptic
+    name: Elliptic
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.elliptic.co
+    ats: ashby
+    ats_slug: elliptic
+    enabled: true
+  - slug: ethereum-foundation
+    name: Ethereum Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://ethereum.foundation
+    ats: ashby
+    ats_slug: ethereum-foundation
+    enabled: false
+    note: ashby 看板 `ethereum-foundation` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: falconx
+    name: FalconX
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.falconx.io
+    ats: greenhouse
+    ats_slug: falconx
+    enabled: true
+  - slug: figment
+    name: Figment
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.figment.io
+    ats: greenhouse
+    ats_slug: figment
+    enabled: false
+    note: greenhouse 看板 `figment` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: filecoin-foundation
+    name: Filecoin Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://fil.org
+    ats: greenhouse
+    ats_slug: filecoinfoundation
+    enabled: false
+    note: greenhouse 看板 `filecoinfoundation` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: fireblocks
+    name: Fireblocks
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://www.fireblocks.com
+    ats: greenhouse
+    ats_slug: fireblocks
+    enabled: true
+  - slug: flowdesk
+    name: Flowdesk
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.flowdesk.co
+    ats: greenhouse
+    ats_slug: flowdesk
+    enabled: true
+  - slug: fuel-labs
+    name: Fuel Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://fuel.network
+    ats: lever
+    ats_slug: fuellabs
+    enabled: true
+  - slug: galaxy-digital
+    name: Galaxy Digital
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.galaxy.com
+    ats: greenhouse
+    ats_slug: galaxydigitalservices
+    enabled: true
+  - slug: gate-io
+    name: Gate.io
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.gate.io
+    ats: lever
+    ats_slug: gate
+    enabled: true
+  - slug: gauntlet
+    name: Gauntlet
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.gauntlet.xyz
+    ats: lever
+    ats_slug: gauntlet
+    enabled: true
+  - slug: gemini
+    name: Gemini
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.gemini.com
+    ats: greenhouse
+    ats_slug: gemini
+    enabled: true
+  - slug: gsr
+    name: GSR
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.gsr.io
+    ats: greenhouse
+    ats_slug: gsrmarkets
+    enabled: true
+  - slug: helius
+    name: Helius
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.helius.dev
+    ats: ashby
+    ats_slug: helius
+    enabled: true
+  - slug: immutable
+    name: Immutable
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.immutable.com
+    ats: lever
+    ats_slug: immutable
+    enabled: true
+  - slug: injective-labs
+    name: Injective Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://injective.com
+    ats: ashby
+    ats_slug: injective
+    enabled: true
+  - slug: jito-labs
+    name: Jito Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.jito.wtf
+    ats: ashby
+    ats_slug: jito-labs
+    enabled: true
+  - slug: jump-trading
+    name: Jump Trading
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.jumptrading.com
+    ats: greenhouse
+    ats_slug: jumptrading
+    enabled: true
+  - slug: kaiko
+    name: Kaiko
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.kaiko.com
+    ats: lever
+    ats_slug: kaiko
+    enabled: true
+  - slug: kamino
+    name: Kamino
+    industry: Web3
+    sub_industry: DeFi
+    website: https://kamino.finance
+    ats: ashby
+    ats_slug: kamino
+    enabled: true
+  - slug: keyrock
+    name: Keyrock
+    industry: Web3
+    sub_industry: 其他
+    website: https://keyrock.com
+    ats: ashby
+    ats_slug: keyrock
+    enabled: true
+  - slug: kraken
+    name: Kraken
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.kraken.com
+    ats: ashby
+    ats_slug: kraken.com
+    enabled: true
+  - slug: layerzero-labs
+    name: LayerZero Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://layerzero.network
+    ats: greenhouse
+    ats_slug: layerzerolabs
+    enabled: true
+  - slug: ledger
+    name: Ledger
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://www.ledger.com
+    ats: ashby
+    ats_slug: ledger
+    enabled: true
+  - slug: lightspark
+    name: Lightspark
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.lightspark.com
+    ats: ashby
+    ats_slug: lightspark
+    enabled: true
+  - slug: magic-eden
+    name: Magic Eden
+    industry: Web3
+    sub_industry: 其他
+    website: https://magiceden.io
+    ats: ashby
+    ats_slug: magiceden
+    enabled: true
+  - slug: matter-labs
+    name: Matter Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://matter-labs.io
+    ats: ashby
+    ats_slug: matter-labs
+    enabled: true
+  - slug: merkle-science
+    name: Merkle Science
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.merklescience.com
+    ats: lever
+    ats_slug: merklescience
+    enabled: true
+  - slug: mesh
+    name: Mesh
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.meshpay.com
+    ats: greenhouse
+    ats_slug: mesh
+    enabled: true
+  - slug: messari
+    name: Messari
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://messari.io
+    ats: greenhouse
+    ats_slug: messari
+    enabled: false
+    note: greenhouse 看板 `messari` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: moonpay
+    name: MoonPay
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.moonpay.com
+    ats: lever
+    ats_slug: moonpay
+    enabled: true
+  - slug: morpho
+    name: Morpho
+    industry: Web3
+    sub_industry: DeFi
+    website: https://morpho.org
+    ats: ashby
+    ats_slug: morpho
+    enabled: true
+  - slug: mysten-labs
+    name: Mysten Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://mystenlabs.com
+    ats: ashby
+    ats_slug: mystenlabs
+    enabled: true
+  - slug: nansen
+    name: Nansen
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.nansen.ai
+    ats: ashby
+    ats_slug: nansen
+    enabled: false
+    note: ashby 看板 `nansen` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: near-foundation
+    name: NEAR Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://near.foundation
+    ats: greenhouse
+    ats_slug: nearfoundation
+    enabled: false
+    note: greenhouse 看板 `nearfoundation` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: notabene
+    name: Notabene
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://notabene.id
+    ats: ashby
+    ats_slug: notabene
+    enabled: true
+  - slug: offchain-labs
+    name: Offchain Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.offchainlabs.com
+    ats: lever
+    ats_slug: offchainlabs
+    enabled: true
+  - slug: okx
+    name: OKX
+    industry: Web3
+    sub_industry: CEX
+    website: https://www.okx.com
+    ats: greenhouse
+    ats_slug: okx
+    enabled: true
+  - slug: ondo-finance
+    name: Ondo Finance
+    industry: Web3
+    sub_industry: DeFi
+    website: https://ondo.finance
+    ats: greenhouse
+    ats_slug: ondofinance
+    enabled: true
+  - slug: op-labs
+    name: OP Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.oplabs.co
+    ats: ashby
+    ats_slug: oplabs
+    enabled: true
+  - slug: opensea
+    name: OpenSea
+    industry: Web3
+    sub_industry: 其他
+    website: https://opensea.io
+    ats: ashby
+    ats_slug: opensea
+    enabled: true
+  - slug: openzeppelin
+    name: OpenZeppelin
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.openzeppelin.com
+    ats: greenhouse
+    ats_slug: openzeppelin
+    enabled: true
+  - slug: para
+    name: Para (Capsule)
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://www.getpara.com
+    ats: ashby
+    ats_slug: capsule
+    enabled: true
+  - slug: paradigm
+    name: Paradigm
+    industry: Web3
+    sub_industry: 其他
+    website: https://www.paradigm.xyz
+    ats: ashby
+    ats_slug: paradigm
+    enabled: true
+  - slug: paxos
+    name: Paxos
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://paxos.com
+    ats: ashby
+    ats_slug: paxos
+    enabled: true
+  - slug: phantom
+    name: Phantom
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://phantom.com
+    ats: ashby
+    ats_slug: phantom
+    enabled: true
+  - slug: pip-labs
+    name: PIP Labs (Story Protocol)
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.story.foundation
+    ats: lever
+    ats_slug: piplabs
+    enabled: false
+    note: lever 看板 `piplabs` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: plasma
+    name: Plasma
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.plasma.to
+    ats: ashby
+    ats_slug: plasma
+    enabled: true
+  - slug: polychain-capital
+    name: Polychain Capital
+    industry: Web3
+    sub_industry: 其他
+    website: https://polychain.capital
+    ats: greenhouse
+    ats_slug: polychaincapital
+    enabled: false
+    note: greenhouse 看板 `polychaincapital` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: polygon-labs
+    name: Polygon Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://polygon.technology
+    ats: ashby
+    ats_slug: polygon-labs
+    enabled: true
+  - slug: polymarket
+    name: Polymarket
+    industry: Web3
+    sub_industry: 其他
+    website: https://polymarket.com
+    ats: ashby
+    ats_slug: polymarket
+    enabled: true
+  - slug: quicknode
+    name: QuickNode
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.quicknode.com
+    ats: ashby
+    ats_slug: quicknode
+    enabled: true
+  - slug: rain
+    name: Rain
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://www.rain.xyz
+    ats: ashby
+    ats_slug: rain
+    enabled: true
+  - slug: ripple
+    name: Ripple
+    industry: Web3
+    sub_industry: 公链
+    website: https://ripple.com
+    ats: greenhouse
+    ats_slug: ripple
+    enabled: true
+  - slug: risk-labs
+    name: Risk Labs (Across, UMA)
+    industry: Web3
+    sub_industry: DeFi
+    website: https://across.to
+    ats: ashby
+    ats_slug: risklabs
+    enabled: false
+    note: ashby 看板 `risklabs` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: ritual
+    name: Ritual
+    industry: Web3
+    sub_industry: 公链
+    website: https://ritual.net
+    ats: greenhouse
+    ats_slug: ritual
+    enabled: true
+  - slug: river
+    name: River
+    industry: Web3
+    sub_industry: CEX
+    website: https://river.com
+    ats: ashby
+    ats_slug: river
+    enabled: true
+  - slug: securitize
+    name: Securitize
+    industry: Web3
+    sub_industry: DeFi
+    website: https://securitize.io
+    ats: greenhouse
+    ats_slug: securitize
+    enabled: true
+  - slug: sei-foundation
+    name: Sei Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.sei.io
+    ats: ashby
+    ats_slug: seifoundation
+    enabled: false
+    note: ashby 看板 `seifoundation` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: solana-labs
+    name: Solana Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://solanalabs.com
+    ats: ashby
+    ats_slug: solanalabs
+    enabled: false
+    note: ashby 看板 `solanalabs` 存在但实测岗位数为 0（2026-12-09 探测）
+  - slug: sorare
+    name: Sorare
+    industry: Web3
+    sub_industry: 其他
+    website: https://sorare.com
+    ats: ashby
+    ats_slug: sorare
+    enabled: true
+  - slug: starknet-foundation
+    name: Starknet Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.starknet.io
+    ats: ashby
+    ats_slug: starknetfoundation
+    enabled: true
+  - slug: stellar-development-foundation
+    name: Stellar Development Foundation
+    industry: Web3
+    sub_industry: 公链
+    website: https://stellar.org
+    ats: ashby
+    ats_slug: stellar
+    enabled: true
+  - slug: strike
+    name: Strike
+    industry: Web3
+    sub_industry: 支付与稳定币
+    website: https://strike.me
+    ats: greenhouse
+    ats_slug: strike
+    enabled: true
+  - slug: succinct
+    name: Succinct
+    industry: Web3
+    sub_industry: 公链
+    website: https://www.succinct.xyz
+    ats: ashby
+    ats_slug: succinct
+    enabled: true
+  - slug: superstate
+    name: Superstate
+    industry: Web3
+    sub_industry: DeFi
+    website: https://superstate.co
+    ats: lever
+    ats_slug: superstate
+    enabled: true
+  - slug: trilitech
+    name: TriliTech (Tezos)
+    industry: Web3
+    sub_industry: 公链
+    website: https://tezos.com
+    ats: ashby
+    ats_slug: trilitech
+    enabled: true
+  - slug: trm-labs
+    name: TRM Labs
+    industry: Web3
+    sub_industry: 安全与数据
+    website: https://www.trmlabs.com
+    ats: ashby
+    ats_slug: trm-labs
+    enabled: true
+  - slug: trust-wallet
+    name: Trust Wallet
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://trustwallet.com
+    ats: ashby
+    ats_slug: trust-wallet
+    enabled: true
+  - slug: turnkey
+    name: Turnkey
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://www.turnkey.com
+    ats: ashby
+    ats_slug: turnkey
+    enabled: true
+  - slug: uniswap-labs
+    name: Uniswap Labs
+    industry: Web3
+    sub_industry: DeFi
+    website: https://uniswap.org
+    ats: ashby
+    ats_slug: uniswap
+    enabled: true
+  - slug: wormhole-labs
+    name: Wormhole Labs
+    industry: Web3
+    sub_industry: 公链
+    website: https://wormhole.com
+    ats: ashby
+    ats_slug: wormholelabs
+    enabled: true
+  - slug: zerion
+    name: Zerion
+    industry: Web3
+    sub_industry: 钱包与托管
+    website: https://zerion.io
+    ats: lever
+    ats_slug: zerion
+    enabled: false
+    note: lever 看板 `zerion` 存在但实测岗位数为 0（2026-12-09 探测）
+
+# ---------------------------------------------------------------------------
+# 已知误判的 ATS 标识（2026-12-09 实测：看板存在，但属于同名的其他公司），请勿加入名录：
+#   greenhouse: lovable（意大利公司；Lovable 用 ashby/lovable）、warp、sei（教育机构）、spire（卫星公司）、
+#               galileo（医疗）、grayscale（沙箱看板）
+#   lever:      basis（广告软件）、safe（网络安全）、ethena（合规 AI）、eu/stellar（咖啡销售）
+#   ashby:      magic、runway（商业规划软件）、liquid、swan（国防）、safe、casa（家政）、circle（circle.so 社区平台）、
+#               compound（财富管理）、mantle（养老 AI）、artemis（AI 安全）
+# 未在三家 ATS 上找到公开看板（2026-12-09）：Google DeepMind、Mistral AI、xAI、Cursor、Hugging Face、Groq、
+#   Chainalysis、Circle、Solana Foundation、Anza、Chainlink Labs、dYdX、Bitget、Tether 等
