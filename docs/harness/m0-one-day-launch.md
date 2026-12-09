@@ -160,8 +160,8 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 状态 | 数量 |
 |---|---|
-| 未开始 `todo` | 8 |
-| 进行中 `doing` | 1 |
+| 未开始 `todo` | 7 |
+| 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
 | 待验证 `verifying` | 1 |
 | 已完成 `done` | 0 |
@@ -184,6 +184,7 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 任务 | 标题 | 负责人 | 租约到期 | 尝试 |
 |---|---|---|---|---|
 | M0-DATA-01 | 整理并实测 100 家种子企业名录 | agent-data | 2026-12-09 15:21 | 1 / 4 |
+| M0-WEB-01 | 实现岗位列表、关键词搜索与筛选页面 | agent-web | 2026-12-09 17:25 | 1 / 3 |
 
 ### 待验证
 
@@ -476,10 +477,10 @@ priority: P0
 milestone: G2
 deps: [M0-BASE-01]
 start_with_mock: true # 表结构合入后即可用假数据开发；验收需连真实采集数据
-status: todo
-owner: -
-lease_until: -
-attempts: 0
+status: doing
+owner: agent-web
+lease_until: 2026-12-09T09:25:05Z
+attempts: 1
 max_attempts: 3
 timebox: 6h
 commit: -
@@ -657,6 +658,7 @@ verified_by: -
 - 2026-12-09 11:21 · agent-data · M0-DATA-01 · todo → doing · 认领，租约 4 小时
 - 2026-12-09 11:24 · agent-a · M0-BASE-01 · doing → verifying · 自测：migrate 两次成功；唯一约束与只读检查通过（授予 INSERT 后检查脚本按预期失败）；make test 2 passed；新增 scripts/dev/psql 与 make sql 以应对本机无 psql · commit=ac11cb9
 - 2026-12-09 11:24 · agent-a · M0-BASE-01 · 状态不变（verifying） · 补充：数据库端口可用 DB_PORT 覆盖，便于在全新克隆中并行验收 · commit=[ac11cb9, b7144ab]
+- 2026-12-09 11:25 · agent-web · M0-WEB-01 · todo → doing · 认领，租约 6 小时
 <!-- harness:log:end -->
 
 ---
