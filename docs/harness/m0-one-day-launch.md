@@ -163,17 +163,17 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 | 未开始 `todo` | 3 |
 | 进行中 `doing` | 2 |
 | 阻塞 `blocked` | 0 |
-| 待验证 `verifying` | 3 |
-| 已完成 `done` | 2 |
+| 待验证 `verifying` | 1 |
+| 已完成 `done` | 4 |
 | 已取消 `dropped` | 0 |
 
-**任务完成率**：2 / 10（20%，不含已取消任务）
+**任务完成率**：4 / 10（40%，不含已取消任务）
 
 ### 里程碑
 
 | 里程碑 | 权重 | 任务数 | 已完成 | 达成 |
 |---|---|---|---|---|
-| G1 | 40 | 6 | 2 | — |
+| G1 | 40 | 6 | 4 | — |
 | G2 | 20 | 1 | 0 | — |
 | G3 | 40 | 3 | 0 | — |
 
@@ -190,8 +190,6 @@ node scripts/harness/harness.mjs sync  docs/harness/m0-one-day-launch.md
 
 | 任务 | 标题 | 负责人 | 提交 |
 |---|---|---|---|
-| M0-COL-02 | 实现 Lever 采集器 | agent-a | e2a0be3, c822d5c |
-| M0-COL-03 | 实现 Ashby 采集器 | agent-a | 1e55538, c822d5c |
 | M0-ETL-01 | 实现岗位入库、状态更新和一键全量同步 | agent-a | bb4b977 |
 
 ### 阻塞
@@ -359,14 +357,14 @@ id: M0-COL-02
 priority: P1
 milestone: G1
 deps: [M0-COL-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T05:32:46Z
 attempts: 1
 max_attempts: 3
 timebox: 3h
 commit: [e2a0be3, c822d5c]
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：名录里使用 Lever 的企业能被采集。
@@ -385,7 +383,7 @@ verified_by: -
   ```bash
   uv run pytest tests/collectors/test_lever.py -v
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 于 HEAD f0d230f 验收：上述 pytest 7 passed、退出 0（`tests/collectors` 全部 30 passed）。另用仓库外的 respx 脚本补测：fixture 两条岗位的 title、id、hostedUrl、location、commitment、workplaceType 逐一一致；`createdAt` 毫秒时间戳转换为带时区的 UTC 时间，如 2026-08-31 18:12:19.703+00:00；`workplaceType=unspecified` 时按地点回退判断；US 域名 404 后请求 EU 域名，两个都 404 时 succeeded=False、error 含 404；US 返回 503 或 403 时不回退到 EU；请求带 `mode=json`；返回空数组时 succeeded=True、0 条、is_full_sync=True；含结构异常的岗位会被跳过，且 is_full_sync 置为 False；返回非列表时判为失败。实网请求：leverdemo 返回 10 条，ok、full，4 条带薪资；不存在的企业标识先后请求 US 和 EU，最终 404、succeeded=False。
 
 #### M0-COL-03 实现 Ashby 采集器
 
@@ -394,14 +392,14 @@ id: M0-COL-03
 priority: P1
 milestone: G1
 deps: [M0-COL-01]
-status: verifying
+status: done
 owner: agent-a
 lease_until: 2026-12-09T05:32:46Z
 attempts: 1
 max_attempts: 3
 timebox: 3h
 commit: [1e55538, c822d5c]
-verified_by: -
+verified_by: agent-verify
 ```
 
 - **目标**：名录里使用 Ashby 的企业能被采集，并带上 Ashby 公开的薪资信息。
@@ -420,7 +418,7 @@ verified_by: -
   ```bash
   uv run pytest tests/collectors/test_ashby.py -v
   ```
-- **完成证据**：-
+- **完成证据**：agent-verify 于 HEAD f0d230f 验收：上述 pytest 6 passed、退出 0。另用仓库外的 respx 脚本补测：fixture 中含薪资和不含薪资两条岗位的 title、id、jobUrl、location、workplaceType 逐一一致；薪资取自 `compensation.summaryComponents` 中的 Salary 结构化字段，得到 150000–250000 EUR、Year，不解析文本摘要；没有 compensation 或只有股权组件时，四个薪资字段全为 None；`OnSite` 映射为 onsite；`isListed=false` 的 unlisted-0001 被排除，且 is_full_sync 仍为 True；请求带 `includeCompensation=true`。fixture 是一个文件，内含含薪资、不含薪资、未公开三条样本，满足交付物要求。实网请求 ashby 看板：返回 73 条，ok、full，73 条带结构化薪资，样本为 150000–250000 EUR Year。
 
 ### 5.3 入库与同步
 
@@ -673,6 +671,8 @@ verified_by: -
 - 2026-12-09 11:32 · agent-a · M0-COL-03 · doing → verifying · 自测：test_ashby 6 passed；实测 ashby 自家看板 73 个岗位 · commit=[1e55538, c822d5c]
 - 2026-12-09 11:32 · agent-a · M0-ETL-01 · todo → doing · 认领，租约 3 小时
 - 2026-12-09 11:32 · agent-a · M0-ETL-01 · doing → verifying · 自测：test_load 9 passed；真实接口冒烟 4 家（含 1 家不存在）：764 岗位入库、重跑 0 新增、无重复、失败企业记 failed、成功率 75% 时退出码 1。第 7 条待 M0-DATA-01 名录合入后补测 · commit=bb4b977
+- 2026-12-09 11:34 · agent-verify · M0-COL-02 · verifying → done · all 4 criteria pass (7 card tests + extra respx scenarios + live leverdemo and US->EU 404 fallback) · verified_by=agent-verify
+- 2026-12-09 11:34 · agent-verify · M0-COL-03 · verifying → done · all 4 criteria pass (6 card tests + extra respx scenarios + live ashby board with structured salary) · verified_by=agent-verify
 <!-- harness:log:end -->
 
 ---
