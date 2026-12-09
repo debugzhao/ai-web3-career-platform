@@ -19,4 +19,5 @@ apps/web/playwright-report/
 .DS_Store
 
 # local tooling
-.claude/
+.claude/worktrees/
+.claude/settings.local.json
