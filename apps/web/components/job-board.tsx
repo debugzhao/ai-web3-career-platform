@@ -24,7 +24,6 @@ import { STATUS_LABELS, VISA_LABELS, isOfficialSource, outboundRel, sourceKind, 
 import { JobDescription } from "./job-description";
 
 const MAX_PAY = 600000;
-const GRID = [100000, 200000, 300000, 400000, 500000];
 const FRESH_HOURS = 12;
 /** Open jobs published this long ago are still on the official page, but have been listed for a while. */
 const LONG_RUNNING_DAYS = 90;
@@ -34,14 +33,6 @@ const SOURCE_KIND_LABELS: Record<string, string> = {
   platform: "招聘平台 · 第三方未验证",
   community: "社区 · 第三方未验证",
 };
-
-export interface SortHeader {
-  key: string;
-  label: string;
-  href: string | null;
-  on: boolean;
-  dir: "asc" | "desc";
-}
 
 function pos(v: number): number {
   return (Math.min(v, MAX_PAY) / MAX_PAY) * 100;
@@ -66,16 +57,17 @@ function locationText(job: JobListItem): string {
   return places.length > 1 ? `${places[0]} 等 ${places.length} 个地点` : formatLocation(job);
 }
 
-function Logo({ job }: { job: JobListItem }) {
+function Logo({ job, status }: { job: JobListItem; status?: JobListItem["status"] }) {
   const src = logoUrl(job.company_website);
   const [failed, setFailed] = useState(false);
   return (
-    <div className="lg" aria-hidden>
+    <div className="lg">
       {src && !failed ? (
         <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       ) : (
-        job.company_name.slice(0, 1).toUpperCase()
+        <span aria-hidden>{job.company_name.slice(0, 1).toUpperCase()}</span>
       )}
+      {status && <i className={`st ${status}`} role="img" aria-label={STATUS_LABELS[status]} title={STATUS_LABELS[status]} />}
     </div>
   );
 }
@@ -85,31 +77,14 @@ function PayCell({ job }: { job: JobListItem }) {
   const text = formatSalaryCompact(job);
   return (
     <>
-      <div className={`track ${v ? "" : "empty"}`}>
-        {GRID.map((x) => (
-          <i key={x} className="g" style={{ left: `${pos(x)}%` }} />
-        ))}
+      {/* One scale for every row (0–600k USD a year), so ranges can be compared down the list. */}
+      <div className={`track ${v ? "" : "empty"}`} title="刻度 0–600k 美元 / 年">
         {v && <i className="seg" style={{ left: `${pos(v[0])}%`, width: `${Math.max(1.5, pos(v[1]) - pos(v[0]))}%` }} />}
       </div>
       <div className={`payv ${text ? "" : "na"}`} title={text && !v ? "非美元或周期不明，不参与年化刻度" : undefined}>
         {text ?? "未公开"}
       </div>
     </>
-  );
-}
-
-function SortTh({ h, children }: { h: SortHeader; children?: React.ReactNode }) {
-  const label = (
-    <>
-      {h.label}
-      {h.on && <span className="arr">{h.dir === "desc" ? "↓" : "↑"}</span>}
-    </>
-  );
-  return (
-    <th className={h.on ? "on" : ""} aria-sort={h.on ? (h.dir === "desc" ? "descending" : "ascending") : undefined}>
-      {h.href ? <a href={h.href}>{label}</a> : label}
-      {children}
-    </th>
   );
 }
 
@@ -120,21 +95,20 @@ function isLongRunning(j: Pick<JobListItem, "status" | "published_at">, now: str
 }
 
 function subline(j: JobListItem): React.ReactNode {
+  const sector = ` · ${j.industry}${j.sub_industry ? ` · ${j.sub_industry}` : ""}`;
   if (j.status === "unverified") return <em> · 未确认 · 来自 {sourceLabel(j.source)}</em>;
-  if (j.status === "closed") return " · 已关闭";
+  if (j.status === "closed") return `${sector} · 已关闭`;
   const level = j.seniority && j.seniority !== "未标注" ? j.seniority : null;
-  return level ? ` · ${level}` : j.department ? ` · ${j.department}` : "";
+  return `${sector}${level ? ` · ${level}` : j.department ? ` · ${j.department}` : ""}`;
 }
 
 export function JobBoard({
   jobs,
   now,
-  headers,
   payBands,
 }: {
   jobs: JobListItem[];
   now: string;
-  headers: Record<"company" | "pay" | "published" | "seen", SortHeader>;
   payBands: Record<string, PayBand>;
 }) {
   const [selId, setSelId] = useState<string | null>(null);
@@ -152,32 +126,18 @@ export function JobBoard({
     <div className={sel ? "open" : ""}>
       <table className="jobs">
         <colgroup>
-          <col style={{ width: 44 }} />
           <col />
-          <col style={{ width: 128 }} />
-          <col style={{ width: "18%" }} />
           <col style={{ width: "22%" }} />
-          <col style={{ width: 76 }} />
-          <col style={{ width: 76 }} />
+          <col style={{ width: "21%" }} />
+          <col style={{ width: 92 }} />
         </colgroup>
-        <thead>
+        {/* Sorting lives in the result bar; the header row is kept for screen readers only. */}
+        <thead className="sr-only">
           <tr>
-            <th>
-              <span className="sr-only">状态</span>
-            </th>
-            <SortTh h={headers.company} />
-            <th>赛道</th>
+            <th>职位 / 公司</th>
             <th>地点 · 办公方式</th>
-            <SortTh h={headers.pay}>
-              <div className="axis">
-                <span>0</span>
-                <span>200k</span>
-                <span>400k</span>
-                <span>600k</span>
-              </div>
-            </SortTh>
-            <SortTh h={headers.published} />
-            <SortTh h={headers.seen} />
+            <th>薪资区间 · 年化 USD</th>
+            <th>发布 · 确认</th>
           </tr>
         </thead>
         <tbody data-testid="job-list">
@@ -204,12 +164,9 @@ export function JobBoard({
                 data-published={j.published_at ? formatDate(j.published_at) : "—"}
                 data-long-running={longRunning ? "1" : undefined}
               >
-                <td className="c-st">
-                  <i className={`st ${j.status}`} title={STATUS_LABELS[j.status]} />
-                </td>
                 <td className="c-role">
                   <div className="role">
-                    <Logo job={j} />
+                    <Logo job={j} status={j.status} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <button type="button" className="role-t" data-testid="job-title" onClick={() => setSelId(j.job_id)}>
                         {j.title}
@@ -226,12 +183,6 @@ export function JobBoard({
                     </div>
                   </div>
                 </td>
-                <td className="c-sec">
-                  <div className="sec">
-                    {j.industry}
-                    <small>{j.sub_industry ?? "—"}</small>
-                  </div>
-                </td>
                 <td className="c-loc">
                   <div className="loc" title={j.variants ? variantLocations(j.variants).join("\n") : undefined}>
                     {locationText(j)}
@@ -245,16 +196,15 @@ export function JobBoard({
                   <span className={`t ${fresh ? "fresh" : ""}`} title={formatDate(j.published_at)}>
                     {ageShort(j.published_at, now)}
                   </span>
-                  {longRunning && (
+                  {longRunning ? (
                     <small className="long" data-testid="long-running" title={LONG_RUNNING_TITLE}>
                       长期招聘
                     </small>
+                  ) : (
+                    <small className="ver" title="最近一次在来源页面看到这个职位">
+                      确认 {ageShort(j.last_seen_at, now)}
+                    </small>
                   )}
-                </td>
-                <td className="c-ver">
-                  <span className="t" title="最近一次在来源页面看到这个职位">
-                    {ageShort(j.last_seen_at, now)}
-                  </span>
                 </td>
               </tr>
             );

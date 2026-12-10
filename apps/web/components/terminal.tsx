@@ -1,5 +1,7 @@
-// Server-rendered chrome of the job terminal: top bar, ticker tape, stats band, filter rail, result bar, pager.
-// Every filter is a plain link or GET form, so the page works without client JavaScript.
+// Server-rendered chrome of the job terminal: header, hero, filter bar, result bar, pager.
+// Layout "R1 留白终端" (design-demos/job-search/R1-留白终端.html): one centred column, filters as a row of
+// dropdowns, secondary information (source health, every filter option) behind a click.
+// Every filter is a plain link or GET form inside a native <details>, so the page works without client JavaScript.
 
 import { formatNumber, formatUSD } from "@/lib/format";
 import type { Overview } from "@/lib/jobs";
@@ -10,11 +12,11 @@ import {
   toggled,
   type JobStatus,
   type SearchFilters,
+  type SortKey,
   type WorkMode,
 } from "@/lib/search-params";
 import { CATEGORIES, CATEGORY_KEYS, COUNTRIES, SENIORITIES, SENIORITY_KEYS, STATUS_LABELS, sourceLabel } from "@/lib/taxonomy";
 
-const MAX_PAY = 600000;
 const MODE_LABELS: Record<WorkMode, string> = { remote: "远程", hybrid: "混合", onsite: "现场" };
 const SYNC_INTERVAL_MS = 6 * 3600e3;
 
@@ -29,6 +31,12 @@ function kCount(n: number): string {
 function pct(part: number, whole: number): string {
   return whole ? `${((part / whole) * 100).toFixed(1)}%` : "—";
 }
+
+const Caret = () => (
+  <svg className="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden>
+    <path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" fill="none" strokeWidth="1.4" />
+  </svg>
+);
 
 /** Hidden inputs carrying every current filter except the ones a form edits itself. */
 function Hidden({ filters, omit }: { filters: SearchFilters; omit: string[] }) {
@@ -57,306 +65,329 @@ export function Nav({ current }: { current: "jobs" | "skills" }) {
   );
 }
 
-export function TopBar({ filters, lastSyncAt }: { filters: SearchFilters; lastSyncAt: Date | null }) {
+/** Site header shared by every page; `children` go on the right. */
+export function SiteHeader({ current, children }: { current: "jobs" | "skills"; children?: React.ReactNode }) {
   return (
     <header className="top">
-      <a className="brand" href="/">
-        <i />
-        <span>AI×WEB3 / JOBS</span>
-      </a>
-      <Nav current="jobs" />
-      <form className="cmd" action="/" method="get" role="search">
-        <span aria-hidden>›</span>
-        <input
-          type="search"
-          name="q"
-          defaultValue={filters.q}
-          placeholder="搜索职位或公司，例如 solidity"
-          aria-label="搜索职位或公司"
-          autoComplete="off"
-          maxLength={500}
-        />
-        <Hidden filters={filters} omit={["q"]} />
-        <button type="submit">搜索</button>
-      </form>
-      {lastSyncAt && (
-        <div className="clock" data-testid="last-sync">
-          <i className="pulse" />
-          <span className="lbl">最近同步</span>
-          <b>{hhmm(new Date(lastSyncAt))} UTC</b>
-          <span className="lbl">· 下次 {hhmm(new Date(new Date(lastSyncAt).getTime() + SYNC_INTERVAL_MS))}</span>
-        </div>
-      )}
+      <div className="top-in">
+        <a className="brand" href="/">
+          <i />
+          <span>AI×WEB3 / JOBS</span>
+        </a>
+        <Nav current={current} />
+        {children}
+      </div>
     </header>
   );
 }
 
-export function Tape({ o }: { o: Overview }) {
+/** Last sync time; source health opens as a popover. */
+export function SyncStatus({ o }: { o: Overview | null }) {
+  if (!o?.lastSyncAt) return null;
+  const last = new Date(o.lastSyncAt);
+  const failing = o.sources.filter((s) => s.failed > 0).length;
   return (
-    <div className="tape" aria-label="数据概况">
-      <div>
-        <span className="k">开放</span>
-        {formatNumber(o.open)}
-        <span className="up" title="近 24 小时发布">▲{formatNumber(o.publishedLast24h)}</span>
+    <details className="status menu-host">
+      <summary data-testid="last-sync">
+        <i className={`dot ${failing ? "warn" : ""}`} />
+        <span>
+          最近同步 {hhmm(last)} UTC{failing ? ` · ${failing} 个来源异常` : ""}
+        </span>
+      </summary>
+      <div className="pop" role="group" aria-label="数据来源">
+        <h6>
+          数据来源 · 下次同步 {hhmm(new Date(last.getTime() + SYNC_INTERVAL_MS))} UTC
+        </h6>
+        {o.sources.map((s) => (
+          <div key={s.source} className="src">
+            <i className={`dot ${s.failed ? "warn" : ""}`} />
+            <span>
+              {sourceLabel(s.source)}
+              {s.failed > 0 && (
+                <em>
+                  最近一次采集失败：{s.failedCompanies.join("、")}
+                  {s.failed > 3 ? " 等" : ""}
+                </em>
+              )}
+            </span>
+            <small>{formatNumber(s.jobs)}</small>
+          </div>
+        ))}
       </div>
-      <div>
-        <span className="k">24h 关闭</span>
-        <span className="down">▼{formatNumber(o.closedLast24h)}</span>
-      </div>
-      <div>
-        <span className="k">未确认</span>
-        <span className="warn">{formatNumber(o.unverified)}</span>
-      </div>
-      <div>
-        <span className="k">覆盖公司</span>
-        {formatNumber(o.companies)}
-      </div>
-      {o.sources.map((s) => (
-        <div key={s.source} title={s.failed ? `最近一次采集失败：${s.failedCompanies.join("、")}${s.failed > 3 ? " 等" : ""}` : undefined}>
-          <i className={`sdot ${s.failed ? "bad" : ""}`} />
-          {sourceLabel(s.source)}
-          {s.failed ? <span className="warn">{s.failed} 家失败</span> : <span>{formatNumber(s.jobs)}</span>}
-        </div>
-      ))}
-    </div>
+    </details>
   );
 }
 
-export function Stats({ o }: { o: Overview }) {
-  const maxDay = Math.max(1, ...o.week.map((d) => d.count));
-  const median = o.medianPayUSD;
+function SearchForm({ filters, big }: { filters: SearchFilters; big: boolean }) {
   return (
-    <section className="stats">
-      <div className="stat">
-        <div className="k">近 7 日发布职位</div>
-        <div className="v">
-          {formatNumber(o.publishedLast24h)}
-          <small>近 24 小时</small>
+    <form className={`search ${big ? "big" : ""}`} action="/" method="get" role="search">
+      <span aria-hidden>›</span>
+      <input
+        type="search"
+        name="q"
+        defaultValue={filters.q}
+        placeholder="搜索职位或公司，例如 solidity"
+        aria-label="搜索职位或公司"
+        autoComplete="off"
+        maxLength={500}
+      />
+      <Hidden filters={filters} omit={["q"]} />
+      <button type="submit">搜索</button>
+    </form>
+  );
+}
+
+/**
+ * First screen. Without filters: a one-line summary, the search box and four numbers.
+ * Once the user narrows the list, only the search box stays so results come first.
+ */
+export function Hero({ filters, o, full }: { filters: SearchFilters; o: Overview | null; full: boolean }) {
+  if (!full || !o) {
+    return (
+      <section className="hero compact">
+        <SearchForm filters={filters} big={false} />
+      </section>
+    );
+  }
+  const maxDay = Math.max(1, ...o.week.map((d) => d.count));
+  return (
+    <section className="hero">
+      <h1>
+        近 24 小时新发布 <b>{formatNumber(o.publishedLast24h)}</b> 个 AI 与 Web3 职位
+      </h1>
+      <p>
+        汇集 {formatNumber(o.companies)} 家公司的官方招聘页，每 6 小时核对一次是否还在招，共 {formatNumber(o.open)} 个开放职位。
+      </p>
+      <SearchForm filters={filters} big />
+      <div className="kpis">
+        <div className="kpi">
+          <div className="k">近 7 日发布</div>
+          <div className="spark" aria-label={o.week.map((d) => `${d.day} ${d.count} 个`).join("，")}>
+            {o.week.map((d) => (
+              <i key={d.day} style={{ height: `${(d.count / maxDay) * 100}%` }} title={`${d.day} · ${d.count}`} />
+            ))}
+          </div>
         </div>
-        <div className="spark">
-          {o.week.map((d) => (
-            <i key={d.day} style={{ height: `${(d.count / maxDay) * 100}%` }} title={`${d.day} · ${d.count}`} />
-          ))}
+        <div className="kpi">
+          <div className="k">公开薪资中位数</div>
+          <div className="v">
+            {o.medianPayUSD ? formatUSD(Math.round(o.medianPayUSD / 1000) * 1000) : "—"}
+            <small>/ 年</small>
+          </div>
         </div>
-        <div className="spark-x">
-          <span>{o.week[0]?.day}</span>
-          <span>今天</span>
+        <div className="kpi">
+          <div className="k">远程职位</div>
+          <div className="v">
+            {pct(o.modes.remote, o.open)}
+            <small>{formatNumber(o.modes.remote)} 个</small>
+          </div>
         </div>
-      </div>
-      <div className="stat">
-        <div className="k">公开薪资的中位数</div>
-        <div className="v">
-          {median ? formatUSD(Math.round(median / 1000) * 1000) : "—"}
-          <small>/ 年 · 年化</small>
-        </div>
-        <div className="meter">
-          <i style={{ width: `${median ? Math.min(100, (median / MAX_PAY) * 100) : 0}%` }} />
-        </div>
-      </div>
-      <div className="stat">
-        <div className="k">远程职位占比</div>
-        <div className="v">
-          {pct(o.modes.remote, o.open)}
-          <small>{formatNumber(o.modes.remote)} 个</small>
-        </div>
-        <div className="meter">
-          <i style={{ width: pct(o.modes.remote, o.open) }} />
-        </div>
-      </div>
-      <div className="stat">
-        <div className="k">公开了薪资的职位</div>
-        <div className="v">
-          {pct(o.withSalary, o.open)}
-          <small>{formatNumber(o.withSalary)} 个</small>
-        </div>
-        <div className="meter">
-          <i style={{ width: pct(o.withSalary, o.open) }} />
+        <div className="kpi">
+          <div className="k">公开了薪资</div>
+          <div className="v">
+            {pct(o.withSalary, o.open)}
+            <small>{formatNumber(o.withSalary)} 个</small>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-export function Rail({ filters, o }: { filters: SearchFilters; o: Overview | null }) {
-  const statusPill = (s: JobStatus, n: number | undefined) => {
+interface Option {
+  key: string;
+  label: string;
+  on: boolean;
+  href: string;
+  count?: number;
+  testId: string;
+}
+
+/** One dropdown in the filter bar. Its button shows how many options are selected. */
+function Menu({ label, options, clear, testId }: { label: string; options: Option[]; clear: string | null; testId: string }) {
+  const selected = options.filter((o) => o.on).length;
+  return (
+    <details className="fmenu menu-host">
+      <summary className={selected ? "on" : ""} data-testid={`menu-${testId}`}>
+        {label}
+        {selected > 0 && <b>{selected}</b>}
+        <Caret />
+      </summary>
+      <div className="menu" role="group" aria-label={label}>
+        {options.map((o) => (
+          <a
+            key={o.key}
+            className={`opt ${o.on ? "on" : ""}`}
+            href={o.href}
+            aria-pressed={o.on}
+            data-testid={o.testId}
+          >
+            <i className="box" aria-hidden />
+            {o.label}
+            {o.count !== undefined && <small>{kCount(o.count)}</small>}
+          </a>
+        ))}
+        {clear && (
+          <a className="clear" href={clear}>
+            清除
+          </a>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function FilterBar({ filters, o }: { filters: SearchFilters; o: Overview | null }) {
+  const status = (s: JobStatus, n: number | undefined): Option => {
     const next = toggled(filters.statuses, s);
-    const on = filters.statuses.includes(s);
-    return (
-      <a
-        key={s}
-        data-testid={`status-${s}`}
-        className={`pill ${s === "unverified" ? "stat-pill" : ""} ${on ? "on" : ""}`}
-        href={buildHref(filters, { statuses: next.length ? next : [...DEFAULT_STATUSES] })}
-        aria-pressed={on}
-      >
-        {STATUS_LABELS[s]}
-        {n !== undefined && <small>{kCount(n)}</small>}
-      </a>
-    );
+    return {
+      key: s,
+      label: STATUS_LABELS[s],
+      on: filters.statuses.includes(s),
+      href: buildHref(filters, { statuses: next.length ? next : [...DEFAULT_STATUSES] }),
+      count: n,
+      testId: `status-${s}`,
+    };
   };
   // Top countries by job count, plus any selected country that is not in the top list.
   const countryCounts = new Map((o?.countries ?? []).map((c) => [c.code, c.count]));
   const countryCodes = [...countryCounts.keys(), ...filters.countries.filter((c) => !countryCounts.has(c))];
+  const statusChanged =
+    filters.statuses.length !== DEFAULT_STATUSES.length || !DEFAULT_STATUSES.every((s) => filters.statuses.includes(s));
+
   return (
-    <aside className="rail" aria-label="筛选">
-      <div className="rg">
-        <h4>招聘状态</h4>
-        <div className="pills">
-          {statusPill("open", o?.open)}
-          {statusPill("unverified", o?.unverified)}
-          {statusPill("closed", o?.closed)}
-        </div>
-      </div>
-      <div className="rg">
-        <h4>
-          行业
-          {filters.industry && <a href={buildHref(filters, { industry: null })}>清除</a>}
-        </h4>
-        <div className="pills">
-          {(["AI", "Web3"] as const).map((ind) => (
-            <a
-              key={ind}
-              data-testid={`industry-${ind}`}
-              className={`pill ${filters.industry === ind ? "on" : ""}`}
-              href={buildHref(filters, { industry: filters.industry === ind ? null : ind })}
-              aria-pressed={filters.industry === ind}
-            >
-              {ind}
-              {o && <small>{kCount(o.industry[ind])}</small>}
-            </a>
-          ))}
-        </div>
-      </div>
-      <div className="rg">
-        <h4>薪资</h4>
-        <div className="pills">
-          <a
-            className={`pill ${filters.salaryOnly ? "on" : ""}`}
-            href={buildHref(filters, { salaryOnly: !filters.salaryOnly })}
-            aria-pressed={filters.salaryOnly}
-          >
-            只看公开薪资
-          </a>
-        </div>
-      </div>
-      <div className="rg">
-        <h4>签证</h4>
-        <div className="pills">
-          <a
-            data-testid="visa-yes"
-            className={`pill ${filters.visaOnly ? "on" : ""}`}
-            href={buildHref(filters, { visaOnly: !filters.visaOnly })}
-            aria-pressed={filters.visaOnly}
-          >
-            支持签证
-            {o && <small>{kCount(o.visaYes)}</small>}
-          </a>
-        </div>
-      </div>
-      <div className="rg">
-        <h4>
-          办公方式
-          {filters.modes.length > 0 && <a href={buildHref(filters, { modes: [] })}>清除</a>}
-        </h4>
-        <div className="pills">
-          {(Object.keys(MODE_LABELS) as WorkMode[]).map((m) => (
-            <a
-              key={m}
-              data-testid={`mode-${m}`}
-              className={`pill ${filters.modes.includes(m) ? "on" : ""}`}
-              href={buildHref(filters, { modes: toggled(filters.modes, m) })}
-              aria-pressed={filters.modes.includes(m)}
-            >
-              {MODE_LABELS[m]}
-              {o && <small>{kCount(o.modes[m])}</small>}
-            </a>
-          ))}
-        </div>
-      </div>
-      <div className="rg">
-        <h4>
-          职能
-          {filters.categories.length > 0 && <a href={buildHref(filters, { categories: [] })}>清除</a>}
-        </h4>
-        <div className="pills">
-          {CATEGORY_KEYS.map((k) => (
-            <a
-              key={k}
-              data-testid={`cat-${k}`}
-              className={`pill ${filters.categories.includes(k) ? "on" : ""}`}
-              href={buildHref(filters, { categories: toggled(filters.categories, k) })}
-              aria-pressed={filters.categories.includes(k)}
-            >
-              {CATEGORIES[k]}
-              {o && <small>{kCount(o.categories[CATEGORIES[k]] ?? 0)}</small>}
-            </a>
-          ))}
-        </div>
-      </div>
-      <div className="rg">
-        <h4>
-          职级
-          {filters.seniorities.length > 0 && <a href={buildHref(filters, { seniorities: [] })}>清除</a>}
-        </h4>
-        <div className="pills">
-          {SENIORITY_KEYS.map((k) => (
-            <a
-              key={k}
-              data-testid={`level-${k}`}
-              className={`pill ${filters.seniorities.includes(k) ? "on" : ""}`}
-              href={buildHref(filters, { seniorities: toggled(filters.seniorities, k) })}
-              aria-pressed={filters.seniorities.includes(k)}
-            >
-              {SENIORITIES[k]}
-              {o && <small>{kCount(o.seniorities[SENIORITIES[k]] ?? 0)}</small>}
-            </a>
-          ))}
-        </div>
-      </div>
+    <div className="filters" aria-label="筛选">
+      <Menu
+        label="招聘状态"
+        testId="status"
+        options={[status("open", o?.open), status("unverified", o?.unverified), status("closed", o?.closed)]}
+        clear={statusChanged ? buildHref(filters, { statuses: [...DEFAULT_STATUSES] }) : null}
+      />
+      <Menu
+        label="行业"
+        testId="industry"
+        options={(["AI", "Web3"] as const).map((ind) => ({
+          key: ind,
+          label: ind,
+          on: filters.industry === ind,
+          href: buildHref(filters, { industry: filters.industry === ind ? null : ind }),
+          count: o?.industry[ind],
+          testId: `industry-${ind}`,
+        }))}
+        clear={filters.industry ? buildHref(filters, { industry: null }) : null}
+      />
+      <Menu
+        label="职能"
+        testId="cat"
+        options={CATEGORY_KEYS.map((k) => ({
+          key: k,
+          label: CATEGORIES[k],
+          on: filters.categories.includes(k),
+          href: buildHref(filters, { categories: toggled(filters.categories, k) }),
+          count: o ? (o.categories[CATEGORIES[k]] ?? 0) : undefined,
+          testId: `cat-${k}`,
+        }))}
+        clear={filters.categories.length ? buildHref(filters, { categories: [] }) : null}
+      />
+      <Menu
+        label="职级"
+        testId="level"
+        options={SENIORITY_KEYS.map((k) => ({
+          key: k,
+          label: SENIORITIES[k],
+          on: filters.seniorities.includes(k),
+          href: buildHref(filters, { seniorities: toggled(filters.seniorities, k) }),
+          count: o ? (o.seniorities[SENIORITIES[k]] ?? 0) : undefined,
+          testId: `level-${k}`,
+        }))}
+        clear={filters.seniorities.length ? buildHref(filters, { seniorities: [] }) : null}
+      />
+      <Menu
+        label="办公方式"
+        testId="mode"
+        options={(Object.keys(MODE_LABELS) as WorkMode[]).map((m) => ({
+          key: m,
+          label: MODE_LABELS[m],
+          on: filters.modes.includes(m),
+          href: buildHref(filters, { modes: toggled(filters.modes, m) }),
+          count: o?.modes[m],
+          testId: `mode-${m}`,
+        }))}
+        clear={filters.modes.length ? buildHref(filters, { modes: [] }) : null}
+      />
       {countryCodes.length > 0 && (
-        <div className="rg">
-          <h4>
-            国家 / 地区
-            {filters.countries.length > 0 && <a href={buildHref(filters, { countries: [] })}>清除</a>}
-          </h4>
-          <div className="pills">
-            {countryCodes.map((code) => (
-              <a
-                key={code}
-                data-testid={`country-${code}`}
-                className={`pill ${filters.countries.includes(code) ? "on" : ""}`}
-                href={buildHref(filters, { countries: toggled(filters.countries, code) })}
-                aria-pressed={filters.countries.includes(code)}
-              >
-                {COUNTRIES[code] ?? code}
-                {countryCounts.has(code) && <small>{kCount(countryCounts.get(code) ?? 0)}</small>}
-              </a>
-            ))}
-          </div>
-        </div>
+        <Menu
+          label="国家 / 地区"
+          testId="country"
+          options={countryCodes.map((code) => ({
+            key: code,
+            label: COUNTRIES[code] ?? code,
+            on: filters.countries.includes(code),
+            href: buildHref(filters, { countries: toggled(filters.countries, code) }),
+            count: countryCounts.get(code),
+            testId: `country-${code}`,
+          }))}
+          clear={filters.countries.length ? buildHref(filters, { countries: [] }) : null}
+        />
       )}
-      <div className="rg">
-        <h4>
-          地点
-          {filters.location && <a href={buildHref(filters, { location: "" })}>清除</a>}
-        </h4>
-        <form className="loc-form" action="/" method="get">
-          <Hidden filters={filters} omit={["location"]} />
-          <input
-            name="location"
-            defaultValue={filters.location}
-            placeholder="城市或国家"
-            aria-label="地点"
-            maxLength={200}
-          />
-          <button type="submit">应用</button>
-        </form>
-      </div>
-    </aside>
+      <details className="fmenu menu-host">
+        <summary className={filters.location ? "on" : ""} data-testid="menu-location">
+          {filters.location ? `地点：${filters.location}` : "地点"}
+          <Caret />
+        </summary>
+        <div className="menu">
+          <form className="loc-form" action="/" method="get">
+            <Hidden filters={filters} omit={["location"]} />
+            <input name="location" defaultValue={filters.location} placeholder="城市或国家" aria-label="地点" maxLength={200} />
+            <button type="submit">应用</button>
+          </form>
+          {filters.location && (
+            <a className="clear" href={buildHref(filters, { location: "" })}>
+              清除
+            </a>
+          )}
+        </div>
+      </details>
+      <span className="sep" aria-hidden />
+      <a
+        className={`toggle ${filters.salaryOnly ? "on" : ""}`}
+        href={buildHref(filters, { salaryOnly: !filters.salaryOnly })}
+        aria-pressed={filters.salaryOnly}
+      >
+        只看公开薪资
+      </a>
+      <a
+        data-testid="visa-yes"
+        className={`toggle ${filters.visaOnly ? "on" : ""}`}
+        href={buildHref(filters, { visaOnly: !filters.visaOnly })}
+        aria-pressed={filters.visaOnly}
+      >
+        支持签证
+        {o && <small>{kCount(o.visaYes)}</small>}
+      </a>
+    </div>
   );
 }
 
-export function ResultBar({ filters, total, postings }: { filters: SearchFilters; total: number; postings: number }) {
+export interface SortLink {
+  key: SortKey;
+  label: string;
+  on: boolean;
+  dir: "asc" | "desc";
+  href: string;
+}
+
+export function ResultBar({
+  filters,
+  total,
+  postings,
+  sorts,
+}: {
+  filters: SearchFilters;
+  total: number;
+  postings: number;
+  sorts: SortLink[];
+}) {
   const chips: { label: string; href: string }[] = [];
   if (filters.q) chips.push({ label: `“${filters.q}”`, href: buildHref(filters, { q: "" }) });
   if (filters.industry) chips.push({ label: filters.industry, href: buildHref(filters, { industry: null }) });
@@ -381,14 +412,25 @@ export function ResultBar({ filters, total, postings }: { filters: SearchFilters
         {formatNumber(total)}
         <small>个职位{postings > total ? ` · 合并自 ${formatNumber(postings)} 条招聘` : ""}</small>
       </div>
-      <div className="chips">
-        {chips.map((c) => (
-          <a key={c.label} className="chip" href={c.href} title="移除这个条件">
-            <span>{c.label}</span>
-            <i>×</i>
+      {chips.length > 0 && (
+        <div className="chips">
+          {chips.map((c) => (
+            <a key={c.label} className="chip" href={c.href} title="移除这个条件">
+              <span>{c.label}</span>
+              <i>×</i>
+            </a>
+          ))}
+        </div>
+      )}
+      <nav className="sort" aria-label="排序">
+        <span>排序</span>
+        {sorts.map((s) => (
+          <a key={s.key} href={s.href} className={s.on ? "on" : ""} aria-current={s.on ? "true" : undefined} data-testid={`sort-${s.key}`}>
+            {s.label}
+            {s.on && <span className="arr">{s.dir === "desc" ? "↓" : "↑"}</span>}
           </a>
         ))}
-      </div>
+      </nav>
       <div className="legend">
         <span>
           <i className="st open" />

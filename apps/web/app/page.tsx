@@ -1,5 +1,6 @@
-import { JobBoard, type SortHeader } from "@/components/job-board";
-import { Pager, Rail, ResultBar, Stats, Tape, TopBar } from "@/components/terminal";
+import { JobBoard } from "@/components/job-board";
+import { MenuCloser } from "@/components/menu-closer";
+import { FilterBar, Hero, Pager, ResultBar, SiteHeader, SyncStatus, type SortLink } from "@/components/terminal";
 import { getOverview, searchJobs, type JobSearchResult, type Overview } from "@/lib/jobs";
 import {
   DEFAULT_DIR,
@@ -22,7 +23,7 @@ function logFailure(what: string, err: unknown) {
   console.error(`[home] ${what} failed: ${reason}`);
 }
 
-function sortHeader(filters: SearchFilters, key: SortKey, label: string): SortHeader {
+function sortLink(filters: SearchFilters, key: SortKey, label: string): SortLink {
   const on = filters.sort === key;
   const dir = on ? (filters.dir === "asc" ? "desc" : "asc") : DEFAULT_DIR[key];
   return { key, label, on, dir: on ? filters.dir : DEFAULT_DIR[key], href: buildHref(filters, { sort: key, dir }) };
@@ -32,21 +33,25 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const filters = parseSearchParams(await searchParams);
   const now = new Date();
 
-  // The overview (tape, stats, counts) is decoration: if it fails, the job list still renders.
+  // The overview (hero numbers, source health, counts) is decoration: if it fails, the job list still renders.
   const [result, overview] = await Promise.all([
     searchJobs(filters).catch((err): JobSearchResult | null => (logFailure("job search", err), null)),
     getOverview().catch((err): Overview | null => (logFailure("overview", err), null)),
   ]);
 
   const totalPages = result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1;
+  // The full first screen is for arriving visitors; once they search or filter, results come first.
+  const landing = !hasActiveFilters(filters) && filters.page === 1;
 
   return (
     <>
-      <TopBar filters={filters} lastSyncAt={overview?.lastSyncAt ?? null} />
-      {overview && <Tape o={overview} />}
-      {overview && <Stats o={overview} />}
-      <div className="main">
-        <Rail filters={filters} o={overview} />
+      <MenuCloser />
+      <SiteHeader current="jobs">
+        <SyncStatus o={overview} />
+      </SiteHeader>
+      <main className="wrap">
+        <Hero filters={filters} o={overview} full={landing} />
+        <FilterBar filters={filters} o={overview} />
         <section className="board">
           {result === null ? (
             <div role="alert" data-testid="db-error" className="notice err">
@@ -55,7 +60,17 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           ) : (
             <>
-              <ResultBar filters={filters} total={result.total} postings={result.postings} />
+              <ResultBar
+                filters={filters}
+                total={result.total}
+                postings={result.postings}
+                sorts={[
+                  sortLink(filters, "published", "发布"),
+                  sortLink(filters, "pay", "薪资"),
+                  sortLink(filters, "company", "公司"),
+                  sortLink(filters, "seen", "确认"),
+                ]}
+              />
               {result.jobs.length === 0 ? (
                 <div data-testid="empty-state" className="notice">
                   {result.total > 0 ? (
@@ -77,24 +92,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   )}
                 </div>
               ) : (
-                <JobBoard
-                  jobs={result.jobs}
-                  now={now.toISOString()}
-                  payBands={overview?.payBands ?? {}}
-                  headers={{
-                    company: sortHeader(filters, "company", "职位 / 公司"),
-                    pay: sortHeader(filters, "pay", "薪资区间 · 年化 USD"),
-                    published: sortHeader(filters, "published", "发布"),
-                    seen: sortHeader(filters, "seen", "确认"),
-                  }}
-                />
+                <JobBoard jobs={result.jobs} now={now.toISOString()} payBands={overview?.payBands ?? {}} />
               )}
               <Pager filters={filters} totalPages={totalPages} />
               <p className="foot">本站只展示职位的结构化信息，职位详情与申请请以企业官方页面为准。</p>
             </>
           )}
         </section>
-      </div>
+      </main>
     </>
   );
 }

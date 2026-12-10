@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Nav } from "@/components/terminal";
+import { SiteHeader } from "@/components/terminal";
 import { formatNumber } from "@/lib/format";
 import { buildHref, parseSearchParams, type RawSearchParams } from "@/lib/search-params";
 import { skillHref, parseSkillParams, type SkillFilters } from "@/lib/skill-params";
@@ -169,12 +169,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <header className="top">
-        <a className="brand" href="/">
-          <i />
-          <span>AI×WEB3 / JOBS</span>
-        </a>
-        <Nav current="skills" />
+      <SiteHeader current="skills">
         <form className="cmd" action="/skills" method="get" role="search">
           <span aria-hidden>›</span>
           <input
@@ -191,8 +186,8 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           {filters.seniority && <input type="hidden" name="level" value={filters.seniority} />}
           <button type="submit">统计</button>
         </form>
-      </header>
-      <div className="main">
+      </SiteHeader>
+      <div className="wrap skills-layout">
         <SkillRail filters={filters} />
         <section className="board">
           {profile === null ? (

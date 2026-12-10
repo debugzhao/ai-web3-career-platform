@@ -69,6 +69,13 @@ function qs(params: Record<string, string>): string {
   return `/?${new URLSearchParams(params).toString()}`;
 }
 
+/** Click a filter option; options live in dropdown menus, so open the menu first. */
+async function pick(page: Page, testId: string): Promise<void> {
+  const option = page.getByTestId(testId);
+  await option.locator("xpath=ancestor::details[1]/summary").click();
+  await option.click();
+}
+
 /** Open the detail drawer for the n-th row and wait for its JD/sources request to finish. */
 async function openDrawer(page: Page, n = 0) {
   const done = page.waitForResponse((r) => r.url().includes("/api/jobs/"));
@@ -168,7 +175,7 @@ test.describe("job search page", () => {
     }
     // Same via the rail.
     await open(page, "/");
-    await page.getByTestId("cat-design").click();
+    await pick(page, "cat-design");
     await expect(page).toHaveURL(/cat=design/);
     for (const item of await readItems(page)) expect(item.category).toBe("设计");
   });
@@ -207,7 +214,7 @@ test.describe("job search page", () => {
 
     // Same via the rail.
     await open(page, "/");
-    await page.getByTestId("industry-Web3").click();
+    await pick(page, "industry-Web3");
     await expect(page).toHaveURL(/industry=Web3/);
     for (const item of await readItems(page)) expect(item.industry).toBe("Web3");
   });
@@ -224,7 +231,7 @@ test.describe("job search page", () => {
     for (const item of items) expect(item.workMode, `item ${item.id}`).toBe("remote");
 
     await open(page, "/");
-    await page.getByTestId("mode-remote").click();
+    await pick(page, "mode-remote");
     await expect(page).toHaveURL(/mode=remote/);
     for (const item of await readItems(page)) expect(item.workMode).toBe("remote");
   });
@@ -236,7 +243,7 @@ test.describe("job search page", () => {
     const code = ((await pill.getAttribute("data-testid")) ?? "").replace("country-", "");
     const all = await totalOnPage(page);
 
-    await pill.click();
+    await pick(page, `country-${code}`);
     await expect(page).toHaveURL(new RegExp(`country=${code.toLowerCase()}`));
     await expect(page.getByTestId(`country-${code}`)).toHaveAttribute("aria-pressed", "true");
     const items = await readItems(page);
@@ -462,7 +469,7 @@ test.describe("job search page", () => {
     expect((await readItems(page)).length).toBeGreaterThan(0);
 
     // Filter.
-    await page.getByTestId("industry-Web3").click();
+    await pick(page, "industry-Web3");
     await expect(page).toHaveURL(/industry=Web3/);
     let items = await readItems(page);
     expect(items.length).toBeGreaterThan(0);
