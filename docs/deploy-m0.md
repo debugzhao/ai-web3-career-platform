@@ -45,6 +45,15 @@ export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)"
 uv run python -m pipelines.enrich --all  # 重算全部职位（约 1.7 万行，跨洋写入需数分钟）
 ```
 
+## 已关闭岗位的清理
+
+定时同步的最后一步会运行 `pipelines/retention.py`：关闭满 30 天的岗位清空 JD 和原始数据（保留标题、公司、职能、技能、薪资、日期），关闭满 1 年的删除。开放和未确认的岗位不受影响。手动查看会处理多少条：
+
+```bash
+export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)"
+uv run python -m pipelines.retention --dry-run
+```
+
 ## 从零搭建（灾备或换账号时）
 
 1. 在 https://console.neon.tech 新建项目，把读写连接串写入 `.env.prod`：`umask 077 && printf 'DATABASE_URL=%s\n' "$DATABASE_URL" > .env.prod`

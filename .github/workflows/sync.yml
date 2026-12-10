@@ -45,3 +45,10 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           WEB3_CAREER_TOKEN: ${{ secrets.WEB3_CAREER_TOKEN }}
         run: uv run python -m workers.web3career
+
+      # Closed jobs: clear JD and raw payload after 30 days, delete after a year (pipelines/retention.py).
+      - name: Apply retention to closed jobs
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run python -m pipelines.retention

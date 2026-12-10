@@ -129,6 +129,14 @@ ALTER TABLE companies ADD COLUMN IF NOT EXISTS stage text;
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS discovered_via text;
 CREATE INDEX IF NOT EXISTS companies_team_size_idx ON companies (team_size);
 
+-- ---------------------------------------------------------------------------
+-- Retention (pipelines/retention.py). All changes are additive.
+-- ---------------------------------------------------------------------------
+
+-- When a closed job's heavy columns (description, description_text, raw) were cleared. The row keeps title,
+-- company, category, skills, salary and dates for trend analysis. Cleared again if the job closes again later.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+
 -- Read-only role for the website. The password is set by database/migrate.py.
 DO $$
 BEGIN

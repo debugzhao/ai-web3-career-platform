@@ -369,14 +369,17 @@ def enrich(
 
 def backfill(conn, only_missing: bool = True, batch: int = 500, log=print) -> int:  # noqa: ANN001
     """Enrich existing rows in batches; returns the number of rows updated."""
-    where = "WHERE enriched_at IS NULL" if only_missing else ""
+    # Slimmed closed jobs (pipelines/retention.py) have no JD left: re-deriving would wipe the skills they kept.
+    where = "WHERE NOT (status = 'closed' AND archived_at IS NOT NULL)"
+    if only_missing:
+        where += " AND enriched_at IS NULL"
     total = 0
     last_id = None
     while True:
         rows = conn.execute(
             f"""
             SELECT job_id, title, description, department, location_raw, work_mode, source, raw, country FROM jobs
-            {where} {"AND" if where else "WHERE"} (%(last)s::uuid IS NULL OR job_id > %(last)s::uuid)
+            {where} AND (%(last)s::uuid IS NULL OR job_id > %(last)s::uuid)
             ORDER BY job_id LIMIT %(batch)s
             """,
             {"last": last_id, "batch": batch},
