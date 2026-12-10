@@ -4,9 +4,10 @@
 // Every filter is a plain link or GET form inside a native <details>, so the page works without client JavaScript.
 
 import { formatNumber, formatUSD } from "@/lib/format";
-import type { Overview } from "@/lib/jobs";
+import type { CompanyRef, Overview } from "@/lib/jobs";
 import {
   DEFAULT_STATUSES,
+  MAX_EXCLUDED,
   buildHref,
   filterParams,
   toggled,
@@ -237,7 +238,100 @@ function Menu({ label, options, clear, testId }: { label: string; options: Optio
   );
 }
 
-export function FilterBar({ filters, o }: { filters: SearchFilters; o: Overview | null }) {
+/** Exclude companies: type a name (with suggestions) or remove one already excluded. */
+function ExcludeMenu({
+  filters,
+  excluded,
+  companyNames,
+  miss,
+}: {
+  filters: SearchFilters;
+  excluded: CompanyRef[];
+  companyNames: string[];
+  miss: string | null;
+}) {
+  const full = filters.excluded.length >= MAX_EXCLUDED;
+  return (
+    // Opened on load when a typed name was not found, so the message is seen where it was typed.
+    <details className="fmenu menu-host" open={miss ? true : undefined}>
+      <summary className={excluded.length ? "on" : ""} data-testid="menu-exclude">
+        排除公司
+        {excluded.length > 0 && <b>{excluded.length}</b>}
+        <Caret />
+      </summary>
+      <div className="menu exclude-menu" role="group" aria-label="排除公司">
+        {miss && (
+          <p className="menu-note warn" data-testid="exclude-miss">
+            没有找到名为「{miss}」的公司
+          </p>
+        )}
+        {full ? (
+          <p className="menu-note">最多排除 {MAX_EXCLUDED} 家公司，先移除一些再添加。</p>
+        ) : (
+          <form className="loc-form" action="/" method="get">
+            <Hidden filters={filters} omit={[]} />
+            <input
+              name="exclude_name"
+              list="company-names"
+              placeholder="输入公司名，例如 Binance"
+              aria-label="要排除的公司"
+              autoComplete="off"
+              maxLength={120}
+              required
+              data-testid="exclude-input"
+            />
+            <button type="submit" data-testid="exclude-submit">
+              排除
+            </button>
+            <datalist id="company-names">
+              {companyNames.map((n) => (
+                <option key={n} value={n} />
+              ))}
+            </datalist>
+          </form>
+        )}
+        {excluded.length > 0 ? (
+          <ul className="excluded">
+            {excluded.map((c) => (
+              <li key={c.slug}>
+                <span>{c.name}</span>
+                <a
+                  href={buildHref(filters, { excluded: filters.excluded.filter((s) => s !== c.slug) })}
+                  aria-label={`不再排除 ${c.name}`}
+                  title="不再排除"
+                  data-testid={`exclude-remove-${c.slug}`}
+                >
+                  ×
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="menu-note">被排除公司的职位不会出现在结果里。也可以在职位详情里点「不看这家公司」。</p>
+        )}
+        {excluded.length > 1 && (
+          <a className="clear" href={buildHref(filters, { excluded: [] })}>
+            全部清除
+          </a>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function FilterBar({
+  filters,
+  o,
+  excluded,
+  companyNames,
+  excludeMiss,
+}: {
+  filters: SearchFilters;
+  o: Overview | null;
+  excluded: CompanyRef[];
+  companyNames: string[];
+  excludeMiss: string | null;
+}) {
   const status = (s: JobStatus, n: number | undefined): Option => {
     const next = toggled(filters.statuses, s);
     return {
@@ -348,6 +442,7 @@ export function FilterBar({ filters, o }: { filters: SearchFilters; o: Overview 
           )}
         </div>
       </details>
+      <ExcludeMenu filters={filters} excluded={excluded} companyNames={companyNames} miss={excludeMiss} />
       <span className="sep" aria-hidden />
       <a
         className={`toggle ${filters.salaryOnly ? "on" : ""}`}
@@ -382,11 +477,13 @@ export function ResultBar({
   total,
   postings,
   sorts,
+  excluded,
 }: {
   filters: SearchFilters;
   total: number;
   postings: number;
   sorts: SortLink[];
+  excluded: CompanyRef[];
 }) {
   const chips: { label: string; href: string }[] = [];
   if (filters.q) chips.push({ label: `“${filters.q}”`, href: buildHref(filters, { q: "" }) });
@@ -396,6 +493,7 @@ export function ResultBar({
   for (const k of filters.seniorities) chips.push({ label: SENIORITIES[k], href: buildHref(filters, { seniorities: toggled(filters.seniorities, k) }) });
   for (const c of filters.countries) chips.push({ label: COUNTRIES[c] ?? c, href: buildHref(filters, { countries: toggled(filters.countries, c) }) });
   if (filters.location) chips.push({ label: `地点：${filters.location}`, href: buildHref(filters, { location: "" }) });
+  for (const c of excluded) chips.push({ label: `排除 ${c.name}`, href: buildHref(filters, { excluded: filters.excluded.filter((s) => s !== c.slug) }) });
   if (filters.visaOnly) chips.push({ label: "支持签证", href: buildHref(filters, { visaOnly: false }) });
   if (filters.salaryOnly) chips.push({ label: "公开薪资", href: buildHref(filters, { salaryOnly: false }) });
   const statusChanged = filters.statuses.length !== DEFAULT_STATUSES.length || !DEFAULT_STATUSES.every((s) => filters.statuses.includes(s));

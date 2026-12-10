@@ -106,10 +106,13 @@ export function JobBoard({
   jobs,
   now,
   payBands,
+  excludeHrefs,
 }: {
   jobs: JobListItem[];
   now: string;
   payBands: Record<string, PayBand>;
+  /** Company slug -> link that adds the company to the exclude filter; missing when the list is full. */
+  excludeHrefs: Record<string, string>;
 }) {
   const [selId, setSelId] = useState<string | null>(null);
   const sel = jobs.find((j) => j.job_id === selId) ?? null;
@@ -153,6 +156,7 @@ export function JobBoard({
                 data-testid="job-item"
                 data-job-id={j.job_id}
                 data-industry={j.industry}
+                data-company-slug={j.company_slug}
                 data-variants={j.variant_count}
                 data-work-mode={j.work_mode}
                 data-countries={(j.countries ?? []).join(",")}
@@ -213,7 +217,16 @@ export function JobBoard({
       </table>
       <div className="scrim" onClick={close} />
       <aside className="drawer" aria-label="职位详情" aria-hidden={!sel} role="dialog">
-        {sel && <Detail key={sel.job_id} job={sel} now={now} band={payBands[bandLabel(sel)]} onClose={close} />}
+        {sel && (
+          <Detail
+            key={sel.job_id}
+            job={sel}
+            now={now}
+            band={payBands[bandLabel(sel)]}
+            excludeHref={excludeHrefs[sel.company_slug]}
+            onClose={close}
+          />
+        )}
       </aside>
     </div>
   );
@@ -237,7 +250,19 @@ function useJobDetail(jobId: string): DetailState {
   return state;
 }
 
-function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; band?: PayBand; onClose: () => void }) {
+function Detail({
+  job,
+  now,
+  band,
+  excludeHref,
+  onClose,
+}: {
+  job: JobListItem;
+  now: string;
+  band?: PayBand;
+  excludeHref?: string;
+  onClose: () => void;
+}) {
   const detail = useJobDetail(job.job_id);
   const official = isOfficialSource(job.source);
   const kind = sourceKind(job.source);
@@ -295,7 +320,12 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
               {job.company_open > 0 ? ` · ${job.company_open} 个开放职位` : ""}
             </span>
           </div>
-          <button type="button" className="x" onClick={onClose} aria-label="关闭详情">
+          {excludeHref && (
+            <a className="hide-co" href={excludeHref} data-testid="exclude-company" title={`搜索结果里不再显示 ${job.company_name} 的职位`}>
+              不看这家公司
+            </a>
+          )}
+          <button type="button" className={`x ${excludeHref ? "after-link" : ""}`} onClick={onClose} aria-label="关闭详情">
             ✕
           </button>
         </div>

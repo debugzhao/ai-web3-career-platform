@@ -8,6 +8,9 @@ export const MAX_KEYWORD_LENGTH = 500;
 export const MAX_LOCATION_LENGTH = 200;
 // Deep offsets are pointless for a job board and expensive for the database.
 export const MAX_PAGE = 500;
+/** Companies a user can exclude at once; more would make URLs unwieldy without real benefit. */
+export const MAX_EXCLUDED = 30;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
 export type Industry = "AI" | "Web3";
 export type WorkMode = "remote" | "hybrid" | "onsite";
@@ -33,6 +36,8 @@ export interface SearchFilters {
   location: string;
   /** ISO alpha-2 codes, upper case; a job matches when it names any of them. Empty = anywhere. */
   countries: string[];
+  /** Company slugs whose jobs are hidden; de-duplicated, in the order they were added. */
+  excluded: string[];
   /** Never empty; defaults to DEFAULT_STATUSES. */
   statuses: JobStatus[];
   salaryOnly: boolean;
@@ -73,6 +78,12 @@ function sameSet<T>(a: T[], b: T[]): boolean {
   return a.length === b.length && a.every((x) => b.includes(x));
 }
 
+/** Comma-separated company slugs; malformed entries are dropped, the list is capped at MAX_EXCLUDED. */
+export function parseExcluded(value: string | string[] | undefined): string[] {
+  const slugs = first(value).toLowerCase().split(",").map((s) => s.trim()).filter((s) => SLUG_RE.test(s));
+  return [...new Set(slugs)].slice(0, MAX_EXCLUDED);
+}
+
 export function parseSearchParams(raw: RawSearchParams): SearchFilters {
   const industryRaw = first(raw.industry).trim().toLowerCase();
   const industry: Industry | null =
@@ -103,6 +114,7 @@ export function parseSearchParams(raw: RawSearchParams): SearchFilters {
     seniorities: list(raw.level, SENIORITY_KEYS),
     location: cleanText(first(raw.location), MAX_LOCATION_LENGTH),
     countries: list(raw.country, COUNTRY_CODES),
+    excluded: parseExcluded(raw.exclude),
     statuses: statuses.length ? statuses : [...DEFAULT_STATUSES],
     salaryOnly: flag(raw.salary),
     visaOnly: flag(raw.visa),
@@ -122,6 +134,7 @@ export function filterParams(f: SearchFilters): [string, string][] {
   if (f.seniorities.length) out.push(["level", f.seniorities.join(",")]);
   if (f.location) out.push(["location", f.location]);
   if (f.countries.length) out.push(["country", f.countries.join(",").toLowerCase()]);
+  if (f.excluded.length) out.push(["exclude", f.excluded.join(",")]);
   if (!sameSet(f.statuses, DEFAULT_STATUSES)) out.push(["status", STATUSES.filter((s) => f.statuses.includes(s)).join(",")]);
   if (f.salaryOnly) out.push(["salary", "1"]);
   if (f.visaOnly) out.push(["visa", "1"]);
@@ -146,6 +159,7 @@ export function toggled<T>(values: T[], value: T): T[] {
 export function hasActiveFilters(f: SearchFilters): boolean {
   return Boolean(
     f.q || f.industry || f.modes.length || f.categories.length || f.seniorities.length || f.location || f.countries.length ||
+      f.excluded.length ||
       f.salaryOnly || f.visaOnly || !sameSet(f.statuses, DEFAULT_STATUSES),
   );
 }

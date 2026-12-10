@@ -51,6 +51,8 @@ export interface JobListItem {
   /** For closed jobs: when the closing sync ran. */
   updated_at: Date;
   company_name: string;
+  /** Stable company id used in URLs (e.g. the `exclude` filter). */
+  company_slug: string;
   company_website: string | null;
   industry: Industry;
   sub_industry: string | null;
@@ -173,6 +175,9 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
   if (filters.countries.length) {
     conditions.push(sql`j.countries && ${filters.countries}::text[]`);
   }
+  if (filters.excluded.length) {
+    conditions.push(sql`NOT (c.slug = ANY(${filters.excluded}::text[]))`);
+  }
   if (filters.categories.length) {
     conditions.push(sql`j.job_category IN ${sql(filters.categories.map((k) => CATEGORIES[k]))}`);
   }
@@ -206,7 +211,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
            j.work_mode, j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period,
            j.apply_url, j.status, j.published_at, j.first_seen_at, j.last_seen_at, j.updated_at,
            j.job_category, j.seniority, j.visa_sponsorship, j.remote_scope,
-           c.name AS company_name, c.website AS company_website, c.industry, c.sub_industry,
+           c.name AS company_name, c.slug AS company_slug, c.website AS company_website, c.industry, c.sub_industry,
            ${titleKey} AS title_key
     FROM jobs j
     JOIN companies c ON c.id = j.company_id
@@ -226,7 +231,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
              j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period,
              j.apply_url, j.status, j.published_at, j.first_seen_at, j.last_seen_at, j.updated_at,
              j.job_category, j.seniority, j.visa_sponsorship, j.remote_scope,
-             j.company_name, j.company_website, j.industry, j.sub_industry,
+             j.company_name, j.company_slug, j.company_website, j.industry, j.sub_industry,
              (SELECT count(*)::int FROM jobs o WHERE o.company_id = j.company_id AND o.status = 'open') AS company_open,
              j.variant_count,
              CASE WHEN j.variant_count > 1 THEN (
@@ -394,4 +399,45 @@ export async function getJobDetail(jobId: string): Promise<JobDetail | null> {
     WHERE job_id = ${jobId} ORDER BY last_seen_at DESC
   `;
   return { description_text: job.description_text, skills: job.skills ?? [], sources: [...sources] };
+}
+
+export interface CompanyRef {
+  slug: string;
+  name: string;
+}
+
+/** Names for the given slugs, in the same order; unknown slugs are left out. */
+export async function getCompanies(slugs: string[]): Promise<CompanyRef[]> {
+  if (!slugs.length) return [];
+  const sql = getSql();
+  const rows = await sql<CompanyRef[]>`SELECT slug, name FROM companies WHERE slug = ANY(${slugs}::text[])`;
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  return slugs.flatMap((s) => bySlug.get(s) ?? []);
+}
+
+/**
+ * Slugs of the companies a typed name refers to: every company with that exact name (ignoring case and
+ * spacing; some names are shared by unrelated companies), else the company with that slug. Empty if none.
+ */
+export async function findCompanySlugs(name: string): Promise<string[]> {
+  const sql = getSql();
+  const key = name.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!key) return [];
+  const rows = await sql<{ slug: string }[]>`
+    SELECT slug FROM companies
+    WHERE lower(regexp_replace(btrim(name), '\s+', ' ', 'g')) = ${key} OR slug = ${key}
+    ORDER BY (lower(regexp_replace(btrim(name), '\s+', ' ', 'g')) = ${key}) DESC, slug
+  `;
+  return rows.map((r) => r.slug);
+}
+
+/** Names of companies that currently have open or unverified jobs, for the exclude box's suggestions. */
+export async function listHiringCompanyNames(): Promise<string[]> {
+  const sql = getSql();
+  const rows = await sql<{ name: string }[]>`
+    SELECT DISTINCT c.name FROM companies c
+    WHERE EXISTS (SELECT 1 FROM jobs j WHERE j.company_id = c.id AND j.status IN ('open', 'unverified'))
+    ORDER BY c.name
+  `;
+  return rows.map((r) => r.name);
 }
