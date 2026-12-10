@@ -205,7 +205,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
           ? sql`j.company_name ${dir}, j.published_at DESC NULLS LAST, j.job_id`
           : sql`j.published_at ${dir} NULLS LAST, j.job_id`;
   // Same company, same title (ignoring case and spacing) and same status = one row.
-  const titleKey = sql`lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))`;
+  const titleKey = sql`lower(regexp_replace(btrim(j.title), '\\s+', ' ', 'g'))`;
   const matched = sql`
     SELECT j.job_id, j.company_id, j.title, j.source, j.department, j.location_raw, j.city, j.country, j.countries,
            j.work_mode, j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period,
@@ -425,8 +425,8 @@ export async function findCompanySlugs(name: string): Promise<string[]> {
   if (!key) return [];
   const rows = await sql<{ slug: string }[]>`
     SELECT slug FROM companies
-    WHERE lower(regexp_replace(btrim(name), '\s+', ' ', 'g')) = ${key} OR slug = ${key}
-    ORDER BY (lower(regexp_replace(btrim(name), '\s+', ' ', 'g')) = ${key}) DESC, slug
+    WHERE lower(regexp_replace(btrim(name), '\\s+', ' ', 'g')) = ${key} OR slug = ${key}
+    ORDER BY (lower(regexp_replace(btrim(name), '\\s+', ' ', 'g')) = ${key}) DESC, slug
   `;
   return rows.map((r) => r.slug);
 }

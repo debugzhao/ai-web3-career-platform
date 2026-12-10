@@ -97,3 +97,14 @@ test("typing shows a bounded list of suggestions that can be picked", async ({ p
   await expect(page).toHaveURL(/exclude=/);
   await expect(page.locator(".chip", { hasText: `排除 ${name}` })).toBeVisible();
 });
+
+test("suggested names with an s and spaces resolve (regression: SQL regex escaping)", async ({ page }) => {
+  await open(page, "/");
+  await page.getByTestId("menu-exclude").click();
+  await page.getByTestId("exclude-input").fill("s ");
+  const option = page.getByTestId("exclude-suggestions").getByRole("option").first();
+  test.skip((await option.count()) === 0, "no company name contains 's '");
+  await option.click();
+  await expect(page).toHaveURL(/exclude=/);
+  await expect(page).not.toHaveURL(/exclude_miss=/);
+});

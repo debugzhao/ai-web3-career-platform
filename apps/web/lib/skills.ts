@@ -39,7 +39,7 @@ async function skillStats(sql: Sql, filters: SkillFilters | null): Promise<Skill
   const where = conditions.reduce((acc, cond) => sql`${acc} AND ${cond}`);
   // Same company + same title = one role (as on the job board), so a company posting one opening
   // per city doesn't count its JD twenty times.
-  const titleKey = sql`lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))`;
+  const titleKey = sql`lower(regexp_replace(btrim(j.title), '\\s+', ' ', 'g'))`;
 
   const [row] = await sql<{ roles: number; with_skills: number; skills: SkillShare[] }[]>`
     WITH roles AS (

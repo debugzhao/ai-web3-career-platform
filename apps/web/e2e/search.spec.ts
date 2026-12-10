@@ -270,7 +270,7 @@ test.describe("job search page", () => {
     try {
       [group] = await sql<{ title: string; n: number }[]>`
         SELECT min(j.title) AS title, count(*)::int AS n FROM jobs j
-        WHERE j.status = 'open' GROUP BY j.company_id, lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))
+        WHERE j.status = 'open' GROUP BY j.company_id, lower(regexp_replace(btrim(j.title), '\\s+', ' ', 'g'))
         HAVING count(*) BETWEEN 2 AND 10 ORDER BY count(*) DESC, min(j.title) LIMIT 1`;
     } finally {
       await sql.end();
@@ -296,7 +296,7 @@ test.describe("job search page", () => {
     try {
       // Same company + title + status postings are merged into one row (lib/jobs.ts).
       const [{ open_total }] = await sql<{ open_total: number }[]>`
-        SELECT count(DISTINCT (j.company_id, j.status, lower(regexp_replace(btrim(j.title), '\s+', ' ', 'g'))))::int AS open_total
+        SELECT count(DISTINCT (j.company_id, j.status, lower(regexp_replace(btrim(j.title), '\\s+', ' ', 'g'))))::int AS open_total
         FROM jobs j JOIN companies c ON c.id = j.company_id WHERE j.status IN ('open', 'unverified')`;
       // Closed jobs whose title matches the fewest open jobs, so all result pages can be walked.
       const closed = await sql<{ title: string; apply_url: string; open_matches: number }[]>`
