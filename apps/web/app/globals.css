@@ -138,6 +138,8 @@ table.jobs { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .payv.na { color: var(--faint); font-family: var(--sans); }
 .t { font: 12.5px var(--mono); color: var(--tx2); white-space: nowrap; }
 .t.fresh { color: var(--open); }
+.c-pub .long { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; cursor: help; }
+.bd.long { color: var(--muted); border-style: dashed; cursor: help; }
 .axis { display: flex; justify-content: space-between; font: 10.5px var(--mono); color: var(--faint); margin-top: 2px; }
 .notice { padding: 40px 20px; text-align: center; color: var(--muted); }
 .notice b { display: block; color: var(--tx); font-weight: 500; margin-bottom: 4px; }

@@ -26,6 +26,9 @@ import { JobDescription } from "./job-description";
 const MAX_PAY = 600000;
 const GRID = [100000, 200000, 300000, 400000, 500000];
 const FRESH_HOURS = 12;
+/** Open jobs published this long ago are still on the official page, but have been listed for a while. */
+const LONG_RUNNING_DAYS = 90;
+const LONG_RUNNING_TITLE = `发布超过 ${LONG_RUNNING_DAYS} 天，官方页面仍在招。可能是长期招聘的岗位，也可能已经招满但还没下架`;
 const SOURCE_KIND_LABELS: Record<string, string> = {
   official: "官方来源",
   platform: "招聘平台 · 第三方未验证",
@@ -110,6 +113,12 @@ function SortTh({ h, children }: { h: SortHeader; children?: React.ReactNode }) 
   );
 }
 
+/** Still open, but published more than LONG_RUNNING_DAYS ago. Jobs without a publish date are never marked. */
+function isLongRunning(j: Pick<JobListItem, "status" | "published_at">, now: string): boolean {
+  if (j.status !== "open" || !j.published_at) return false;
+  return new Date(now).getTime() - new Date(j.published_at).getTime() > LONG_RUNNING_DAYS * 86400e3;
+}
+
 function subline(j: JobListItem): React.ReactNode {
   if (j.status === "unverified") return <em> · 未确认 · 来自 {sourceLabel(j.source)}</em>;
   if (j.status === "closed") return " · 已关闭";
@@ -175,6 +184,7 @@ export function JobBoard({
           {jobs.map((j) => {
             const fresh =
               j.published_at && (new Date(now).getTime() - new Date(j.published_at).getTime()) / 3600e3 < FRESH_HOURS;
+            const longRunning = isLongRunning(j, now);
             return (
               <tr
                 key={j.job_id}
@@ -192,6 +202,7 @@ export function JobBoard({
                 data-visa={j.visa_sponsorship}
                 data-apply-url={safeExternalUrl(j.apply_url) ?? ""}
                 data-published={j.published_at ? formatDate(j.published_at) : "—"}
+                data-long-running={longRunning ? "1" : undefined}
               >
                 <td className="c-st">
                   <i className={`st ${j.status}`} title={STATUS_LABELS[j.status]} />
@@ -234,6 +245,11 @@ export function JobBoard({
                   <span className={`t ${fresh ? "fresh" : ""}`} title={formatDate(j.published_at)}>
                     {ageShort(j.published_at, now)}
                   </span>
+                  {longRunning && (
+                    <small className="long" data-testid="long-running" title={LONG_RUNNING_TITLE}>
+                      长期招聘
+                    </small>
+                  )}
                 </td>
                 <td className="c-ver">
                   <span className="t" title="最近一次在来源页面看到这个职位">
@@ -342,6 +358,11 @@ function Detail({ job, now, band, onClose }: { job: JobListItem; now: string; ba
           <span className="bd">{official ? "官方来源" : "第三方未验证"}</span>
           {job.seniority && job.seniority !== "未标注" && <span className="bd">{job.seniority}</span>}
           {job.job_category && <span className="bd">{job.job_category}</span>}
+          {isLongRunning(job, now) && (
+            <span className="bd long" title={LONG_RUNNING_TITLE}>
+              长期招聘
+            </span>
+          )}
         </div>
         <div className="apply">
           {job.status !== "closed" && href ? (
