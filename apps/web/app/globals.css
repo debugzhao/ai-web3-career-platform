@@ -100,7 +100,18 @@ summary { list-style: none; cursor: pointer; } summary::-webkit-details-marker {
 .loc-form input:focus { border-color: #3a4a43; } .loc-form input::placeholder { color: var(--faint); }
 .loc-form button { height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: var(--tx2); border: 1px solid var(--line); }
 .loc-form button:hover { color: var(--tx); }
-.exclude-menu { width: 320px; }
+.exclude-menu { width: 340px; left: auto; right: 0; }
+.exclude-form { padding: 4px; }
+.combo-row { display: flex; gap: 6px; }
+.combo-row input { flex: 1; min-width: 0; height: 36px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; outline: none; color: var(--tx); font: 14px var(--sans); padding: 0 10px; }
+.combo-row input:focus { border-color: #3a4a43; } .combo-row input::placeholder { color: var(--faint); }
+.combo-row button { height: 36px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #06130c; background: var(--open); flex: none; }
+.combo-row button:hover { background: #5ae3a0; }
+/* Suggestions sit in the flow under the input: the menu scrolls, so an absolutely placed list would be clipped. */
+.combo-list { list-style: none; margin: 6px 0 0; padding: 4px; max-height: 232px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; scrollbar-width: thin; scrollbar-color: #2a302d transparent; }
+.combo-list li { min-height: 36px; padding: 8px 10px; border-radius: 6px; font-size: 14px; line-height: 20px; color: var(--tx2); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combo-list li.on { background: var(--raised); color: var(--tx); }
+.combo-list mark { background: none; color: var(--open); font-weight: 500; }
 .menu-note { margin: 4px 6px 8px; font-size: 13px; line-height: 1.6; color: var(--muted); white-space: normal; }
 .menu-note.warn { color: var(--unv); }
 .excluded { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line2); }

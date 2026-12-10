@@ -75,3 +75,25 @@ test("malformed exclude values are ignored", async ({ page }) => {
   await open(page, `/?exclude=${encodeURIComponent("<script>,,UPPER CASE,'; drop")}`);
   expect(await total(page)).toBe(all);
 });
+
+test("typing shows a bounded list of suggestions that can be picked", async ({ page }) => {
+  await open(page, "/");
+  await page.getByTestId("menu-exclude").click();
+  const input = page.getByTestId("exclude-input");
+  // Nothing is suggested before typing.
+  await input.focus();
+  await expect(page.getByTestId("exclude-suggestions")).toHaveCount(0);
+
+  await input.fill("a");
+  const list = page.getByTestId("exclude-suggestions");
+  await expect(list).toBeVisible();
+  const options = list.getByRole("option");
+  expect(await options.count()).toBeLessThanOrEqual(50);
+  const box = await list.boundingBox();
+  expect(box?.height ?? 0).toBeLessThanOrEqual(240);
+
+  const name = (await options.first().textContent()) ?? "";
+  await options.first().click();
+  await expect(page).toHaveURL(/exclude=/);
+  await expect(page.locator(".chip", { hasText: `排除 ${name}` })).toBeVisible();
+});

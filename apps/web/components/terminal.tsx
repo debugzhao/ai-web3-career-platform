@@ -4,6 +4,7 @@
 // Every filter is a plain link or GET form inside a native <details>, so the page works without client JavaScript.
 
 import { formatNumber, formatUSD } from "@/lib/format";
+import { CompanyCombobox } from "@/components/company-combobox";
 import type { CompanyRef, Overview } from "@/lib/jobs";
 import {
   DEFAULT_STATUSES,
@@ -268,26 +269,9 @@ function ExcludeMenu({
         {full ? (
           <p className="menu-note">最多排除 {MAX_EXCLUDED} 家公司，先移除一些再添加。</p>
         ) : (
-          <form className="loc-form" action="/" method="get">
+          <form className="exclude-form" action="/" method="get">
             <Hidden filters={filters} omit={[]} />
-            <input
-              name="exclude_name"
-              list="company-names"
-              placeholder="输入公司名，例如 Binance"
-              aria-label="要排除的公司"
-              autoComplete="off"
-              maxLength={120}
-              required
-              data-testid="exclude-input"
-            />
-            <button type="submit" data-testid="exclude-submit">
-              排除
-            </button>
-            <datalist id="company-names">
-              {companyNames.map((n) => (
-                <option key={n} value={n} />
-              ))}
-            </datalist>
+            <CompanyCombobox names={companyNames} />
           </form>
         )}
         {excluded.length > 0 ? (
