@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>R2 · 浅色发现 — AI × Web3 岗位检索</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="data.js"></script>
+<style>
+  :root {
+    --bg: #f3f4f2; --card: #fff; --soft: #eef0ed; --line: #e2e5e1;
+    --ink: #14181a; --tx2: #3f474c; --muted: #6b7378; --faint: #8f979b;
+    --sig: #12a764; --sig-bg: #e3f5eb; --unv: #b7791f; --unv-bg: #fbf1de; --pay: #3d63dd; --pay-bg: #e6ecfb;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+
+  .top { background: var(--card); border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1240px; margin: 0 auto; height: 64px; padding: 0 32px; display: flex; align-items: center; gap: 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .brand i { width: 26px; height: 26px; border-radius: 7px; background: #0b0d0c; display: flex; align-items: flex-end; padding: 6px 5px; gap: 2px; }
+  .brand i b { flex: 1; display: block; background: #4b5551; border-radius: 1px; } .brand i b:last-child { background: #3dd68c; }
+  .nav { display: flex; gap: 6px; } .nav a { padding: 8px 14px; border-radius: 8px; color: var(--muted); font-weight: 500; } .nav a.on { color: var(--ink); background: var(--soft); }
+  .sync { margin-left: auto; font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 0 4px var(--sig-bg); }
+
+  /* 首屏：大标题 + 大搜索 + 职能入口，右侧一张本周行情 */
+  .hero { background: var(--card); border-bottom: 1px solid var(--line); }
+  .hero-in { max-width: 1240px; margin: 0 auto; padding: 56px 32px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; align-items: end; }
+  .hero h1 { margin: 0; font-size: 40px; line-height: 1.2; letter-spacing: -.025em; font-weight: 700; }
+  .hero h1 em { font-style: normal; color: var(--sig); }
+  .hero p { margin: 12px 0 28px; color: var(--muted); font-size: 16px; }
+  .search { display: grid; grid-template-columns: 1fr 1px 220px auto; align-items: center; height: 64px; padding: 0 8px 0 24px; border: 1px solid var(--line); border-radius: 32px; box-shadow: 0 8px 30px rgba(20,24,26,.07); background: var(--card); }
+  .search label { display: block; } .search label small { display: block; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .search input { width: 100%; border: 0; outline: none; font: 15px var(--sans); color: var(--ink); background: none; padding: 0; } .search input::placeholder { color: var(--faint); }
+  .search .div { height: 32px; background: var(--line); } .search .where { padding-left: 20px; }
+  .search button { height: 48px; padding: 0 26px; border-radius: 24px; background: var(--ink); color: #fff; font-weight: 600; }
+  .week { border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+  .week h3 { margin: 0 0 14px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; } .week h3 span { font-weight: 400; color: var(--faint); font-size: 13px; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 56px; } .bars i { flex: 1; background: #dfe6e1; border-radius: 4px 4px 0 0; } .bars i:last-child { background: var(--sig); }
+  .wk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .wk b { display: block; font: 600 17px var(--mono); letter-spacing: -.02em; } .wk span { font-size: 12.5px; color: var(--muted); }
+
+  .cats { max-width: 1240px; margin: 0 auto; padding: 0 32px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .cat { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 14px 12px; min-width: 96px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 13.5px; }
+  .cat svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .cat small { font: 12px var(--mono); color: var(--faint); }
+  .cat.on { color: var(--ink); border-color: var(--ink); } .cat:hover { color: var(--ink); }
+
+  .main { max-width: 1240px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 40px; }
+
+  /* 左侧筛选：分组折叠，默认只展开常用三组 */
+  .rail details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  .rail summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; font-weight: 600; font-size: 14.5px; }
+  .rail summary::-webkit-details-marker { display: none; }
+  .rail summary::after { content: "+"; color: var(--faint); font-weight: 400; } .rail details[open] summary::after { content: "−"; }
+  .opts { display: grid; gap: 2px; margin-top: 10px; }
+  .opts label { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; color: var(--tx2); cursor: pointer; }
+  .opts label small { margin-left: auto; font: 12.5px var(--mono); color: var(--faint); }
+  .opts input { width: 16px; height: 16px; accent-color: var(--ink); }
+  .switch { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; font-weight: 600; }
+  .sw { width: 40px; height: 24px; border-radius: 12px; background: #d5dad6; position: relative; transition: background .15s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sw.on { background: var(--sig); } .sw.on::after { transform: translateX(16px); }
+  .loc { margin-top: 10px; height: 38px; width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: 14px var(--sans); background: var(--card); }
+
+  .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .bar h2 { margin: 0; font-size: 20px; font-weight: 600; } .bar h2 small { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .chip { height: 30px; padding: 0 12px; border-radius: 15px; background: var(--card); border: 1px solid var(--line); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; color: var(--tx2); }
+  .chip i { font-style: normal; color: var(--faint); }
+  .sort { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+  .sort select { height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 10px; font: 14px var(--sans); color: var(--ink); }
+
+  /* 结果：两列卡片 */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; cursor: pointer; transition: box-shadow .15s, transform .15s; display: flex; flex-direction: column; gap: 16px; }
+  .card:hover { box-shadow: 0 14px 36px rgba(20,24,26,.09); transform: translateY(-2px); }
+  .ch { display: flex; align-items: center; gap: 12px; }
+  .lg { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; flex: none; overflow: hidden; }
+  .lg img { width: 32px; height: 32px; object-fit: contain; }
+  .co b { display: block; font-size: 14.5px; } .co span { font-size: 13px; color: var(--muted); }
+  .badge { margin-left: auto; align-self: flex-start; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; background: var(--sig-bg); color: var(--sig); font-weight: 500; white-space: nowrap; }
+  .badge.unverified { background: var(--unv-bg); color: var(--unv); }
+  .card h3 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
+  .card h3 small { display: inline-block; margin-left: 8px; font: 12px var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--soft); color: var(--tx2); vertical-align: 2px; font-weight: 400; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .meta span { font-size: 13px; padding: 3px 10px; border-radius: 8px; background: var(--soft); color: var(--tx2); }
+  .meta span.rm { background: var(--sig-bg); color: #0d7a48; }
+  .cf { display: flex; align-items: flex-end; gap: 16px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  .pay { flex: 1; min-width: 0; } .pay b { font: 600 15px var(--mono); color: var(--ink); } .pay b.na { font: 14px var(--sans); color: var(--faint); font-weight: 400; }
+  .track { position: relative; height: 6px; border-radius: 3px; background: var(--pay-bg); margin-top: 8px; } .track i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--pay); }
+  .ago { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; } .ago b { display: block; color: var(--sig); font-weight: 600; }
+
+  .pager { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 40px 0 8px; font: 14px var(--mono); }
+  .pager a { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--tx2); } .pager a.on { background: var(--ink); color: #fff; } .pager a.wide { width: auto; padding: 0 16px; border: 1px solid var(--line); background: var(--card); }
+
+  .sources { max-width: 1240px; margin: 24px auto 0; padding: 32px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 220px 1fr; gap: 32px; }
+  .sources h4 { margin: 0; font-size: 15px; } .sources p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+  .srcs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .src { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+  .src i { width: 8px; height: 8px; border-radius: 50%; background: var(--sig); } .src.bad i { background: var(--unv); } .src small { font: 12.5px var(--mono); color: var(--faint); } .src.bad small { color: var(--unv); font-family: var(--sans); }
+  .foot { text-align: center; color: var(--faint); font-size: 13px; padding: 24px 0 56px; }
+
+  /* 详情：居中大浮层 */
+  .scrim { position: fixed; inset: 0; background: rgba(20,24,26,.42); display: none; z-index: 30; align-items: flex-start; justify-content: center; padding: 48px 24px; overflow-y: auto; }
+  body.open .scrim { display: flex; }
+  .sheet { width: min(820px, 100%); background: var(--card); border-radius: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.25); overflow: hidden; }
+  .sh { padding: 36px 40px 28px; display: grid; grid-template-columns: 64px 1fr auto; gap: 20px; align-items: start; border-bottom: 1px solid var(--line); }
+  .sh .lg { width: 64px; height: 64px; border-radius: 16px; } .sh .lg img { width: 42px; height: 42px; }
+  .sh h2 { margin: 2px 0 6px; font-size: 26px; line-height: 1.3; letter-spacing: -.015em; } .sh p { margin: 0; color: var(--muted); }
+  .x { width: 40px; height: 40px; border-radius: 20px; background: var(--soft); font-size: 16px; }
+  .sb { display: grid; grid-template-columns: minmax(0, 1fr) 260px; }
+  .sb .l { padding: 28px 40px 40px; } .sb .r { padding: 28px 28px 40px; background: #fafbfa; border-left: 1px solid var(--line); }
+  .sec { margin-bottom: 28px; } .sec h5 { margin: 0 0 12px; font-size: 15px; }
+  .jd { margin: 0; padding-left: 20px; color: var(--tx2); line-height: 1.8; }
+  .apply { display: flex; height: 50px; border-radius: 25px; background: var(--ink); color: #fff; font-weight: 600; align-items: center; justify-content: center; margin-bottom: 22px; }
+  .facts { margin: 0; display: grid; gap: 12px; } .facts dt { font-size: 12.5px; color: var(--faint); } .facts dd { margin: 2px 0 0; font-size: 14.5px; }
+  .tl { display: grid; gap: 10px; font-size: 13.5px; } .tl div { display: flex; justify-content: space-between; gap: 8px; } .tl span { color: var(--muted); font-family: var(--mono); font-size: 12.5px; }
+  .cmp { position: relative; height: 40px; margin-top: 6px; } .cmp .band { position: absolute; top: 12px; height: 14px; border-radius: 7px; background: var(--pay-bg); } .cmp .me { position: absolute; top: 8px; height: 22px; border: 2px solid var(--pay); border-radius: 11px; }
+
+  @media (max-width: 900px) {
+    .top-in { padding: 0 16px; gap: 12px; } .brand span, .sync span { display: none; }
+    .hero-in { grid-template-columns: 1fr; padding: 32px 16px 24px; gap: 24px; } .hero h1 { font-size: 28px; }
+    .search { grid-template-columns: 1fr auto; height: 56px; padding-left: 18px; } .search .div, .search .where { display: none; } .search button { height: 42px; padding: 0 18px; }
+    .cats { padding: 0 8px; } .main { grid-template-columns: 1fr; padding: 20px 16px; gap: 16px; }
+    .rail { display: flex; gap: 8px; overflow-x: auto; } .rail details, .rail .switch { flex: none; border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; background: var(--card); } .rail .opts { display: none; } .rail details[open] .opts { display: none; } .rail summary::after { content: "⌄"; margin-left: 6px; }
+    .grid { grid-template-columns: 1fr; } .sources { grid-template-columns: 1fr; padding: 24px 16px; gap: 14px; }
+    .sort { margin-left: 0; } .scrim { padding: 0; } .sheet { border-radius: 0; min-height: 100vh; } .sh { padding: 24px 20px; grid-template-columns: 48px 1fr auto; } .sh .lg { width: 48px; height: 48px; } .sb { grid-template-columns: 1fr; } .sb .l, .sb .r { padding: 20px; } .sb .r { border: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#"><i><b style="height:30%"></b><b style="height:55%"></b><b style="height:40%"></b><b style="height:100%"></b></i><span>AI × Web3 岗位检索</span></a>
+    <nav class="nav"><a class="on" href="#">职位</a><a href="#">技能画像</a></nav>
+    <div class="sync"><i></i><span>06:11 UTC 已同步 · 下次 12:11</span></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>在 AI 与 Web3 公司，<br />找一份<em>还在招</em>的工作</h1>
+      <p>汇集 <span id="companies"></span> 家公司官方招聘页，每 6 小时核对一次，关掉的职位不会留在这里。</p>
+      <form class="search" onsubmit="return false">
+        <label><small>职位或公司</small><input placeholder="例如 solidity、Anthropic" /></label>
+        <span class="div"></span>
+        <label class="where"><small>地点</small><input placeholder="城市或国家" /></label>
+        <button>搜索</button>
+      </form>
+    </div>
+    <aside class="week" id="week"></aside>
+  </div>
+  <div class="cats" id="cats"></div>
+</section>
+
+<div class="main">
+  <aside class="rail" id="rail"></aside>
+  <section>
+    <div class="bar">
+      <h2>15,418 个职位<small>合并自 17,319 条招聘</small></h2>
+      <span class="chip">开放 + 未确认 <i>×</i></span><span class="chip">软件工程 <i>×</i></span>
+      <div class="sort">排序<select><option>最新发布</option><option>薪资最高</option><option>公司名</option><option>最近确认</option></select></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <nav class="pager"><a class="wide" href="#">上一页</a><a class="on" href="#">1</a><a href="#">2</a><a href="#">3</a><span>…</span><a href="#">771</a><a class="wide" href="#">下一页</a></nav>
+  </section>
+</div>
+
+<section class="sources">
+  <div><h4>数据来源</h4><p>最近同步 06:11 UTC，下次 12:11</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+<p class="foot">本站只展示职位的结构化信息，职位详情与申请请以企业官方页面为准。</p>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" onclick="event.stopPropagation()"></div></div>
+
+<script>
+const M = window.META, J = window.JOBS, C = window.COMPANIES;
+const $ = (id) => document.getElementById(id);
+$("companies").textContent = fmt.num(M.companies);
+
+const maxW = Math.max(...M.week);
+$("week").innerHTML = `<h3>本周行情<span>近 7 日发布</span></h3>
+  <div class="bars">${M.week.map((n) => `<i style="height:${(n / maxW) * 100}%"></i>`).join("")}</div>
+  <div class="wk"><div><b>$230k</b><span>薪资中位数</span></div><div><b>20.1%</b><span>可远程</span></div><div><b>26.2%</b><span>公开薪资</span></div></div>`;
+
+// 职能入口：图标用最简单的几何线条
+const ICON = {
+  "全部": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  "软件工程": '<path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 5l-4 14"/>',
+  "AI / ML 工程": '<circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+  "数据 / 分析": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  "研究": '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+  "产品": '<path d="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5"/>',
+  "设计": '<path d="M4 20 14 10M14 10l3-6 3 3-6 3"/><circle cx="6" cy="18" r="2"/>',
+  "安全 / 合规": '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/>',
+  "市场 / 增长 / BD": '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  "运营": '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+  "财务 / 人事": '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+};
+const cats = [["全部", 15418], ...FACETS.category];
+$("cats").innerHTML = cats.map(([n, c], i) => `<a class="cat ${i === 1 ? "on" : ""}" href="#"><svg viewBox="0 0 24 24">${ICON[n] || ICON["全部"]}</svg>${n}<small>${fmt.num(c)}</small></a>`).join("");
+
+const group = (name, opts, open, checked = []) => `<details ${open ? "open" : ""}><summary>${name}</summary><div class="opts">${opts.map(([o, n]) => `<label><input type="checkbox" ${checked.includes(o) ? "checked" : ""}/>${o}<small>${fmt.num(n)}</small></label>`).join("")}</div></details>`;
+$("rail").innerHTML =
+  group("招聘状态", [["开放", 16054], ["未确认", 1265], ["已关闭", 13]], true, ["开放", "未确认"]) +
+  group("办公方式", FACETS.mode.slice(0, 3), true) +
+  `<div class="switch">只看公开薪资<span class="sw"></span></div><div class="switch">支持签证<span class="sw"></span></div>` +
+  group("行业", FACETS.industry, false) +
+  group("职级", FACETS.seniority, false) +
+  group("国家 / 地区", FACETS.region, false);
+document.querySelectorAll(".sw").forEach((s) => s.parentElement.onclick = () => s.classList.toggle("on"));
+document.querySelectorAll(".cat").forEach((c) => c.onclick = (e) => { e.preventDefault(); document.querySelectorAll(".cat").forEach((x) => x.classList.remove("on")); c.classList.add("on"); });
+
+const MAX = 600000;
+$("grid").innerHTML = J.slice(0, 12).map((j) => {
+  const c = C[j.company] || {};
+  const a = fmt.annualUSD(j.salary);
+  const hrs = (NOW - new Date(j.published)) / 3600e3;
+  return `<article class="card" data-id="${j.id}">
+    <div class="ch"><div class="lg"><img src="${c.logo}" alt=""/></div><div class="co"><b>${j.company}</b><span>${c.industry} · ${c.sub}</span></div>
+      <span class="badge ${j.status}">${j.status === "open" ? "在招" : "未确认"} · ${fmt.agoShort(j.lastVerified)} 前确认</span></div>
+    <h3>${j.title}${j.id === "j02" ? "<small>4 个地点</small>" : ""}</h3>
+    <div class="meta"><span>${j.location.split(" · ")[0]}${j.location.includes("·") ? " 等" : ""}</span>${j.remoteScope ? `<span class="rm">远程 · ${j.remoteScope}</span>` : j.mode !== "未标注" ? `<span>${j.mode}</span>` : ""}<span>${j.seniority}</span><span>${j.category}</span></div>
+    <div class="cf"><div class="pay">${a ? `<b>${fmt.salary(j.salary)}</b><div class="track"><i style="left:${(a[0] / MAX) * 100}%;width:${Math.max(2, ((a[1] - a[0]) / MAX) * 100)}%"></i></div>` : `<b class="na">未公开薪资</b>`}</div>
+      <div class="ago">${hrs < 24 ? `<b>新</b>` : ""}${fmt.ago(j.published)}</div></div>
+  </article>`;
+}).join("");
+
+$("srcs").innerHTML = M.sources.map((s) => `<span class="src ${s.ok ? "" : "bad"}"><i></i>${s.name}<small>${s.ok ? fmt.num(s.jobs) : s.error}</small></span>`).join("");
+
+function openJob(id) {
+  const j = J.find((x) => x.id === id), c = C[j.company], a = fmt.annualUSD(j.salary);
+  $("sheet").innerHTML = `
+    <div class="sh"><div class="lg"><img src="${c.logo}" alt=""/></div><div><h2>${j.title}</h2><p>${j.company} · ${c.industry} · ${c.sub} · 在招 ${c.open} 个</p></div><button class="x" onclick="closeJob()">✕</button></div>
+    <div class="sb">
+      <div class="l">
+        <div class="sec"><h5>职位描述</h5><ul class="jd">${j.jd.map((p) => `<li>${p}</li>`).join("")}</ul></div>
+        <div class="sec"><h5>技能</h5><div class="meta">${j.skills.map((s) => `<span>${s}</span>`).join("")}</div></div>
+        ${a ? `<div class="sec"><h5>同赛道薪资对比</h5><div class="cmp"><div class="band" style="left:28%;width:34%"></div><div class="me" style="left:${(a[0] / MAX) * 100}%;width:${((a[1] - a[0]) / MAX) * 100}%"></div></div><p style="margin:6px 0 0;font-size:13.5px;color:var(--muted)">浅蓝是 ${c.industry} · ${c.sub} 公开薪资的 P25–P75，描边是这个职位</p></div>` : ""}
+      </div>
+      <div class="r">
+        <a class="apply" href="#">去官方页面申请</a>
+        <dl class="facts"><div><dt>状态</dt><dd>${STATUS[j.status]} · ${fmt.ago(j.lastVerified)}确认</dd></div><div><dt>薪资</dt><dd>${fmt.salary(j.salary) || "未公开"}</dd></div><div><dt>地点</dt><dd>${j.location}</dd></div><div><dt>办公方式</dt><dd>${j.mode}</dd></div><div><dt>职级 · 类型</dt><dd>${j.seniority} · ${j.employment}</dd></div><div><dt>签证</dt><dd>${j.visa}</dd></div></dl>
+        <h5 style="margin:24px 0 10px;font-size:14px">来源记录</h5>
+        <div class="tl">${j.sources.map((s) => `<div>${s.label || s.name}<span>${fmt.agoShort(s.at)} 前</span></div>`).join("")}<div>首次发布<span>${fmt.agoShort(j.published)} 前</span></div></div>
+      </div>
+    </div>`;
+  document.body.classList.add("open");
+}
+function closeJob() { document.body.classList.remove("open"); }
+$("scrim").onclick = closeJob;
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeJob());
+document.querySelectorAll(".card").forEach((r) => r.onclick = () => openJob(r.dataset.id));
+</script>
+</body>
+</html>

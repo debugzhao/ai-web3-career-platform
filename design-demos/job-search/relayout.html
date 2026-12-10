@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>首页改版 · 三版布局方案</title>
+<style>
+  body { margin: 0; font: 15px/1.6 -apple-system, "PingFang SC", system-ui, sans-serif; color: #15171a; background: #eceef0; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 40px 28px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .lead { color: #5f666d; margin: 0 0 28px; max-width: 860px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  a.card { display: block; background: #fff; border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0,0,0,.12); }
+  .shot { position: relative; height: 252px; overflow: hidden; background: #ddd; }
+  .shot iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform: scale(.28); transform-origin: 0 0; pointer-events: none; }
+  .body { padding: 18px 20px 20px; }
+  .body h2 { margin: 0 0 4px; font-size: 18px; }
+  .body p { margin: 0 0 12px; color: #5f666d; font-size: 14px; }
+  dl { margin: 0; display: grid; grid-template-columns: 64px 1fr; gap: 4px 10px; font-size: 13.5px; }
+  dt { color: #8a9097; } dd { margin: 0; }
+  .foot { margin-top: 28px; font-size: 13.5px; color: #6b7178; }
+  .foot a { color: inherit; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } .shot { height: 300px; } .shot iframe { transform: scale(.34); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>首页改版 · 三版布局方案</h1>
+  <p class="lead">功能和线上版完全一样（搜索、9 组筛选、4 种排序、合并招聘、分页、详情、薪资对比、来源记录、来源健康、技能画像入口），只改信息放在哪、什么时候出现。同一份示例数据，点卡片打开可交互原型。</p>
+  <div class="grid">
+    <a class="card" href="R1-留白终端.html">
+      <div class="shot"><iframe src="R1-留白终端.html" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><h2>R1 · 留白终端</h2><p>保留现在的深色气质，只把挤在一起的东西拆开。改动最小。</p>
+        <dl><dt>首屏</dt><dd>一句话 + 大搜索框 + 一行四个指标</dd><dt>筛选</dt><dd>左栏 40 多个按钮收成一排下拉菜单</dd><dt>列表</dt><dd>表格改成 84px 高的两行列表，logo 放大</dd><dt>来源健康</dt><dd>行情条收进右上角状态按钮</dd></dl></div>
+    </a>
+    <a class="card" href="R2-浅色发现.html">
+      <div class="shot"><iframe src="R2-浅色发现.html" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><h2>R2 · 浅色发现</h2><p>像消费类网站，面向第一次来、还不知道搜什么的求职者。</p>
+        <dl><dt>首屏</dt><dd>大标题 + 胶囊搜索框（职位 / 地点）+ 本周行情卡</dd><dt>筛选</dt><dd>职能做成带图标的横排入口；左栏只展开常用两组</dd><dt>列表</dt><dd>两列卡片，薪资条放卡片底部</dd><dt>详情</dt><dd>居中大浮层，申请按钮常驻右侧</dd></dl></div>
+    </a>
+    <a class="card" href="R3-主从阅读.html">
+      <div class="shot"><iframe src="R3-主从阅读.html" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="body"><h2>R3 · 主从阅读</h2><p>像邮件客户端，面向每天回来刷新职位的老用户。</p>
+        <dl><dt>首屏</dt><dd>没有大标题，打开就是列表和详情</dd><dt>筛选</dt><dd>常用 5 个平铺，其余进「更多筛选」侧栏</dd><dt>列表</dt><dd>按今天 / 昨天 / 更早分组</dd><dt>详情</dt><dd>右侧常驻，不用开关抽屉</dd></dl></div>
+    </a>
+  </div>
+  <p class="foot">方向卡与备选方案见 relayout-directions.md。示例数据来自 data.js（2026-12-09 线上真实条目，JD 与技能为示例）。</p>
+</div>
+</body>
+</html>
