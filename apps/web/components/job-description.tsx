@@ -14,20 +14,40 @@ type Translation =
   | { status: "none" } // nothing to translate (already Chinese)
   | { status: "failed" };
 
+type Result = Exclude<Translation, { status: "loading" }>;
+
+// One request per job for the page's lifetime: reopening a drawer (or React mounting the block twice in
+// development) reuses it instead of translating again. Failures are dropped so the next open retries.
+const requests = new Map<string, Promise<Result>>();
+
+function requestTranslation(jobId: string): Promise<Result> {
+  let p = requests.get(jobId);
+  if (!p) {
+    p = fetch(`/api/jobs/${jobId}/translation`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { text: string | null; provider?: string }): Result =>
+        data.text ? { status: "ready", text: data.text, provider: data.provider ?? "机器翻译" } : { status: "none" },
+      )
+      .catch((): Result => {
+        requests.delete(jobId);
+        return { status: "failed" };
+      });
+    requests.set(jobId, p);
+  }
+  return p;
+}
+
 function useTranslation(jobId: string, enabled: boolean): Translation {
   const [state, setState] = useState<Translation>({ status: "loading" });
   useEffect(() => {
     if (!enabled) return;
-    const ctrl = new AbortController();
-    fetch(`/api/jobs/${jobId}/translation`, { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: { text: string | null; provider?: string }) =>
-        setState(data.text ? { status: "ready", text: data.text, provider: data.provider ?? "机器翻译" } : { status: "none" }),
-      )
-      .catch(() => {
-        if (!ctrl.signal.aborted) setState({ status: "failed" });
-      });
-    return () => ctrl.abort();
+    let active = true;
+    requestTranslation(jobId).then((result) => {
+      if (active) setState(result);
+    });
+    return () => {
+      active = false;
+    };
   }, [jobId, enabled]);
   return state;
 }
