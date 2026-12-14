@@ -9,7 +9,7 @@
 | 网站 | https://ai-web3-career-platform.vercel.app/ | Vercel 项目，Root Directory 为 `apps/web`，推送 `master` 自动部署 |
 | 健康检查 | `/api/health` | 数据库不可用时返回 503；监控还要检查 `last_success_age_hours ≤ 6` |
 | 数据库 | Neon 项目，区域 us-east-2 | 读写账号 `neondb_owner`；只读账号 `career_readonly`（仅 `SELECT`） |
-| 定时同步 | GitHub Actions 工作流 `sync-jobs` | 每 6 小时一次，可手动触发；成功率低于 90% 时运行失败 |
+| 定时同步 | GitHub Actions 工作流 `sync-jobs` | 每 2 小时一次（UTC 偶数小时的第 17 分钟），可手动触发；成功率低于 90% 时运行失败 |
 
 ## 密钥放在哪里
 
@@ -33,7 +33,7 @@ export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)"
 export DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' .env.prod)" CAREER_READONLY_PASSWORD="$(sed -n 's/^CAREER_READONLY_PASSWORD=//p' .env.prod)"
 uv run python -m database.migrate        # 加列：职能、职级、签证、远程范围、技能、JD 纯文本、国家；新表 job_sources；放宽 ATS 取值
 uv run python -m pipelines.enrich        # 回填存量职位（约 1～3 分钟，跨洋写入更久）
-uv run python -m workers.community       # 首次抓取 Hacker News，之后由定时任务每 6 小时跑一次
+uv run python -m workers.community       # 首次抓取 Hacker News，之后由定时任务每 2 小时跑一次
 ```
 
 ## 识别规则变更上线

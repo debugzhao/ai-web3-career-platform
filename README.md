@@ -3,7 +3,7 @@
 Aggregates AI and Web3 job postings from official company ATS job boards (Greenhouse, Lever, Ashby, Recruitee, Workable, Personio, Teamtailor, BambooHR, Workday) into one searchable site.
 
 - **Live site**: https://ai-web3-career-platform.vercel.app/ (health: `/api/health`)
-- **Hosting**: website on Vercel, database on Neon Postgres, job sync every 6 hours on GitHub Actions — see [docs/deploy-m0.md](docs/deploy-m0.md)
+- **Hosting**: website on Vercel, database on Neon Postgres, job sync every 2 hours on GitHub Actions — see [docs/deploy-m0.md](docs/deploy-m0.md)
 
 - Design: [technical-design.md](technical-design.md)
 - Execution plans: [M0 one-day launch](docs/harness/m0-one-day-launch.md) · [4-week MVP](docs/harness/mvp-4-weeks.md)

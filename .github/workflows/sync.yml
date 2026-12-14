@@ -2,7 +2,7 @@ name: sync-jobs
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # every 6 hours (technical-design.md §6: company sync every 4–12h)
+    - cron: "17 */2 * * *"   # every 2 hours, at minute 17 (UTC)
   workflow_dispatch: {}
 
 concurrency:
