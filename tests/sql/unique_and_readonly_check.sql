@@ -1,7 +1,7 @@
 -- Verifies M0-BASE-01 acceptance 3 and 4. Raises an exception (non-zero exit) on any unexpected result.
 -- Run: make sql FILE=tests/sql/unique_and_readonly_check.sql
 
--- Acceptance 3: (source, external_job_id) is unique.
+-- Acceptance 3: (company_id, source, external_job_id) is unique.
 DO $$
 DECLARE
     cid uuid;
@@ -24,7 +24,7 @@ BEGIN
     DELETE FROM companies WHERE id = cid;
 
     IF NOT ok THEN
-        RAISE EXCEPTION 'expected unique_violation on (source, external_job_id)';
+        RAISE EXCEPTION 'expected unique_violation on (company_id, source, external_job_id)';
     END IF;
     RAISE NOTICE 'unique constraint check passed';
 END

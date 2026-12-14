@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     missing_count    integer NOT NULL DEFAULT 0,
     raw              jsonb,
     updated_at       timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (source, external_job_id)
+    CONSTRAINT jobs_company_source_external_uidx UNIQUE (company_id, source, external_job_id)
 );
 
 CREATE INDEX IF NOT EXISTS jobs_status_published_idx ON jobs (status, published_at DESC NULLS LAST);
@@ -149,3 +149,31 @@ $$;
 
 GRANT USAGE ON SCHEMA public TO career_readonly;
 GRANT SELECT ON companies, jobs, crawl_runs, job_sources TO career_readonly;
+
+-- Company-local ATS ids must never transfer a posting to another company.
+-- Existing job UUIDs and job_sources links are preserved by this migration.
+ALTER TABLE jobs DROP CONSTRAINT IF EXISTS jobs_source_external_job_id_key;
+CREATE UNIQUE INDEX IF NOT EXISTS jobs_company_source_external_uidx
+    ON jobs (company_id, source, external_job_id);
+-- Platform/community ids are global and can move between company name resolutions.
+CREATE UNIQUE INDEX IF NOT EXISTS jobs_third_party_external_uidx
+    ON jobs (source, external_job_id) WHERE source IN ('hackernews', 'web3career');
+
+ALTER TABLE crawl_runs ADD COLUMN IF NOT EXISTS is_full_sync boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS crawl_runs_company_latest_idx ON crawl_runs (company_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS crawl_runs_company_success_idx ON crawl_runs (company_id, finished_at DESC)
+    WHERE status = 'succeeded' AND is_full_sync;
+CREATE INDEX IF NOT EXISTS jobs_company_open_idx ON jobs (company_id) WHERE status = 'open';
+
+CREATE TABLE IF NOT EXISTS sync_batches (
+    id bigserial PRIMARY KEY,
+    started_at timestamptz NOT NULL DEFAULT now(),
+    finished_at timestamptz,
+    status text NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'succeeded', 'failed')),
+    expected integer NOT NULL,
+    succeeded integer NOT NULL DEFAULT 0,
+    failed integer NOT NULL DEFAULT 0,
+    partial integer NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS sync_batches_started_idx ON sync_batches (started_at DESC);
+GRANT SELECT ON sync_batches TO career_readonly;

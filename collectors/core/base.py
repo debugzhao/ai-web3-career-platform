@@ -45,6 +45,8 @@ class NormalizedJob:
     # Source publish time only; never filled with first_seen_at (§7.1).
     published_at: datetime | None = None
     raw: dict[str, Any] = field(default_factory=dict)
+    # False when a detail request failed. Existing description-derived fields must survive.
+    description_fetched: bool = True
 
 
 @dataclass

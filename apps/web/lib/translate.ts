@@ -15,15 +15,43 @@ const USER_AGENT = "career-platform/0.1 (+https://ai-web3-career-platform.vercel
 const MAX_CHUNK_CHARS = 1500;
 const REQUEST_TIMEOUT_MS = 8000;
 const MAX_PARALLEL = 3;
+export const MAX_TRANSLATION_CHARS = 12000;
+const TOTAL_TIMEOUT_MS = 20000;
+const COOLDOWN_MS = 60000;
+const MAX_ACTIVE_TRANSLATIONS = 2;
+const MAX_TRANSLATIONS_PER_MINUTE = 20;
+
+// Process-wide admission control. The route also caches failures across instances for 60s.
+const inFlight = new Map<string, Promise<string>>();
+let windowStarted = 0;
+let admitted = 0;
+let cooldownUntil = 0;
+
+export function controlledTranslation(key: string, work: () => Promise<string>): Promise<string> {
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+  const now = Date.now();
+  if (now - windowStarted >= 60000) { windowStarted = now; admitted = 0; }
+  if (now < cooldownUntil || inFlight.size >= MAX_ACTIVE_TRANSLATIONS || admitted >= MAX_TRANSLATIONS_PER_MINUTE) {
+    return Promise.reject(new TranslationError("translation capacity exceeded", 429));
+  }
+  admitted += 1;
+  const task = Promise.resolve().then(work).catch((error) => {
+    // An upstream failure cools all new translations, including requests for other jobs.
+    cooldownUntil = Date.now() + COOLDOWN_MS;
+    throw error;
+  }).finally(() => { inFlight.delete(key); });
+  inFlight.set(key, task);
+  return task;
+}
 
 export const TRANSLATION_PROVIDER = "Google 翻译";
 
 export class TranslationError extends Error {
-  constructor(
-    message: string,
-    readonly status?: number,
-  ) {
+  readonly status?: number;
+  constructor(message: string, status?: number) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -71,14 +99,14 @@ export function splitForTranslation(text: string, max = MAX_CHUNK_CHARS): string
   return chunks;
 }
 
-async function translateChunk(chunk: string): Promise<string> {
+async function translateChunk(chunk: string, signal: AbortSignal): Promise<string> {
   if (!chunk.trim()) return chunk;
   const url = `${ENDPOINT}?client=gtx&sl=auto&tl=zh-CN&dt=t&q=${encodeURIComponent(chunk)}`;
   let response: Response;
   try {
     response = await fetch(url, {
       headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
       cache: "no-store",
     });
   } catch (err) {
@@ -102,13 +130,20 @@ async function translateChunk(chunk: string): Promise<string> {
 
 /** Translate plain text to Simplified Chinese, keeping its line structure. Throws TranslationError on any failure. */
 export async function translateToChinese(text: string): Promise<string> {
-  const chunks = splitForTranslation(text);
-  const out = new Array<string>(chunks.length);
-  // A few chunks at a time: fast enough for a drawer, gentle enough for a free endpoint.
-  for (let i = 0; i < chunks.length; i += MAX_PARALLEL) {
-    const batch = chunks.slice(i, i + MAX_PARALLEL);
-    const done = await Promise.all(batch.map(translateChunk));
-    done.forEach((t, j) => (out[i + j] = t.trim()));
+  if (text.length > MAX_TRANSLATION_CHARS) throw new TranslationError("description too long", 413);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TOTAL_TIMEOUT_MS);
+  try {
+    const chunks = splitForTranslation(text);
+    const out = new Array<string>(chunks.length);
+    for (let i = 0; i < chunks.length; i += MAX_PARALLEL) {
+      controller.signal.throwIfAborted();
+      const done = await Promise.all(chunks.slice(i, i + MAX_PARALLEL).map((chunk) => translateChunk(chunk, controller.signal)));
+      done.forEach((t, j) => (out[i + j] = t.trim()));
+    }
+    return out.join("\n\n");
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
   }
-  return out.join("\n\n");
 }

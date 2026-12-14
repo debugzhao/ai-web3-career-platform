@@ -246,3 +246,76 @@ def test_load_companies_reads_yaml(tmp_path):
     )
     companies = load_companies(path)
     assert [(c.slug, c.industry, c.enabled) for c in companies] == [("a", "AI", True), ("b", "Web3", False)]
+
+
+@pytest.mark.parametrize("source", ["bamboohr", "workday"])
+def test_company_local_job_ids_do_not_overwrite_other_company(conn, source):
+    _, first = _setup(conn, name="first", ats=source)
+    _, second = _setup(conn, name="second", ats=source)
+    for cid in (first, second, first):
+        apply_result(conn, cid, source, _full("379", source=source), T0)
+    assert _count(conn, first) == _count(conn, second) == 1
+    assert conn.execute("SELECT count(DISTINCT job_id) FROM jobs WHERE company_id = ANY(%s)", ([first, second],)).fetchone()[0] == 2
+
+
+def test_failed_description_fetch_preserves_content_and_enrichment(conn):
+    _, cid = _setup(conn, ats="bamboohr")
+    job = _job("379", source="bamboohr")
+    job.description = "<p>Senior Python engineer. Visa sponsorship available.</p>"
+    apply_result(conn, cid, job.source, FetchResult([job], True, True), T0)
+    columns = "description, description_text, skills, job_category, seniority, visa_sponsorship, enriched_at"
+    before = conn.execute(f"SELECT {columns} FROM jobs WHERE company_id = %s", (cid,)).fetchone()
+    job.description = None
+    job.description_fetched = False
+    apply_result(conn, cid, job.source, FetchResult([job], True, True), T0 + timedelta(hours=2))
+    assert conn.execute(f"SELECT {columns} FROM jobs WHERE company_id = %s", (cid,)).fetchone() == before
+    # A successfully fetched empty description is allowed to clear the old description.
+    job.description_fetched = True
+    apply_result(conn, cid, job.source, FetchResult([job], True, True), T0 + timedelta(hours=4))
+    assert conn.execute("SELECT description FROM jobs WHERE company_id = %s", (cid,)).fetchone()[0] is None
+
+
+def test_disabling_company_closes_official_jobs_only(conn):
+    from dataclasses import replace
+    company, cid = _setup(conn)
+    apply_result(conn, cid, "greenhouse", _full("active"), T0)
+    conn.execute("INSERT INTO jobs (company_id, source, external_job_id, title, apply_url, status) VALUES (%s, 'hackernews', %s, 'Community', 'https://x', 'unverified')", (cid, conn.prefix))
+    upsert_companies(conn, [replace(company, enabled=False)])
+    assert _state(conn, cid, "active")[0] == "closed"
+    assert _state(conn, cid, conn.prefix)[0] == "unverified"
+    closed_at = conn.execute("SELECT updated_at FROM jobs WHERE company_id = %s AND source = 'greenhouse'", (cid,)).fetchone()[0]
+    upsert_companies(conn, [replace(company, enabled=False)])
+    assert conn.execute("SELECT updated_at FROM jobs WHERE company_id = %s AND source = 'greenhouse'", (cid,)).fetchone()[0] == closed_at
+    upsert_companies(conn, [company])
+    apply_result(conn, cid, "greenhouse", _full("active"), T0 + timedelta(hours=2))
+    assert _state(conn, cid, "active")[0] == "open"
+
+
+async def test_partial_sync_is_recorded_for_health(conn):
+    company = _company(conn)
+    collector = FakeCollector({company.ats_slug: FetchResult([_job(conn.prefix)], True, False)})
+    summary = await sync_companies(conn, [company], {"greenhouse": collector}, log=lambda _: None)
+    assert summary.partial == 1
+    assert conn.execute("SELECT r.is_full_sync FROM crawl_runs r JOIN companies c ON c.id = r.company_id WHERE c.slug = %s", (company.slug,)).fetchone() == (False,)
+
+
+async def test_all_sync_persists_batch_summary(conn, database_url, monkeypatch, tmp_path):
+    import argparse
+    import workers.sync as worker
+    company = _company(conn)
+    config = tmp_path / "companies.yaml"
+    config.write_text(f"companies:\n  - {{slug: {company.slug}, name: Test, industry: AI, ats: greenhouse, ats_slug: {company.ats_slug}}}\n")
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setattr(worker, "COLLECTORS", {"greenhouse": lambda client: FakeCollector({company.ats_slug: _full(conn.prefix)})})
+    before = {r[0] for r in conn.execute("SELECT id FROM sync_batches").fetchall()}
+    try:
+        assert await worker._run(argparse.Namespace(config=[str(config)], company=None, all=True)) == 0
+        rows = conn.execute("SELECT id, status, expected, succeeded, failed, partial, finished_at FROM sync_batches").fetchall()
+        batch = next(r for r in rows if r[0] not in before)
+        assert batch[1:6] == ("succeeded", 1, 1, 0, 0)
+        assert batch[6] is not None
+    finally:
+        after = {r[0] for r in conn.execute("SELECT id FROM sync_batches").fetchall()}
+        for batch_id in after - before:
+            conn.execute("DELETE FROM sync_batches WHERE id = %s", (batch_id,))
+        conn.commit()

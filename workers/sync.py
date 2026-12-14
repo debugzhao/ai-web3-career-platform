@@ -53,6 +53,7 @@ COLLECTORS: dict[str, type[BaseCollector]] = {
 class SyncSummary:
     succeeded: int = 0
     failed: int = 0
+    partial: int = 0
     totals: LoadStats = field(default_factory=LoadStats)
     failures: list[tuple[str, str]] = field(default_factory=list)
 
@@ -126,6 +127,8 @@ async def sync_companies(
 
         if result.succeeded:
             summary.succeeded += 1
+            if not result.is_full_sync:
+                summary.partial += 1
             for name in ("new", "updated", "reopened", "closed", "missing"):
                 setattr(summary.totals, name, getattr(summary.totals, name) + getattr(stats, name))
             log(f"ok    {company.slug:<32} jobs={len(result.jobs):<5} new={stats.new} closed={stats.closed}")
@@ -169,7 +172,28 @@ async def _run(args: argparse.Namespace) -> int:
     async with HttpClient() as client:
         collectors = {ats: cls(client) for ats, cls in COLLECTORS.items()}
         with psycopg.connect(url) as conn:
-            summary = await sync_companies(conn, companies, collectors)
+            batch_id = None
+            if args.all:
+                expected = sum(c.enabled and c.ats in collectors for c in companies)
+                batch_id = conn.execute(
+                    "INSERT INTO sync_batches (expected) VALUES (%s) RETURNING id", (expected,)
+                ).fetchone()[0]
+                conn.commit()
+            try:
+                summary = await sync_companies(conn, companies, collectors)
+            except BaseException:
+                conn.rollback()
+                if batch_id is not None:
+                    conn.execute("UPDATE sync_batches SET status = 'failed', finished_at = now() WHERE id = %s", (batch_id,))
+                    conn.commit()
+                raise
+            if batch_id is not None:
+                healthy = summary.success_rate >= MIN_SUCCESS_RATE and summary.succeeded > 0
+                conn.execute(
+                    "UPDATE sync_batches SET status = %s, finished_at = now(), succeeded = %s, failed = %s, partial = %s WHERE id = %s",
+                    ("succeeded" if healthy else "failed", summary.succeeded, summary.failed, summary.partial, batch_id),
+                )
+                conn.commit()
 
     t = summary.totals
     print(

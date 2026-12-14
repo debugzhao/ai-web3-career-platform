@@ -7,7 +7,7 @@
 | 组件 | 位置 | 说明 |
 |---|---|---|
 | 网站 | https://ai-web3-career-platform.vercel.app/ | Vercel 项目，Root Directory 为 `apps/web`，推送 `master` 自动部署 |
-| 健康检查 | `/api/health` | 数据库不可用时返回 503；监控还要检查 `last_success_age_hours ≤ 6` |
+| 健康检查 | `/api/health` | 数据库不可用时返回 503；同时检查整轮同步结果和企业覆盖率，过期或低于阈值返回 503 |
 | 数据库 | Neon 项目，区域 us-east-2 | 读写账号 `neondb_owner`；只读账号 `career_readonly`（仅 `SELECT`） |
 | 定时同步 | GitHub Actions 工作流 `sync-jobs` | 每 2 小时一次（UTC 偶数小时的第 17 分钟），可手动触发；成功率低于 90% 时运行失败 |
 
@@ -74,7 +74,7 @@ uv run python -m pipelines.retention --dry-run
 ```bash
 export WEB_URL=https://ai-web3-career-platform.vercel.app
 curl -sI "$WEB_URL" | head -1                           # HTTP/2 200
-curl -s "$WEB_URL/api/health"                           # ok=true，open_jobs ≥ 1000，last_success_age_hours ≤ 6
+curl -s "$WEB_URL/api/health"                           # ok=true，database_ok=true，sync.coverage ≥ 0.9，最近完整同步在 4 小时内
 WEB_URL="$WEB_URL" make web-e2e
 gh workflow run sync.yml && gh run watch "$(gh run list --workflow=sync.yml -L1 --json databaseId -q '.[0].databaseId')" --exit-status
 uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md --web-url "$WEB_URL" --known-issues docs/reports/m0-known-issues.md
@@ -107,3 +107,18 @@ uv run python collectors/tools/smoke_check.py --sample 50 --report /tmp/smoke.md
 ## 密码轮换
 
 上线过程中 `neondb_owner` 的密码在终端里显示过一次，建议重置：Neon 控制台 → Roles → `neondb_owner` → Reset password，然后更新 `.env.prod` 的 `DATABASE_URL` 并重新执行第 5 步。只读账号的密码不受影响。
+
+
+## 同步可靠性与发布顺序
+
+2026-12-14 起，官方岗位唯一键改为 `(company_id, source, external_job_id)`，社区与平台保留全局来源 ID 唯一约束。迁移保留岗位 UUID 和已有来源关联。上线这次变更时，先暂停定时同步，执行 `python -m database.migrate`，再发布新版 worker 和网站，最后恢复工作流并运行一次全量同步。旧 worker 使用旧的冲突键，不能在迁移后继续运行。
+
+`sync_batches` 记录每轮全量同步的目标数、成功数、失败数和部分同步数。`crawl_runs.is_full_sync` 区分完整结果与部分结果。历史记录不会回填为完整同步，因此迁移后健康检查需等待首次新版全量同步。
+
+`/api/health` 的 `database_ok` 表示数据库查询可用，`ok` 同时要求同步健康。至少 90% 的启用企业须在 4 小时内有完整成功同步，最近企业失败率不得超过 10%，最近完成的整轮同步须成功且不超过 4 小时，最近一轮运行超过 1 小时仍未完成会返回 503。每 2 小时调度保留一轮容错窗口。
+
+企业设为 `enabled: false` 后，下轮同步会关闭其官方开放岗位，保留历史记录和社区岗位。重新启用后再次抓到的岗位会自动恢复开放。
+
+网站概览、公司建议名单及全站技能基线缓存 120 秒。搜索列表仍实时查询。翻译最长接受 12000 字符，单次上游请求最多 8 秒，整篇翻译最多 20 秒。每个服务进程最多同时翻译 2 篇、每分钟最多启动 20 篇，相同内容的进行中请求共享结果，上游失败冷却 60 秒。成功结果持久缓存，失败结果通过 Next.js 数据缓存短暂共享。并发上限按服务进程计算，多实例部署没有跨实例的严格总配额。
+
+`ci.yml` 在 push 和 pull request 时使用独立 PostgreSQL 运行全部 Python 测试、迁移重复执行与只读权限检查，并运行前端单元测试、类型检查、生产构建和 Chromium 端到端测试，不使用生产密钥。

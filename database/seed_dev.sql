@@ -107,4 +107,21 @@ FROM (VALUES
 )
 JOIN companies c ON c.slug = v.company_slug;
 
+-- Exercise same-title location variants in the browser suite.
+INSERT INTO jobs (
+    company_id, source, external_job_id, title, department, country, city, location_raw,
+    work_mode, employment_type, salary_min, salary_max, currency, salary_period,
+    apply_url, published_at, first_seen_at, last_seen_at, status
+)
+SELECT company_id, source, 'dev-nf-001-london', title, department, 'United Kingdom', 'London', 'London, UK',
+       work_mode, employment_type, salary_min, salary_max, currency, salary_period,
+       'https://example.com/dev-jobs/nf-001-london', published_at, first_seen_at, last_seen_at, status
+FROM jobs WHERE external_job_id = 'dev-nf-001';
+
+-- Fake descriptions provide deterministic JD, translation, skills and visa test coverage.
+UPDATE jobs j SET description = CASE WHEN c.industry = 'AI'
+    THEN '<p>Develop AI services using Python, SQL and PyTorch. Visa sponsorship available.</p>'
+    ELSE '<p>Build blockchain services using Solidity, TypeScript and Rust. No visa sponsorship.</p>' END
+FROM companies c WHERE c.id = j.company_id AND c.slug LIKE 'dev-%';
+
 COMMIT;

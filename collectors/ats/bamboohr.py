@@ -97,6 +97,7 @@ class BambooHRCollector(BaseCollector):
             work_mode=work_mode,
             employment_type=EMPLOYMENT_TYPES.get(employment),
             description=detail.get("description") or None,
+            description_fetched=bool(detail),
             published_at=_date(detail.get("datePosted")),
             raw={k: v for k, v in raw_data.items() if k not in ("detail", "slug")}
             | {k: detail.get(k) for k in ("datePosted", "minimumExperience", "compensation") if k in detail},

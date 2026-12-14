@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 import { getJobDetail } from "@/lib/jobs";
-import { TRANSLATION_PROVIDER, TranslationError, isMostlyChinese, textHash, translateToChinese } from "@/lib/translate";
+import { TRANSLATION_PROVIDER, TranslationError, isMostlyChinese, textHash, translateToChinese, controlledTranslation, MAX_TRANSLATION_CHARS } from "@/lib/translate";
 
 // Chinese translation of one job description, requested by the drawer only when it is opened.
 // A successful translation is kept in the Next.js data cache (it survives deployments), keyed by
@@ -12,18 +12,24 @@ export const maxDuration = 30;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The hash is part of the cache key; the text itself is read again inside so it is not.
-// Throwing keeps a failed attempt out of the cache.
-const cachedTranslation = unstable_cache(
-  async (jobId: string, hash: string): Promise<string> => {
+// Cache failures briefly too, so cold instances share the retry cooldown.
+const cachedAttempt = unstable_cache(async (jobId: string, hash: string) => {
+  try {
     const detail = await getJobDetail(jobId);
     const text = detail?.description_text;
     if (!text || textHash(text) !== hash) throw new TranslationError("description changed while translating");
-    return translateToChinese(text);
-  },
-  ["jd-zh-v1"],
-  { revalidate: false },
-);
+    const textOut = await controlledTranslation(hash, () => translateToChinese(text));
+    return { text: textOut, error: false as const };
+  } catch {
+    return { text: null, error: true as const };
+  }
+}, ["jd-zh-attempt-v2"], { revalidate: 60 });
+
+const cachedTranslation = unstable_cache(async (jobId: string, hash: string): Promise<string> => {
+  const result = await cachedAttempt(jobId, hash);
+  if (result.error || result.text === null) throw new TranslationError("translation cooling down");
+  return result.text;
+}, ["jd-zh-v2"], { revalidate: false });
 
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -44,6 +50,10 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
   if (!text) return Response.json({ text: null, reason: "no_description" });
   if (isMostlyChinese(text)) return Response.json({ text: null, reason: "already_chinese" });
 
+  if (text.length > MAX_TRANSLATION_CHARS) {
+    return Response.json({ text: null, reason: "description_too_long" }, { headers: { "Cache-Control": "public, max-age=300" } });
+  }
+
   try {
     const translated = await cachedTranslation(id, textHash(text));
     return Response.json(
@@ -54,6 +64,6 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
     // The free endpoint rate-limits; this is expected sometimes and the drawer shows the original.
     const status = error instanceof TranslationError ? error.status : undefined;
     console.warn(`job translation unavailable${status ? ` (upstream ${status})` : ""}:`, error instanceof Error ? error.message : error);
-    return Response.json({ error: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ error: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
   }
 }

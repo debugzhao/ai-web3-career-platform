@@ -181,3 +181,14 @@ async def test_workday_rejects_bad_slug_and_http_errors():
         respx.post(SEARCH_URL).mock(return_value=httpx.Response(403))
         result = await WorkdayCollector(_client()).fetch_jobs(CONFIG)
     assert not result.succeeded and result.status_code == 403
+
+
+async def test_bamboohr_detail_failure_marks_description_as_unavailable():
+    with respx.mock:
+        respx.get(LIST_URL.format(slug="test")).mock(return_value=httpx.Response(200, json={"result": [BAMBOO_LIST["result"][0]]}))
+        respx.get(DETAIL_URL.format(slug="test", id="379")).mock(return_value=httpx.Response(503))
+        async with _client() as client:
+            result = await BambooHRCollector(client).fetch_jobs(SourceConfig("test", "bamboohr", "test"))
+    assert result.succeeded and result.is_full_sync
+    assert result.jobs[0].description is None
+    assert result.jobs[0].description_fetched is False

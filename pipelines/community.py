@@ -202,7 +202,7 @@ INSERT INTO jobs (
     %(description_text)s, %(job_category)s, %(seniority)s, %(visa_sponsorship)s, %(remote_scope)s, %(skills)s, %(now)s,
     %(countries)s
 )
-ON CONFLICT (source, external_job_id) DO UPDATE SET
+ON CONFLICT (source, external_job_id) WHERE source IN ('hackernews', 'web3career') DO UPDATE SET
     company_id = EXCLUDED.company_id, title = EXCLUDED.title, location_raw = EXCLUDED.location_raw,
     work_mode = EXCLUDED.work_mode, employment_type = EXCLUDED.employment_type,
     salary_min = EXCLUDED.salary_min, salary_max = EXCLUDED.salary_max, currency = EXCLUDED.currency,

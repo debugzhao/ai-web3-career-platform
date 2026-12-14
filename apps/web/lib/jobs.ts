@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
 import { getSql } from "./db";
 import { PAGE_SIZE, type Industry, type SearchFilters } from "./search-params";
 import { CATEGORIES, SENIORITIES, THIRD_PARTY_SOURCES } from "./taxonomy";
@@ -260,7 +262,7 @@ export async function searchJobs(filters: SearchFilters): Promise<JobSearchResul
 }
 
 /** Site-wide numbers for the ticker tape, stats band, filter counts and salary comparison. */
-export async function getOverview(): Promise<Overview> {
+async function loadOverview(): Promise<Overview> {
   const sql = getSql();
 
   const [counts, week, pay, bands, sync, sources, facets, community, countries] = await Promise.all([
@@ -432,7 +434,7 @@ export async function findCompanySlugs(name: string): Promise<string[]> {
 }
 
 /** Names of companies that currently have open or unverified jobs, for the exclude box's suggestions. */
-export async function listHiringCompanyNames(): Promise<string[]> {
+async function loadHiringCompanyNames(): Promise<string[]> {
   const sql = getSql();
   const rows = await sql<{ name: string }[]>`
     SELECT DISTINCT c.name FROM companies c
@@ -441,3 +443,12 @@ export async function listHiringCompanyNames(): Promise<string[]> {
   `;
   return rows.map((r) => r.name);
 }
+
+// Global statistics do not depend on search filters. Bound their staleness independently of syncs.
+const cachedOverview = unstable_cache(loadOverview, ["overview-v2"], { revalidate: 120 });
+export async function getOverview(): Promise<Overview> {
+  const overview = await cachedOverview();
+  // The persistent cache serialises Date values as strings.
+  return { ...overview, lastSyncAt: overview.lastSyncAt ? new Date(overview.lastSyncAt) : null };
+}
+export const listHiringCompanyNames = unstable_cache(loadHiringCompanyNames, ["hiring-company-names-v2"], { revalidate: 120 });

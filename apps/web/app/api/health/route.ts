@@ -1,34 +1,40 @@
 import { getSql } from "@/lib/db";
+import { evaluateSyncHealth, MAX_SYNC_AGE_HOURS } from "@/lib/sync-health";
 
-// Health endpoint for uptime checks: the search page renders a friendly message with
-// HTTP 200 when the database is down, so monitoring must probe this route instead.
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     const sql = getSql();
-    const [row] = await sql<{ open_jobs: number; last_success_at: Date | null }[]>`
-      select
-        (select count(*)::int from jobs where status = 'open') as open_jobs,
-        -- company runs only: community sources (company_id null) must not mask a failing ATS sync
-        (select max(finished_at) from crawl_runs where status = 'succeeded' and company_id is not null) as last_success_at
+    const [row] = await sql`
+      WITH active AS (SELECT id FROM companies WHERE enabled AND ats IS NOT NULL),
+      freshness AS (
+        SELECT c.id,
+          (SELECT max(finished_at) FROM crawl_runs r
+           WHERE r.company_id = c.id AND r.status = 'succeeded' AND r.is_full_sync) AS last_full,
+          (SELECT status FROM crawl_runs r WHERE r.company_id = c.id ORDER BY started_at DESC, id DESC LIMIT 1) AS status
+        FROM active c
+      )
+      SELECT (SELECT count(*)::int FROM jobs WHERE status = 'open') AS open_jobs,
+        count(*)::int AS total,
+        count(*) FILTER (WHERE last_full >= now() - ${MAX_SYNC_AGE_HOURS} * interval '1 hour')::int AS fresh,
+        count(*) FILTER (WHERE status = 'failed')::int AS failed,
+        max(last_full) AS last_success_at,
+        (SELECT json_build_object('status', status, 'finished_at', finished_at) FROM sync_batches
+         WHERE finished_at IS NOT NULL ORDER BY started_at DESC, id DESC LIMIT 1) AS last_batch,
+        coalesce((SELECT status = 'running' AND started_at < now() - interval '1 hour'
+                  FROM sync_batches ORDER BY started_at DESC, id DESC LIMIT 1), false) AS stalled
+      FROM freshness
     `;
-    const ageHours = row.last_success_at
-      ? (Date.now() - new Date(row.last_success_at).getTime()) / 3_600_000
-      : null;
-    return Response.json(
-      {
-        ok: true,
-        open_jobs: row.open_jobs,
-        last_success_at: row.last_success_at,
-        last_success_age_hours: ageHours === null ? null : Math.round(ageHours * 10) / 10,
-      },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const sync = evaluateSyncHealth({ total: row.total, fresh: row.fresh, failed: row.failed,
+      last_batch: row.last_batch, stalled: row.stalled });
+    const ageHours = row.last_success_at ? (Date.now() - new Date(row.last_success_at).getTime()) / 3_600_000 : null;
+    return Response.json({ ok: sync.ok, database_ok: true, sync, open_jobs: row.open_jobs,
+      last_success_at: row.last_success_at,
+      last_success_age_hours: ageHours === null ? null : Math.round(ageHours * 10) / 10,
+    }, { status: sync.ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Log only an error code/message, never the connection string.
-    const reason = (error as { code?: string })?.code || (error instanceof Error && error.message) || "unknown error";
-    console.error("health check failed:", reason);
-    return Response.json({ ok: false }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    console.error("health check failed:", (error as { code?: string })?.code || "database unavailable");
+    return Response.json({ ok: false, database_ok: false }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

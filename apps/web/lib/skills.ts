@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
 import { getSql } from "./db";
 import { escapeLike } from "./jobs";
 import type { SkillFilters } from "./skill-params";
@@ -59,8 +61,10 @@ async function skillStats(sql: Sql, filters: SkillFilters | null): Promise<Skill
 }
 
 /** Skill shares for the roles matching `filters`, plus the site-wide baseline. */
+const siteStats = unstable_cache(() => skillStats(getSql(), null), ["site-skill-stats-v1"], { revalidate: 120 });
+
 export async function getSkillProfile(filters: SkillFilters): Promise<SkillProfile> {
   const sql = getSql();
-  const [scope, site] = await Promise.all([skillStats(sql, filters), skillStats(sql, null)]);
+  const [scope, site] = await Promise.all([skillStats(sql, filters), siteStats()]);
   return { scope, site };
 }

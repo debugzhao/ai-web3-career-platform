@@ -73,6 +73,14 @@ def upsert_companies(conn: Connection, companies: list[CompanyEntry]) -> dict[st
              c.team_size, c.stage, c.discovered_via),
         ).fetchone()
         ids[c.slug] = row[0]
+        if not c.enabled:
+            # Disabled official boards no longer have a worker that could close their jobs.
+            # Community-only companies are also disabled, so restrict this to official sources.
+            conn.execute(
+                "UPDATE jobs SET status = 'closed', updated_at = now() "
+                "WHERE company_id = %s AND source = ANY(%s) AND status = 'open'",
+                (row[0], list(OFFICIAL_SOURCES)),
+            )
     return ids
 
 
@@ -85,13 +93,14 @@ def start_run(conn: Connection, company_id: Any, source: str) -> int:
 def finish_run(conn: Connection, run_id: int, result: FetchResult) -> None:
     conn.execute(
         """
-        UPDATE crawl_runs SET finished_at = now(), status = %s, jobs_count = %s, error = %s
+        UPDATE crawl_runs SET finished_at = now(), status = %s, jobs_count = %s, error = %s, is_full_sync = %s
         WHERE id = %s
         """,
         (
             "succeeded" if result.succeeded else "failed",
             len(result.jobs) if result.succeeded else None,
             result.error,
+            result.succeeded and result.is_full_sync,
             run_id,
         ),
     )
@@ -128,6 +137,7 @@ def _job_params(company_id: Any, job: NormalizedJob, now: datetime) -> dict[str,
         "published_at": job.published_at,
         "raw": Jsonb(job.raw),
         "now": now,
+        "description_fetched": job.description_fetched,
     }
 
 
@@ -145,20 +155,27 @@ INSERT INTO jobs (
     %(description_text)s, %(job_category)s, %(seniority)s, %(visa_sponsorship)s, %(remote_scope)s, %(skills)s, %(now)s,
     %(countries)s
 )
-ON CONFLICT (source, external_job_id) DO UPDATE SET
+ON CONFLICT (company_id, source, external_job_id) DO UPDATE SET
     company_id = EXCLUDED.company_id, title = EXCLUDED.title, department = EXCLUDED.department,
     country = EXCLUDED.country, city = EXCLUDED.city, location_raw = EXCLUDED.location_raw,
-    work_mode = EXCLUDED.work_mode, employment_type = EXCLUDED.employment_type,
+    work_mode = CASE WHEN NOT %(description_fetched)s AND EXCLUDED.work_mode = 'unknown'
+        THEN jobs.work_mode ELSE EXCLUDED.work_mode END,
+    employment_type = EXCLUDED.employment_type,
     salary_min = EXCLUDED.salary_min, salary_max = EXCLUDED.salary_max, currency = EXCLUDED.currency,
-    salary_period = EXCLUDED.salary_period, description = EXCLUDED.description,
+    salary_period = EXCLUDED.salary_period,
+    description = CASE WHEN %(description_fetched)s THEN EXCLUDED.description ELSE jobs.description END,
     apply_url = EXCLUDED.apply_url,
     published_at = COALESCE(EXCLUDED.published_at, jobs.published_at),
     raw = EXCLUDED.raw, last_seen_at = EXCLUDED.last_seen_at,
     status = 'open', missing_count = 0, updated_at = EXCLUDED.updated_at,
-    description_text = EXCLUDED.description_text, job_category = EXCLUDED.job_category,
-    seniority = EXCLUDED.seniority, visa_sponsorship = EXCLUDED.visa_sponsorship,
-    remote_scope = EXCLUDED.remote_scope, skills = EXCLUDED.skills, enriched_at = EXCLUDED.enriched_at,
-    countries = EXCLUDED.countries
+    description_text = CASE WHEN %(description_fetched)s THEN EXCLUDED.description_text ELSE jobs.description_text END,
+    job_category = CASE WHEN %(description_fetched)s THEN EXCLUDED.job_category ELSE jobs.job_category END,
+    seniority = CASE WHEN %(description_fetched)s THEN EXCLUDED.seniority ELSE jobs.seniority END,
+    visa_sponsorship = CASE WHEN %(description_fetched)s THEN EXCLUDED.visa_sponsorship ELSE jobs.visa_sponsorship END,
+    remote_scope = CASE WHEN %(description_fetched)s THEN EXCLUDED.remote_scope ELSE jobs.remote_scope END,
+    skills = CASE WHEN %(description_fetched)s THEN EXCLUDED.skills ELSE jobs.skills END,
+    enriched_at = CASE WHEN %(description_fetched)s THEN EXCLUDED.enriched_at ELSE jobs.enriched_at END,
+    countries = CASE WHEN %(description_fetched)s THEN EXCLUDED.countries ELSE jobs.countries END
 """
 
 
